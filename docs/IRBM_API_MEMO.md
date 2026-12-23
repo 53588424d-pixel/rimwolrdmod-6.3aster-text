@@ -5,6 +5,21 @@
 
 ## 2026-12-23 复核与勘误（优先于下方历史模板）
 
+### 2026-12-24 补核 · 卫星群受损与大范围覆盖
+
+本机 1.7 基线指纹未变。以下为 ILSpy 定向复核，未运行游戏。原版行为与待实现的金穹规则分开记录。
+
+| 目标 | 已查明的行为 | 影响 |
+| --- | --- | --- |
+| RimWorld.Planet.WorldObject 与 IRBM.WorldObject_Satellite | 这条卫星路径未见可直接修改的 HitPoints 或伤害扣减。WorldObject.Destroy() 为虚方法。卫星手动销毁按钮也调用 Destroy()。 | 需自存剩余成员数。不能把每次 Destroy 当命中，否则退役和清理也会扣一格。 |
+| IRBM.WorldObjectComp_Missile.TickAntiAirMissile() | 命中玩家卫星时先发 LetterLabelSatelliteDestroyed 信件，再销毁目标，之后处理拦截弹自身移除。 | 对金穹群只在成功分支结算。未耗尽时改为受损提示，仍须让原弹正常退出。不得逐 Tick 扫描或直接跳过整段制导。 |
+| IRBM.Building_CIWS.InterceptionSuccess(ILoadReferenceable target) 和 IRBM.Building_CIWS_Planetary 的同签名重写 | 两者均存在先发 MessageSatelliteDestroyedByCIWS 再销毁目标的分支，行星级有独立实现和基类回退。 | 两条路径都要覆盖。保留原本的目标清理，防止派生类回退时扣两次。 |
+| IRBM17 的 Interception.ResolveTarget 与工坊 3860963583 | 前者对非 Thing 放行。后者以 IsInstanceOfType 识别卫星，普通近防的成功 Postfix 跳过卫星，行星级 Prefix 仍有目标许可判断。 | 只处理确实通过其他补丁的成功结算，不将请求或被否决的前缀算作命中。 |
+| WorldObject_Satellite.StartBombardmentTargeting() | 所查世界选图入口检查目标有效性、MapParent.HasMap 和非 IsPocketMap，未发现以卫星当前位置为中心的距离上限。 | 可借鉴其远距离选图体验，不能据此推断已有天基拦截或无限侦察。 |
+| 存档 | 卫星覆盖 public override void ExposeData()。Verse.Scribe_Values.Look<T>(ref T value, string label, T defaultValue = default(T), bool forceSave = false) 可存整数。 | 仅卫星群调用基类后保存剩余成员数。旧档缺字段使用初始容量。 |
+
+补丁方案待验证。只针对确认的成功分支且仅处理金穹群，必须一起处理通知与销毁。若上游变化导致无法确认分支，保留本体行为并提示兼容问题。不要改写所有 WorldObject 的移除逻辑。参见 [受损规则](DESIGN.md#卫星群耐久与覆盖)。
+
 ### 补核 · 轨道、载具与跨框架引用
 
 - 本机 1.7/Defs/MissileDefs/MissileWorldObject.xml 的侦察、能量束、轰炸、牵引四个 Def 均使用同一个 IRBM.WorldObject_Satellite。用 ILSpy 9.1 复查其 PostAdd、Tick、DrawPos 和 GetFuturePosition。新星高度随机为 45–55 游戏单位，轨道轴随机，角度持续增加。未见玩家可选的高轨档、地表定点或同步轨道模式。XML 的绘制高度不能用于锁定地表位置。

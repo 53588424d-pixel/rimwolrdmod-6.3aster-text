@@ -12,5 +12,17 @@ internal abstract class SatelliteProbe : IRBM.WorldObject_Satellite
 }
 
 internal sealed class WarningProbe : SatelliteProbe { }
-internal sealed class GroupProbe : SatelliteProbe { }
+internal sealed class GroupProbe : SatelliteProbe
+{
+    private int remaining = GroupIntegrity.Capacity;
+
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        Scribe_Values.Look(ref remaining, "gdRemainingMembers", GroupIntegrity.Capacity, true);
+    }
+
+    // Compile probe only. The caller must identify each confirmed hit exactly once.
+    internal HitResult OnConfirmedHit() => GroupIntegrity.ApplyHit(ref remaining);
+}
 internal sealed class StationProbe : IRBM.Building_AntiMissileRadar { }
