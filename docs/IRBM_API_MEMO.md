@@ -1,0 +1,367 @@
+# IRBM 1.7 天基反导（金穹计划）接口与数据结构备忘录
+
+> 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
+> 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
+
+## 2026-12-23 复核与勘误（优先于下方历史模板）
+
+本节为本次只读核验。下方第 1–6 节保留项目提供的历史记录和示例，未逐条复测。若有出入，以同版本实测和本节勘误为准。更换版本先运行 [环境检查](../tools/Check-Baseline.ps1)，更新差异及证据。
+
+| 证据 | 结论 | 开发影响 |
+| --- | --- | --- |
+| Version.txt、RimWorld.runtimeconfig.json、About.xml、LoadFolders.xml | 1.7.5041 rev1065，net10.0。工坊 3854506822 为 kazepsi.irbm，加载 1.7。Harmony 2009463077 的 About 版本为 3.0.5.0，1.7 下 0Harmony.dll 文件版本 3.0.0.0。 | 使用 1.7 目录里的 Harmony 3。第 5 节的 Harmony 2.x 注释和模板不作为编译依据。 |
+| 程序集 TFM 标记 | Assembly-CSharp.dll、IRBM17.dll、1.7 的 0Harmony.dll 为 .NETCoreApp v10.0，IRBM.dll 为 .NETFramework v4.8。 | 新项目按 net10.0 规划，采用 IRBM.dll 编译引用加私有成员反射。第 5 节完全反射仅供参考，不能替代卫星继承试验。 |
+| ILSpy 9.1 定向检查 IRBM.dll | WorldObject_Missile.MissileComp 是只读属性。WorldObject_Satellite 重写了 GetGizmos、GetInspectString、PostAdd、PostRemove、ExposeData，按钮按四个本体 defName 区分。 | 自有卫星需要自定义操作和说明，保留基类生命周期。 |
+| 同上，目标方法 | `public static bool RadarUtility.IsMissileDetected(WorldObject_Missile missile, out int level)`，`private int Building_MissileSilo.CountActiveInterceptorsFor(WorldObject_Missile target)`。 | 补丁探针分别核实 out 等级、布尔结果、整型计数。井盖目标会参与占用，不能只数飞行中的对象。 |
+| 同上，雷达与警报 | GetActiveRadars 从玩家家园的殖民者建筑筛选雷达子类，电力组件缺失也可能通过。Alert_MissilePassingBy 还检查 showPassingMissiles。 | 站点显式安装电力组件并验证开关。仅补探测返回值不能保证触发过境提醒。 |
+| 本体 XML 精确节点检查 | 两项前置研究存在，IRBM_DF_5 与 IRBM_LGM_118 均有 compatibleWarheads 节点。 | 仅确认目标存在。需要实测补丁合并、发射和读档。 |
+
+**待实机验证**　框架混用、Harmony 3 注入、继承卫星的反卫星识别、雷达子类在零普通雷达下的表现、地图分层和读档。示例中的数值、贴图路径和科技树坐标未冻结。下文对 Destroy 的判断仍需用 T08 验证与其他补丁共存的行为。
+
+---
+
+## 1. 包信息与程序集入口
+
+### 1.1 本体元数据（实测 `3854506822/About/About.xml` & `LoadFolders.xml`）
+- **Mod 名称**：`[1.7]InterRim Ballistic Missile (Unofficial Fork)`
+- **精确 `packageId`**：`kazepsi.irbm`
+- **`supportedVersions`**：仅 `<li>1.7</li>`
+- **`loadAfter`**：`brrainz.harmony`、`Ludeon.RimWorld`、`Nebulae.SimplyMoreRoofs.TempFix`、`sleepycot.wingsofdemocracy`（未声明 `<modDependencies>`，但运行时强依赖 Harmony）
+- **版本加载（`LoadFolders.xml` -> `<v1.7>`）**：加载 `1.7`，并按 `IfModActive` 加载 `Anomaly`、`Biotech`、`Odyssey`、`ancot.milirarace` 的本地化目录。
+- **子 Mod `About.xml` 推荐配置**：`<supportedVersions><li>1.7</li></supportedVersions>`，`<loadAfter>` 至少包含 `brrainz.harmony`、`Ludeon.RimWorld`、`kazepsi.irbm`（如需兼容近防解限可补充 `local.irbm.ciwsunlock`）。
+
+### 1.2 实际加载的程序集与初始化入口（`1.7/Assemblies/`）
+| DLL 文件 | 根命名空间 | Mod / Harmony 初始化入口 | 核心职责 |
+| :--- | :--- | :--- | :--- |
+| `IRBM.dll` | `IRBM` | `public class IRBM_Mod : Mod`；`[StaticConstructorOnStartup] public static class HarmonyPatches` | 静态构造执行 `new Harmony("com.irbm.patch").PatchAll()`；`public static IRBM_Settings IRBM_Mod.settings` 存储 AI 事件与全局开关。 |
+| `IRBM17.dll` | `IRBM17` | `public sealed class CompatibilityMod : Mod`；`[StaticConstructorOnStartup] internal static class Compatibility` | 1.7 兼容层，静态构造通过 `AccessTools.TypeByName` 查找 `IRBM.Building_CIWS`/`Building_MissileSilo`，以 `new Harmony("kazepsi.irbm.compat17")` 安装 `SatelliteDefense`、`Interception`、`WorldObjectIndex`、`UFShield`、`RenderingCompatibility`、`SettingsInterface` 等补丁。 |
+
+- **参考子 Mod（`3860963583`）**：`packageId`=`local.irbm.ciwsunlock`，DLL 为 `Assemblies/IRBM_CIWS_Unlock.dll`，命名空间 `IRBM_CIWS_Unlock`，在 `IrbmCiwsUnlockMod` 构造中创建 `new Harmony("local.irbm.ciwsunlock")` 并经 `Patcher.Apply` 纯反射挂载 6 处补丁。
+
+---
+
+## 2. 飞行导弹与弹头数据模型
+
+### 2.1 世界地图核心类（RimWorld 1.7 均采用 `PlanetTile`）
+**`public class IRBM.WorldObject_Missile : RimWorld.Planet.WorldObject`**（`WorldObjectDef`: `IRBM_Missile_Object`，`useDynamicDrawer=true`，`VisibleInBackground => true`）
+- **起终点与归属**：`public Thing launcher`、`public int sourceTileID`、`public PlanetTile initialTile`、`public PlanetTile destinationTile`、`public IntVec3 targetCell`、`public Pawn targetPawn`、`public MapParent targetMapParent`、`public string customLabel`。
+- **空间坐标与缓存**：`public Vector3 cachedStartVec`、`cachedEndVec`、`targetVec`、`public float cachedSphericalDistance`、`heightDiff`；`private Vector3 cachedDrawPos`、`private int lastDrawPosTick`；`public float TotalSphericalDistance`（懒初始化属性）。
+- **防空与识别标记**：`public bool isAIFactionMissile`、`public bool isAntiAir`、`public WorldObject_Missile targetMissile`、`public WorldObject_Satellite targetSatellite`、`public WorldObjectComp_Missile MissileComp`。
+- **关键方法**：
+  - `public override Vector3 DrawPos`：防空模式返回 `MissileComp.currentPosition`；弹道模式按 `MissileComp.progress` 调 `GetPositionAt(p)`（同 Tick 缓存）。
+  - `public override string Label`：敌方 AI 导弹在非 DevMode 下，仅当 `RadarUtility.IsMissileDetected(this, out level)` 且 `level >= 2` 才显示真实型号，否则返回 `"???"`。
+  - `public Vector3 GetPositionAt(float p)`：球面 `Vector3.Slerp` 插值并叠加径向高度 `bodyDef.EvaluateHeight(p, TotalSphericalDistance, rangeRatio) * |cachedStartVec|`。
+  - `public override void PostAdd()`：记录 `initialTile`，计算 3D 射程比 `rangeRatio`，调用 `MissileComp.InitializeFlight(...)`。
+  - `public void OnArrived()`：仅在到达终点触发；更新活体 `targetPawn` 落点，调用 `private void TriggerPayloads(PlanetTile, IntVec3)`（遍历 `IMissilePayload.OnImpact` 并按 `clusterCount` 随机散布子爆），最后调用 `Destroy()`。
+
+**`public class IRBM.WorldObjectComp_Missile : RimWorld.Planet.WorldObjectComp`**
+- **弹体/飞行状态**：`public MissileBodyDef bodyDef`、`public MissileWarheadDef warheadDef`、`public float currentSpeed`、`progress`、`distanceTraveled`、`rangeRatio`、`public int currentStageIndex`、`assignedInterceptors`、`stageTicks`、`postStartTicks`。
+- **防空制导状态**：`public bool isAntiAirMode`、`hasSecondIgnition`、`public Vector3 currentPosition`、`currentVelocity`、`private Vector3 lastPip`。
+- **内部预计算**：`private bool? cachedIsIncoming`、`private float totalArcLength`、`sphericalDistance`、`private float[] arcLengthTable`（101 点弧长表）、`stageEndDistances`、`scaledAccelerations`。
+- **关键属性/方法**：
+  - `public bool IsIncoming`：懒加载调用 `RadarUtility.CalculateIsMissileIncoming`（落点距己方 WorldObject 或玩家/殖民者地图 `<= 0.5 * AvgTileSize`，战略弹按 `tileRadius * 0.5`）。
+  - `public MissileStage CurrentStage`：按 `isAntiAirMode` 取 `bodyDef.aaStages[idx]` 或 `bodyDef.stages[idx]`。
+  - `public float GetStealthMultiplier()`：按距地表高度 `alt = max(0, |DrawPos| - Surface.Radius)` 计算低空衰减（非玩家 `1 - 0.25*e^(-0.02*alt)`）再乘 `bodyDef.radarSignalSize`。
+  - `public Vector3 GetFuturePosition(float futureTicks)`：用当前速度与当前段缩放加速度积分预测未来 3D 球面位置。
+  - `public override void CompTick()`：每 Tick 推进；`isAntiAirMode` 走 `private void TickAntiAirMissile()`；弹道模式按最多 10 次子步跨段积分 `distanceTraveled`/`currentSpeed`，调用 `private void UpdateProgress()`，达 `progress >= 1f` 时触发 `OnArrived()`。
+
+### 2.2 弹体、弹头与高超音速/局部地图表征
+- **`public class IRBM.MissileBodyDef : Verse.Def`**：`public int size`、`public float minRange/maxRange`、`public TechLevel techLevel`、`public bool aiCanUse/landLaunched/submarineLaunched/airLaunched`、`public float trajectoryA/trajectoryB/trajectoryC`、`public float radarSignalSize`、`public float interceptionMultiplier`、`public float maxOverload`、`public float dragAcceleration`、`public List<MissileStage> stages`（`label`/`acceleration`/`endProgress`）、`public List<AAStageBase> aaStages`（`AAStageStart`/`AAStageTerminal`，含 `public int durationTicks`）、`public WorldObjectDef worldObjectDef`。
+  - **高超音速/变轨识别**：源码**无**专门的 `isHypersonic`/`canManeuver` 布尔字段；滑翔/高超弹体通过 `trajectoryB/C`（`EvaluateHeight(x, distScale, rangeRatio)`）、多段 `stages`（如 `IRBM_DF_26`/`IRBM_JL_3` 的 `Main Boost -> Shut Down -> Drop -> Glide -> Re-entry`）、低 `radarSignalSize` 及低 `interceptionMultiplier`（如 `0.25`/`0.1`）体现。
+  - **多段反导阶段切分**：可结合 `progress`、`CurrentStage.label` 与瞬时高度 `|DrawPos| - Find.WorldGrid.Surface.Radius` 划分助推段、中段、再入段。
+- **`public class IRBM.MissileWarheadDef : Verse.Def`**：`public string category`（`"Tactical"`/`"Strategic"`/`"AntiAir"`/`"Satellite"`）、`public List<WorldObjectCompProperties> payloadComps`、`public bool drill`、`public int clusterCount`、`public float clusterScatterRange`、`public int maxChainDepth`、`public float doomsdayAdvanceMinutes`。`ResolveReferences()` 强制禁止同一弹头混装不同载荷类别。
+- **局部地图表现**：仅发射井升空期通过 `IRBM.ActiveLaunch` + `IRBM.MissileLaunchMapComponent`（`MapComponentTick`/`MapComponentUpdate`）在局部地图绘制出井与加速爬升（持续 `emergenceTicks + accelerationTicks`）；期间大地图**尚无** `WorldObject_Missile`。飞行中段与末端在局部地图无实体导弹（仅 `MissileTargetOverlayManager` 绘制地面落点锁定框），撞击直接由 `OnArrived()` 结算。
+
+### 2.3 标准被拦截与安全销毁签名
+- **标准销毁方法**：`public virtual void RimWorld.Planet.WorldObject.Destroy()`（`WorldObject_Missile` 未重写，实测 1.7 `Assembly-CSharp.dll`）。
+- **防误爆机理**：`Destroy()` 仅执行 `Find.WorldObjects.Remove(this)`、置 `destroyed = true`、通知 `FactionManager` 并调用各组件 `PostDestroy()`，**完全不会触发 `OnArrived()` 或 `IMissilePayload.OnImpact()`**，可彻底避免拦截时误引爆战术/战略核弹头。
+- **防空引用守则**：
+  1. 调用前务必检查 `if (missile != null && !missile.Destroyed) missile.Destroy();`（二次销毁会刷 `Log.Error`）。
+  2. 追踪该导弹的防空弹在下一 Tick `TickAntiAirMissile()` 会检测 `Destroyed` 自动自毁；发射井 `siloCovers[i].intendedTarget` 与 CIWS `currentTarget`/`forcedWorldTarget` 均判空/判 `Destroyed` 自动释放。
+  3. `WorldObjectComp_Missile.assignedInterceptors` 仅由 AI 防空（`AIFactionMissileUtility.LaunchMissile`）递增且中途不递减，但不影响玩家侧安全销毁。
+
+---
+
+## 3. 卫星、轨道系统与反卫星（ASAT）机制
+
+### 3.1 卫星发射与入轨流程
+1. **玩家发射井**：`Building_MissileSilo.TargetNextMissile()` 识别 `LaunchSequenceEntry.IsSatellite` 后跳过大地图选点，直接以发射井所在 `Tile` 入队；完成局部升空动画后，`private void RealLaunch(ActiveLaunch)` 检测到 `WorldObjectCompProperties_SatellitePayload`，直接 `WorldObjectMaker.MakeWorldObject(payload.satelliteWorldObjectDef)` + `Find.WorldObjects.Add(sat)` 入轨。
+   - **架构注意**：卫星入轨**不会**生成过渡态的 `WorldObject_Missile`，因此原生不存在“入轨助推段拦卫星”；若需做入轨期拦截博弈，需在 `Building_MissileSilo.Launch`/`RealLaunch` 侧扩展 `[需自行设计]`。
+2. **AI 阵营发射**：`IncidentWorker_AIFactionReconSatellite.TryExecuteWorker` 直接在选定 `launchTile` 生成 `IRBM_ReconSatellite_Object`（上限由 `AIFactionMissileUtility.GetSatelliteLimit` 控制：TechLevel `>=6` 为 3 颗，`>=5` 为 1 颗）。
+
+### 3.2 在轨对象、管理器与 1.7 大地图渲染
+**`public class IRBM.WorldObject_Satellite : RimWorld.Planet.WorldObject`**（`WorldObject_ReconSatellite` 为 `[Obsolete]` 子类）
+- **轨道字段**：`public const float BaseSpeedFactor = 3f`、`private float orbitHeight`（`PostAdd` 随机 `45f~55f`）、`private Vector3 planarOffset`、`private Vector3 initialPosition`、`public Vector3 orbitAxis`、`public float orbitAngle`、`public PlanetTile observedTile`、`public int lastBeamUsedTick / lastBombardmentUsedTick / lastTractorUsedTick`。
+- **轨道推进与预测**：`protected override void Tick()` 每 Tick 推进 `orbitAngle += 3f / (Find.WorldGrid.AverageTileSize * 100f + orbitHeight)`（满 360° 归零）；`DrawPos` 为 `Quaternion.AngleAxis(orbitAngle, orbitAxis) * initialPosition`；`public Vector3 GetFuturePosition(float futureTicks)` 供防空弹提前量计算。
+- **在轨管理器**：`public class IRBM.SatelliteRegistry : WorldComponent`（`public static SatelliteRegistry Instance`、`private Dictionary<int, int> observedTileCounts`、`Register/Unregister/IsTileObserved`）配合 `IRBM.SatelliteLogic.ShouldKeepMap(MapParent)` 与 `WorldObject_ObservedArea` 保持侦察地图不卸载；卫星移除时 `PostRemove()` 自动调用 `private void StopObservation()`。
+- **大地图图标与轨道渲染（含 1.7 基类核对）**：
+  - IRBM 卫星与导弹**未使用** `WorldDrawLayer`，而是通过 `useDynamicDrawer=true`、`VisibleInBackground => true` 在 `public override void Draw()` 中调用 `WorldRendererUtility.DrawQuadTangentialToPlanet(DrawPos, scale * avgTileSize, DrawAltitude + offset, Material)`；弹道线与锁敌环在 `StrategicMissileWorldTargetOverlayManager`（`WorldComponent.WorldComponentUpdate()`）中使用 `Graphics.DrawMesh(..., WorldCameraManager.WorldLayer, ...)` 绘制。
+  - RimWorld 1.7 基类实测签名：`WorldComponent` 含 `WorldComponentTick()`、`WorldComponentUpdate()`、`WorldComponentOnGUI()`、`FinalizeInit(bool fromLoad)`；`WorldDrawLayer` 含 `public PlanetLayer planetLayer`、`public override IEnumerable Regenerate()`。**1.7 渲染避坑**：`GenDraw.DrawWorldLineBetween(from, to, null, width)` 传 `null` 材质在 1.7 会失效，须改用 3 参重载 `DrawWorldLineBetween(from, to, width)` 或传入有效 `Material`（见 `IRBM17.TargetingPreviews`）。
+  - **子类化注意**：`WorldObject_Satellite.GetGizmos()` 硬编码判断 4 个 `defName`（`IRBM_ReconSatellite_Object` / `IRBM_EnergyBeamSatellite_Object` / `IRBM_BombardmentSatellite_Object` / `IRBM_TractorSatellite_Object`）；金穹新增卫星若继承 `WorldObject_Satellite`，需重写 `GetGizmos()` 与 `GetInspectString()`。
+  - **`[未找到/需实测]` 多行星层（Odyssey 轨道层）兼容**：`WorldObject_Satellite.PostAdd()` 与 `Tick()` 仍基于主星球 `Find.WorldGrid.GetTileCenter(base.Tile)` 与 `AverageTileSize` 旋转，在 Odyssey 太空层部署或拦截时的坐标表现需进游戏实测。
+
+### 3.3 1.7 分支反卫星（ASAT）与轨道拦截机制
+1. **1.7 发射井自动反卫星（`IRBM17.SatelliteDefense` + `IRBM17.SatelliteDefenseSettings`）**：
+   - `1.7/Patches/SatelliteDefense.xml` 向所有 `IRBM.Building_MissileSilo` 注入 `IRBM17.SatelliteDefenseSettings`（`internal bool Enabled`、`WorldObject Target`、`int Tube`）；`IRBM17.SettingsInterface` 用 Transpiler 向 `Dialog_AutoAntiAirConfig` 添加勾选框并将自动防空距离上限由 300 扩至 600。
+   - 挂 Postfix `SatelliteDefense.Scan` 到 `Building_MissileSilo.TickAutoAntiAir`（每 10 Tick）：
+     1. 经 `IRBM17.WorldObjectIndex.Satellites(Find.WorldObjects.AllWorldObjects)`（监听 `List<WorldObject>._version` 缓存所有 `WorldObject_Satellite`）检索敌对卫星（`Spawned && !Destroyed && Tile.Valid && HostileTo`）。
+     2. 计算距离 `(sat.DrawPos - silo.Map.Parent.DrawPos).magnitude / AverageTileSize <= aaMaxRange`，并用 `IsEngaged(sat, silo)` 过滤已被飞行中防空弹、其他井 `SatelliteDefenseSettings.Target` 或 `ActiveLaunch.targetSatellite` 锁定的卫星。
+     3. 挑选载有 `WorldObjectCompProperties_AntiAirPayload` 的空井管开盖（`siloCovers[tube].targetOpen = true`），待 `openProgress >= 0.99f` 后反射调用私有 `Building_MissileSilo.Launch(..., targetSatellite: target)`。
+2. **反导导弹追击卫星（`WorldObjectComp_Missile.TickAntiAirMissile`）**：
+   - 锁定 `targetMissile ?? targetSatellite`，调用 `targetSatellite.GetFuturePosition(futureTicks)` 做 4 次迭代提前量（PIP）求解；引爆距离 `averageTileSize * 0.8f`（导弹为 `0.5f`），命中率 `Clamp01(interceptionEfficiency * (v_aa / 0.0001f))`（近乎必中），命中后发 `LetterDefOf.ThreatSmall` 并调用 `worldObject.Destroy()`。
+3. **AI 阵营主动反卫星（`IncidentWorker_AIFactionSatelliteStrike`）**：
+   - 由 `IRBM_IncidentEngine` 调度（受 180,000 Tick 初始化保护与 350,000 财富门槛限制，核战/强制除外）。
+   - 调用 `AIFactionMissileUtility.FindHostileSatellites(faction)` 获取所有敌对 `WorldObject_Satellite`，经 `IsSatelliteTargetable(launchSite, sat)` 判定几何过顶（地平线上方 `Dot>=0`、非极区盲区 `|Dot(baseNorm, axisNorm)|<=0.85`、正在接近 `Dot(satNorm, Cross(baseNorm, axisNorm))>0.1`），玩家卫星选中权重 ×2，调用 `AIFactionMissileUtility.LaunchMissile(..., targetSatellite: sat)`。
+4. **近防/巨石阵反卫星**：`Building_CIWS` 仅允许手动强攻卫星（`forcedWorldTarget == sat`）；脉冲炮 `TryExecutePulseInterception()` 对 `WorldObject_Satellite` 免掷骰必定命中并 `Destroy()`。
+- **ASAT 博弈关键结论**：金穹卫星若**继承 `IRBM.WorldObject_Satellite`**，将天然参与 AI ASAT、1.7 自动反卫星与玩家手动反卫星；若不继承以追求零硬依赖，则上述全部检索均无法识别该卫星 `[未找到/需实测：无硬依赖模式下需补丁 FindHostileSatellites、WorldObjectIndex 及 TickAntiAirMissile]`。
+
+---
+
+## 4. 现有反导拦截管线与防冲突要点
+
+### 4.1 完整反导调用链（玩家 + AI）
+```text
+[1. 雷达预警] Building_AntiMissileRadar (RadarExtension: detectionRange, detectionLevel)
+   └─ RadarUtility.GetActiveRadars() [每 Tick 缓存：仅 IsPlayerHome 且通电]
+   └─ RadarUtility.IsMissileDetected(missile, out int level)
+        └─ 条件: Faction != OfPlayer && |missile.DrawPos - radar.Map.Parent.DrawPos| <= range * AvgTileSize * GetStealthMultiplier()
+        └─ 消费方: Alert_MissileIncoming(20t缓存/自动暂停)、Alert_MissilePassingBy、Label显名(level>=2)、
+                  StrategicMissileWorldTargetOverlayManager(level>=2)、MissileTargetOverlayManager(level>=2)、
+                  Building_MissileSilo.TickAutoAntiAir、Building_CIWS.FindBestTarget/IsTargetValid
+
+[2. 发射井防空] Building_MissileSilo.Tick() --(每10t)--> TickAutoAntiAir()
+   └─ GetBestAATarget(ignoreCD) [WorldObjectIndex Transpiler 加速]
+        └─ 过滤: 非己方 && !isAntiAir && IsMissileDetected && (IsIncoming || aaInterceptNonIncoming) && 距离<=aaMaxRange && progress>=aaMinProgress
+        └─ AAMode.Saturated: 随机选目标，冷却 aaSaturatedInterval
+        └─ AAMode.Distributed: CountActiveInterceptorsFor(m) < aaDistributedCount && IsEligibleToIntercept(最近 topN 井)
+   └─ 开盖(siloCovers[i].intendedTarget = m) -> 满开后 Launch() -> RealLaunch() -> AA WorldObject_Missile
+   └─ TickAntiAirMissile() 追击并结算 -> [Postfix] IRBM17.SatelliteDefense.Scan() 自动反卫星
+
+[3. 末端近防] Building_CIWS.Tick() -> DoInterceptionCheck()
+   └─ FindBestTarget(): 顺序 Skyfaller -> Overhead Projectile -> WorldObject_Missile(IsIncoming && IsMissileDetected)
+   └─ 常规CIWS: 每 Tick 掷骰 Rand.Value < interceptionEfficiency -> InterceptionSuccess() -> Destroy()
+   └─ 脉冲炮/巨石阵: 转向角差<1° && ticksUntilPulse<=0 -> TryExecutePulseInterception() -> InterceptionSuccess() -> Destroy()
+
+[4. AI 阵营反导] IRBM_IncidentEngine.GameComponentTick() --(每60t)--> AIFactionMissileUtility.UpdateAIAntiAir()
+   └─ 过滤: progress >= 0.1f && assignedInterceptors < 1 && 航向点积>=0.5 && 距离<=AI雷达射程*Stealth && CanBaseLaunchAA
+```
+
+**核心拦截判定逻辑（`WorldObjectComp_Missile.TickAntiAirMissile` 简化）**：
+```csharp
+float triggerDist = (target is WorldObject_Satellite) ? avgTileSize * 0.8f : avgTileSize * 0.5f;
+if (dist < triggerDist) {
+    float targetSpeed = (targetComp != null) ? targetComp.currentSpeed * surfaceRadius : 0.0001f;
+    float chance = aaProps.interceptionEfficiency * (mySpeed / Mathf.Max(targetSpeed, 0.0001f));
+    if (target is WorldObject_Missile tm && tm.MissileComp?.bodyDef != null)
+        chance *= tm.MissileComp.bodyDef.interceptionMultiplier;
+    if (Rand.Value < Mathf.Clamp01(chance)) target.Destroy(); // 安全销毁，不触发 OnArrived
+    selfMissile.Destroy(); // 无论成败拦截弹自毁
+}
+```
+
+### 4.2 1.7 退让机制与防重复锁敌要点（参考 `IRBM17` & `3860963583`）
+- **`IRBM17.dll` 已有占位**：
+  - `IRBM17.Interception` 以 `Normal(400)` 补丁 `Building_CIWS.IsTargetValid`、`FindBestTarget`、`InterceptionSuccess`，接管本地 `DropPodIncoming`、`MeteoriteIncoming`、`MeteoriteCraterIncoming`、`PLAMilira_Plane`。
+  - `IRBM17.WorldObjectIndex` 用 Transpiler 替换 `Building_CIWS.FindBestTarget` 与 `Building_MissileSilo.GetBestAATarget` 中的 `OfType<WorldObject_Missile>()`。
+- **`3860963583`（`IRBM_CIWS_Unlock`）退让范式**：
+  - 启动检测 `IRBM17.Compatibility` 是否存在；`IsTargetValid` Prefix 优先级设为 `High(600)` 高于 IRBM17 的 `Normal(400)`，但遇到 `IsIrbm17HandledThing(t)` 直接 `return true;` 放行给 IRBM17 裁决。
+  - `IRBM_TargetingUtility.ChoseAntiAirTarget` Prefix 优先级设为 `First(800)` 以抢先于 LDR Air 的防空弹头校验。
+  - `FindBestTarget` / `InterceptionSuccess` Postfix 仅接管尚未被原生/IRBM17 结算的 `WorldObject`，不覆盖本地 `Thing` 逻辑。
+- **空地协同防重复锁敌**：
+  - 地面发射井 `Distributed` 模式只认 `CountActiveInterceptorsFor(target)`（统计在空 `isAntiAir` 弹、`activeLaunches`、`siloCovers.intendedTarget`）。
+  - 天基拦截系统应在自定义 `WorldComponent` 中维护锁敌表（`missile.ID -> 在途天基拦截数`），并对 `CountActiveInterceptorsFor` 挂 Postfix 计入天基在途数，防止地面井对已被天基拦截的目标重复齐射。
+
+### 4.3 推荐的天基预警与天基拦截 Harmony 切入点
+| 目标方法 | 补丁类型 / 优先级 | 用途 | 风险与注意事项 |
+| :--- | :--- | :--- | :--- |
+| `IRBM.RadarUtility.IsMissileDetected(WorldObject_Missile, out int)` | Postfix / Normal | **天基预警统一入口**：若 `__result` 为 `false` 或 `level < 2`，按玩家在轨预警卫星/测控站覆盖覆写 `__result = true` 与 `level`（1/2）。 | 一次打通来袭警报、型号识别、世界/地图锁定框、发射井与 CIWS 锁敌。注意 `Alert_MissilePassingBy` 仍检查 `GetActiveRadars().Any(r => r.showPassingMissiles)` `[未找到/需实测：零地面雷达时过境警报需额外处理]`。 |
+| `IRBM.WorldObject_Missile.PostAdd()` | Postfix / Normal | **全局发射事件捕获**：统一监听玩家、AI、巨石阵发射的全部导弹入世瞬间，用于助推段红外预警。 | 此时 `MissileComp.bodyDef`/`warheadDef` 与 `isAIFactionMissile` 均已就绪；需排除 `isAntiAir == true` 的友军拦截弹。 |
+| `IRBM.Building_MissileSilo.CountActiveInterceptorsFor(WorldObject_Missile)` | Postfix / Normal | **空地防重复锁敌**：将金穹已指派给该导弹的天基拦截数累加到 `__result`。 | 仅影响 `AAMode.Distributed` 模式；`Saturated` 模式仍按间隔饱和齐射。 |
+| `IRBM.WorldObject_Missile.OnArrived()` | Prefix / High(600) | **（仅作兜底）末端硬截杀**：若天基终端拦截成功，执行 `__instance.Destroy(); return false;`（参考 `IRBM17.UFShield`）。 | 不宜作主力拦截点；主力助推/中段拦截应放在自定义 `WorldComponent.WorldComponentTick()` 主动推进并调用 `Destroy()`，避免污染高频 `CompTick()`。 |
+
+---
+
+## 5. 1.7 无硬依赖反射范式
+
+参考 `3860963583`（`IrbmRef.cs`/`Patcher.cs`）与 `IRBM17`（`SatelliteDefense.cs`）：不引用 `IRBM.dll`，通过遍历 `AppDomain.CurrentDomain.GetAssemblies()` 与 `AccessTools` 缓存句柄；热路径优先使用 `AccessTools.FieldRefAccess<object, T>` 零装箱读写，所有补丁按方法名动态查找并包裹 `try/catch` + `Log.WarningOnce`。
+
+### 5.1 核心类型与成员访问权限速查（实测核对）
+| 类型全名 | 成员名称与签名 | 访问权限 |
+| :--- | :--- | :--- |
+| `IRBM.WorldObject_Missile` | `MissileComp` (`WorldObjectComp_Missile`)、`TotalSphericalDistance` (`float`) | `public` 属性 |
+| `IRBM.WorldObject_Missile` | `initialTile`, `destinationTile`, `targetCell`, `targetPawn`, `targetMapParent`, `targetVec`, `isAIFactionMissile`, `isAntiAir`, `targetMissile`, `targetSatellite` | `public` 实例字段 |
+| `IRBM.WorldObject_Missile` | `GetPositionAt(float p)` / `OnArrived()` / `PostAdd()` | `public` 实例方法 |
+| `IRBM.WorldObjectComp_Missile` | `bodyDef`, `warheadDef`, `currentSpeed`, `progress`, `distanceTraveled`, `currentStageIndex`, `assignedInterceptors`, `isAntiAirMode`, `currentPosition`, `currentVelocity` | `public` 实例字段 |
+| `IRBM.WorldObjectComp_Missile` | `IsIncoming` (`bool`), `CurrentStage` (`MissileStage`) | `public` 属性 |
+| `IRBM.WorldObjectComp_Missile` | `GetStealthMultiplier()` / `GetFuturePosition(float)` / `InitializeFlight(float, float)` | `public` 实例方法 |
+| `IRBM.WorldObjectComp_Missile` | `TickAntiAirMissile()` / `totalArcLength` | `private` 方法 / 字段 |
+| `IRBM.MissileBodyDef` | `size`, `minRange`, `maxRange`, `radarSignalSize`, `interceptionMultiplier`, `stages`, `aaStages`, `worldObjectDef` | `public` 实例字段 |
+| `IRBM.MissileWarheadDef` | `category`, `payloadComps`, `drill`, `clusterCount`, `doomsdayAdvanceMinutes` | `public` 实例字段 |
+| `IRBM.WorldObject_Satellite` | `orbitAxis`, `orbitAngle`, `observedTile` / `GetFuturePosition(float)` | `public` 字段 / 方法 |
+| `IRBM.WorldObject_Satellite` | `orbitHeight`, `initialPosition`, `planarOffset` / `Tick()` | `private` 字段 / `protected` 方法 |
+| `IRBM.RadarUtility` | `IsMissileDetected(WorldObject_Missile, out int)` / `CalculateIsMissileIncoming(WorldObject_Missile, Faction)` / `GetActiveRadars()` | `public static` 方法 |
+| `IRBM.AIFactionMissileUtility` | `FindHostileSatellites(Faction)` / `IsSatelliteTargetable(WorldObject, WorldObject_Satellite)` / `UpdateAIAntiAir()` / `LaunchMissile(...)` | `public static` 方法 |
+| `IRBM.Building_MissileSilo` | `loadedMissiles`, `activeLaunches`, `siloCovers`, `aaEnabled`, `aaMaxRange`, `aaMinProgress`, `aaMode`, `lastAAFireTick` | `public` 实例字段 |
+| `IRBM.Building_MissileSilo` | `TickAutoAntiAir()` / `GetBestAATarget(bool)` / `CountActiveInterceptorsFor(WorldObject_Missile)` / `Launch(...)` / `RealLaunch(ActiveLaunch)` | `private` 实例方法 |
+| `IRBM.Building_CIWS` | `Extension` (`CIWSExtension`) | `public` 属性 |
+| `IRBM.Building_CIWS` | `currentTarget`, `forcedWorldTarget`, `interceptSkyfallers`, `IsTargetValid(ILoadReferenceable)`, `InterceptionSuccess(ILoadReferenceable)`, `GetAngleToWorldTarget(Vector3)` | `protected` 字段 / 方法 |
+| `IRBM.Building_CIWS` | `FindBestTarget()` / `DoInterceptionCheck()` / `TryExecutePulseInterception()` | `private` 实例方法 |
+| `IRBM.IRBM_TargetingUtility` | `ChoseAntiAirTarget(IIRBMLauncher, GlobalTargetInfo)` | `private static` 方法 |
+| `IRBM17.Compatibility` | `Ciws`, `Silo` | `internal static` 字段 |
+| `IRBM17.SatelliteDefenseSettings` | `Enabled`, `Target`, `Tube` | `internal` 实例字段 |
+| `IRBM17.WorldObjectIndex` | `Satellites(List<WorldObject>)` / `Missiles(List<WorldObject>)` | `internal static` 方法 |
+
+### 5.2 推荐无硬依赖反射与安全打补丁模板
+```csharp
+internal static class IrbmBridge
+{
+    public static readonly Type MissileType = FindType("IRBM.WorldObject_Missile");
+    public static readonly Type MissileCompType = FindType("IRBM.WorldObjectComp_Missile");
+    public static readonly Type SatelliteType = FindType("IRBM.WorldObject_Satellite");
+    public static readonly Type RadarUtilityType = FindType("IRBM.RadarUtility");
+    public static readonly Type SiloType = FindType("IRBM.Building_MissileSilo");
+    public static readonly bool Irbm17Present = FindType("IRBM17.Compatibility") != null;
+    public static bool Ready => MissileType != null && MissileCompType != null && SatelliteType != null;
+
+    // 热路径零装箱字段句柄（1.7 CoreCLR + Harmony 2.x 已由 IRBM17 实测验证）
+    public static readonly AccessTools.FieldRef<object, bool> IsAntiAir = SafeFieldRef<bool>(MissileType, "isAntiAir");
+    public static readonly AccessTools.FieldRef<object, float> Progress = SafeFieldRef<float>(MissileCompType, "progress");
+    public static readonly AccessTools.FieldRef<object, float> CurrentSpeed = SafeFieldRef<float>(MissileCompType, "currentSpeed");
+    public static readonly PropertyInfo MissileCompProp = AccessTools.Property(MissileType, "MissileComp");
+    public static readonly MethodInfo IsDetectedMethod = (RadarUtilityType == null || MissileType == null) ? null
+        : AccessTools.Method(RadarUtilityType, "IsMissileDetected", new[] { MissileType, typeof(int).MakeByRefType() });
+
+    public static Type FindType(string fullName)
+    {
+        foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            try { var t = asm.GetType(fullName, false); if (t != null) return t; } catch { }
+        }
+        return null;
+    }
+
+    private static AccessTools.FieldRef<object, T> SafeFieldRef<T>(Type type, string name)
+    {
+        var fi = type == null ? null : AccessTools.Field(type, name);
+        return fi == null ? null : AccessTools.FieldRefAccess<object, T>(fi);
+    }
+
+    public static bool TryInvokeIsDetected(WorldObject missile, out int level)
+    {
+        level = 0;
+        if (missile == null || IsDetectedMethod == null) return false;
+        object[] args = { missile, 0 };
+        bool hit = (bool)IsDetectedMethod.Invoke(null, args);
+        level = (int)args[1]; // out 参数从 args 回读
+        return hit;
+    }
+
+    public static void SafePatch(Harmony h, Type targetType, string method, Type[] args, MethodInfo pre = null, MethodInfo post = null, int priority = -1)
+    {
+        var mi = targetType == null ? null : AccessTools.Method(targetType, method, args);
+        if (mi == null) { Log.Warning("[GoldenDome] Method missing: " + targetType?.FullName + "." + method); return; }
+        var preH = pre == null ? null : new HarmonyMethod(pre) { priority = priority >= 0 ? priority : Priority.Normal };
+        var postH = post == null ? null : new HarmonyMethod(post);
+        h.Patch(mi, preH, postH);
+    }
+}
+```
+
+---
+
+## 6. 1.7 XML Def 扩展约定
+
+最小模板综合 `3854506822` 与 `3843324941`（LDR）的 1.7 实践；涉及 `IRBM.*` 类的 XML 节点需在 `About.xml` 中 `<loadAfter><li>kazepsi.irbm</li></loadAfter>`（若非必选依赖需加 `MayRequire="kazepsi.irbm"`）。
+
+### 6.1 地面测控/天基指挥建筑（`ThingDef`）
+- 建筑分类 `<designationCategory>IRBM</designationCategory>`（`uiOrder` 约定：发射井 `2000+`、雷达 `2100~2101`、近防炮 `2110+`）。
+- 若需直接充当 IRBM 雷达节点，设 `<thingClass>IRBM.Building_AntiMissileRadar</thingClass>` 并附 `<li Class="IRBM.RadarExtension">`；若为独立测控站，使用自定义 `thingClass`/`CompProperties` + `CompPowerTrader` + `CompProperties_Flickable`。
+```xml
+<ThingDef ParentName="BuildingBase">
+  <defName>GD_SpaceCommandStation</defName>
+  <label>orbital tracking &amp; command center</label>
+  <thingClass>GoldenDome.Building_SpaceCommand</thingClass> <!-- 或 IRBM.Building_AntiMissileRadar -->
+  <tickerType>Normal</tickerType>
+  <size>(5,5)</size>
+  <designationCategory>IRBM</designationCategory>
+  <uiOrder>2105</uiOrder>
+  <comps>
+    <li Class="CompProperties_Power">
+      <compClass>CompPowerTrader</compClass>
+      <basePowerConsumption>1200</basePowerConsumption>
+    </li>
+    <li Class="CompProperties_Flickable" />
+    <li Class="GoldenDome.CompProperties_SpaceCommand">
+      <maxLinkedSatellites>6</maxLinkedSatellites>
+    </li>
+  </comps>
+  <researchPrerequisites><li>GD_GoldenDomeCore</li></researchPrerequisites>
+</ThingDef>
+```
+
+### 6.2 研究节点（`ResearchProjectDef`）
+- IRBM 科技页签为 `<tab>IRBM</tab>`，关键前置：`IRBM_OrbitalRecon`（`3,0`）、`IRBM_AdvancedInterception`（`5,4`）、`IRBM_OrbitalStrike`（`8,1`）。
+- **坐标防重叠**：`IRBM` 页签 `X=0..9, Y=0..4` 中空闲参考格为 `(4,0)`、`(5,0)`、`(6,0)`、`(7,0)`、`(8,3)`、`(8,4)`；如节点较多可效仿 LDR 新建独立 `<ResearchTabDef>`。
+```xml
+<ResearchProjectDef>
+  <defName>GD_GoldenDomeCore</defName>
+  <label>space-based missile defense</label>
+  <baseCost>3500</baseCost>
+  <techLevel>Ultra</techLevel>
+  <prerequisites>
+    <li>IRBM_OrbitalRecon</li>
+    <li>IRBM_AdvancedInterception</li>
+  </prerequisites>
+  <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+  <requiredResearchFacilities><li>MultiAnalyzer</li></requiredResearchFacilities>
+  <tab>IRBM</tab>
+  <researchViewX>6</researchViewX>
+  <researchViewY>0</researchViewY>
+</ResearchProjectDef>
+```
+
+### 6.3 卫星 / 天基拦截器（`WorldObjectDef` + `IRBM.MissileWarheadDef` + Patch）
+1. **在轨卫星 `WorldObjectDef`**：
+```xml
+<WorldObjectDef>
+  <defName>GD_DefenseSatellite_Object</defName>
+  <label>orbital defense satellite</label>
+  <worldObjectClass>GoldenDome.WorldObject_DefenseSat</worldObjectClass>
+  <selectable>true</selectable>
+  <useDynamicDrawer>true</useDynamicDrawer>
+  <expandingIcon>true</expandingIcon>
+  <expandingIconTexture>UI/Icons/GD_DefenseSat</expandingIconTexture>
+  <expandingIconPriority>115</expandingIconPriority>
+  <texture>UI/Icons/GD_DefenseSat</texture>
+  <drawAltitudeOffset>55</drawAltitudeOffset>
+</WorldObjectDef>
+```
+2. **复用发射井入轨的卫星载荷（`IRBM.MissileWarheadDef`）**：
+```xml
+<IRBM.MissileWarheadDef>
+  <defName>GD_Warhead_DefenseSat</defName>
+  <label>orbital defense satellite</label>
+  <category>Satellite</category>
+  <techLevel>Ultra</techLevel>
+  <aiCanUse>false</aiCanUse>
+  <researchPrerequisites><li>GD_GoldenDomeCore</li></researchPrerequisites>
+  <uiIconPath>UI/Icons/GD_DefenseSat</uiIconPath>
+  <costList><Plasteel>120</Plasteel><ComponentSpacer>8</ComponentSpacer></costList>
+  <payloadComps>
+    <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
+      <satelliteWorldObjectDef>GD_DefenseSatellite_Object</satelliteWorldObjectDef>
+    </li>
+  </payloadComps>
+</IRBM.MissileWarheadDef>
+```
+3. **挂载到本体运载火箭（`Patches/`，参照 `1.7/Patches/SatelliteDefense.xml` 范式）**：
+   - 本体可搭载卫星的火箭为 `IRBM_DF_5` 与 `IRBM_LGM_118`（及量子卫星专用的 `IRBM_Quantum_*`），通过 `PatchOperationAdd` 追加至 `compatibleWarheads`：
+```xml
+<Operation Class="PatchOperationAdd">
+  <xpath>Defs/IRBM.MissileBodyDef[defName="IRBM_DF_5" or defName="IRBM_LGM_118"]/compatibleWarheads</xpath>
+  <value><li>GD_Warhead_DefenseSat</li></value>
+</Operation>
+```
+4. **新增反导/天基拦截弹体（`IRBM.MissileBodyDef` + `WorldObjectCompProperties_AntiAirPayload`）最小必填**：
+   - 弹体：`<worldObjectDef>IRBM_Missile_Object</worldObjectDef>`、`<maxOverload>`、`<dragAcceleration>`、`<aaStages>`（至少 1 个 `Class="IRBM.AAStageStart"`，可选二段点火 `Class="IRBM.AAStageTerminal"`，均含 `<acceleration>` 与 `<durationTicks>`）、`<compatibleWarheads>`。
+   - 弹头：`<category>AntiAir</category>` + `<li Class="IRBM.WorldObjectCompProperties_AntiAirPayload">`（`<interceptionEfficiency>`、`<visionRange>`、`<lockBreakAngle>`）。
