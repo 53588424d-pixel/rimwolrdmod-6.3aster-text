@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD_Warhead_CombatGroup.label>金穹轨道作战卫星群</GD_Warhead_CombatGroup.label>
+  <GD_Warhead_CombatGroup.description>通过 DF-61 部署一个六星编组。测试版支持查看状态、受损和退役，尚无作战功能。</GD_Warhead_CombatGroup.description>
+</LanguageData>

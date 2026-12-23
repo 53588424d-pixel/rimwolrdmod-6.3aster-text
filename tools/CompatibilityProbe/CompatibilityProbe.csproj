@@ -8,6 +8,7 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Source/GoldenDome/GroupIntegrity.cs" Link="GroupIntegrity.cs" />
     <Reference Include="Assembly-CSharp" HintPath="$(GameDir)\Assembly-CSharp.dll" Private="false" />
     <Reference Include="IRBM" HintPath="$(WorkshopDir)\3854506822\1.7\Assemblies\IRBM.dll" Private="false" />
   </ItemGroup>

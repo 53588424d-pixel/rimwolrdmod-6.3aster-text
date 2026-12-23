@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using IRBM;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace GoldenDome;
+
+public sealed class CombatGroup : WorldObject_Satellite
+{
+    private int remaining = GroupIntegrity.Capacity;
+
+    public override string Label => $"{base.Label} #{ID:D2}";
+
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        Scribe_Values.Look(ref remaining, "gdRemainingMembers", GroupIntegrity.Capacity, true);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            remaining = Math.Clamp(remaining, 1, GroupIntegrity.Capacity);
+    }
+
+    private string Status()
+    {
+        string state = remaining <= 3 ? "GD_Damaged" : remaining < GroupIntegrity.Capacity ? "GD_Reduced" : "GD_Full";
+        string status = "GD_Status".Translate(state.Translate().ToString(), remaining, GroupIntegrity.Capacity,
+            (int)Math.Round(100.0 * remaining / GroupIntegrity.Capacity));
+        if (!DamagePatches.Ready) status += "\n" + "GD_Incompatible".Translate();
+        return status;
+    }
+
+    public override string GetInspectString()
+    {
+        string original = base.GetInspectString();
+        return (string.IsNullOrWhiteSpace(original) ? "" : original.TrimEnd() + "\n") + Status();
+    }
+
+    public override IEnumerable<Gizmo> GetGizmos()
+    {
+        // Base satellite gizmos include an unconfirmed self-destruct action.
+        if (Faction != Faction.OfPlayer || Destroyed) yield break;
+        yield return new Command_Action
+        {
+            defaultLabel = "GD_View".Translate(),
+            defaultDesc = "GD_ViewDesc".Translate(),
+            icon = ContentFinder<Texture2D>.Get("UI/Icons/GD_CombatGroup"),
+            action = () => Find.WindowStack.Add(new Dialog_MessageBox(
+                Status() + "\n\n" + "GD_Details".Translate(Faction.Name), title: Label))
+        };
+        yield return new Command_Action
+        {
+            defaultLabel = "GD_Retire".Translate(),
+            defaultDesc = "GD_RetireDesc".Translate(),
+            icon = ContentFinder<Texture2D>.Get("UI/Designators/Deconstruct"),
+            action = () => Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                "GD_Confirm".Translate(Label, remaining), () =>
+                {
+                    if (!Destroyed && Spawned && Faction == Faction.OfPlayer) Destroy();
+                }, destructive: true))
+        };
+        if (Prefs.DevMode && DamagePatches.Ready)
+            yield return new Command_Action
+            {
+                defaultLabel = "GD_TestHit".Translate(),
+                defaultDesc = "GD_TestHint".Translate(),
+                icon = ContentFinder<Texture2D>.Get("UI/Icons/GD_CombatGroup"),
+                action = () =>
+                {
+                    if (Destroyed || !Spawned || !Prefs.DevMode) return;
+                    if (!AbsorbHit())
+                    {
+                        Messages.Message("GD_TestLost".Translate(Label), MessageTypeDefOf.NegativeEvent);
+                        Destroy();
+                    }
+                }
+            };
+    }
+
+    // True skips the upstream loss notice and target destruction only.
+    internal bool AbsorbHit()
+    {
+        if (Destroyed || remaining <= 0) return true;
+        if (GroupIntegrity.ApplyHit(ref remaining) == HitResult.Depleted) return false;
+        Messages.Message("GD_Hit".Translate(Label, remaining, GroupIntegrity.Capacity),
+            this, Faction == Faction.OfPlayer ? MessageTypeDefOf.NegativeEvent : MessageTypeDefOf.NeutralEvent);
+        return true;
+    }
+}

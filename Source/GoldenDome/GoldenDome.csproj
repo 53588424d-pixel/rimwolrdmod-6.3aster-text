@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>0.0.1</Version>
+    <SteamApps Condition="'$(SteamApps)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps</SteamApps>
+    <GameDir Condition="'$(GameDir)' == ''">$(SteamApps)\common\RimWorld</GameDir>
+    <WorkshopDir Condition="'$(WorkshopDir)' == ''">$(SteamApps)\workshop\content\294100</WorkshopDir>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>embedded</DebugType>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameDir)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityStubs" HintPath="$(GameDir)\UnityStubs.dll" Private="false" />
+    <Reference Include="Waylith" HintPath="$(GameDir)\Waylith.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(WorkshopDir)\2009463077\1.7\Assemblies\0Harmony.dll" Private="false" />
+    <Reference Include="IRBM" HintPath="$(WorkshopDir)\3854506822\1.7\Assemblies\IRBM.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="DeployModAssembly" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildProjectDirectory)/../../1.7/Assemblies" />
+  </Target>
+</Project>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorldObjectDef>
+    <defName>GD_CombatGroup_Object</defName>
+    <label>Golden Dome satellite group</label>
+    <description>Six satellites share one orbital marker. Each confirmed hit removes one member. This prototype has no combat actions.</description>
+    <worldObjectClass>GoldenDome.CombatGroup</worldObjectClass>
+    <selectable>true</selectable>
+    <useDynamicDrawer>true</useDynamicDrawer>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>UI/Icons/GD_CombatGroup</expandingIconTexture>
+    <expandingIconPriority>115</expandingIconPriority>
+    <texture>UI/Icons/GD_CombatGroup</texture>
+    <drawAltitudeOffset>45</drawAltitudeOffset>
+  </WorldObjectDef>
+  <IRBM.MissileWarheadDef>
+    <defName>GD_Warhead_CombatGroup</defName>
+    <label>Golden Dome satellite group</label>
+    <description>Deploy one orbital group with six members. This flight test supports status checks, damage and retirement only.</description>
+    <category>Satellite</category>
+    <techLevel>Archotech</techLevel>
+    <aiCanUse>false</aiCanUse>
+    <researchPrerequisites><li>IRBM_OrbitalStrike</li></researchPrerequisites>
+    <uiIconPath>UI/Icons/GD_CombatGroup</uiIconPath>
+    <costList>
+      <Plasteel>150</Plasteel>
+      <ComponentSpacer>12</ComponentSpacer>
+    </costList>
+    <payloadComps>
+      <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
+        <satelliteWorldObjectDef>GD_CombatGroup_Object</satelliteWorldObjectDef>
+      </li>
+    </payloadComps>
+  </IRBM.MissileWarheadDef>
+</Defs>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD_Status>编组状态　{0}\n在轨数量　{1} / {2}（{3}%）</GD_Status>
+  <GD_Full>满编</GD_Full>
+  <GD_Reduced>部分损失</GD_Reduced>
+  <GD_Damaged>受损</GD_Damaged>
+  <GD_View>查看状态</GD_View>
+  <GD_ViewDesc>查看编组剩余卫星数量和运行状态。</GD_ViewDesc>
+  <GD_Retire>主动退役</GD_Retire>
+  <GD_RetireDesc>永久移除该编组的所有在轨卫星。</GD_RetireDesc>
+  <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。</GD_Confirm>
+  <GD_Details>所属派系　{0}\n轨道状态　沿 IRBM 轨道运行\n\n入轨测试版 0.0.1\n每次有效命中损失一颗卫星，最后一颗损失后编组消失。预警、打击和自动拦截尚未启用。</GD_Details>
+  <GD_Hit>{0} 损失一颗卫星，剩余 {1} / {2} 颗。</GD_Hit>
+  <GD_TestHit>开发：模拟受击</GD_TestHit>
+  <GD_TestHint>扣除一颗在轨卫星，最后一次会摧毁整群。仅测试计数，不模拟攻击来源。</GD_TestHint>
+  <GD_TestLost>模拟受击已摧毁 {0}。</GD_TestLost>
+  <GD_Incompatible>耐久补丁未生效，一次命中可能摧毁整群。</GD_Incompatible>
+</LanguageData>

@@ -1,10 +1,10 @@
-namespace GoldenDome.CompatibilityProbe;
+namespace GoldenDome;
 
 internal enum HitResult { AlreadyRemoved, Damaged, Depleted }
 
 internal static class GroupIntegrity
 {
-    internal const int Capacity = 6; // Proposed balance value.
+    internal const int Capacity = 6;
 
     internal static HitResult ApplyHit(ref int remaining)
     {

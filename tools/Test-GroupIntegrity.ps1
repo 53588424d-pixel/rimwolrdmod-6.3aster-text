@@ -1,6 +1,6 @@
 # Run in a fresh PowerShell 7 process. No game assemblies are loaded.
 $ErrorActionPreference = 'Stop'
-$source = Get-Content -LiteralPath "$PSScriptRoot/CompatibilityProbe/GroupIntegrity.cs" -Raw
+$source = Get-Content -LiteralPath "$PSScriptRoot/../Source/GoldenDome/GroupIntegrity.cs" -Raw
 Add-Type -TypeDefinition ($source + @'
 
 public static class GroupCheck
@@ -24,5 +24,5 @@ public static class GroupCheck
     }
 }
 '@)
-[GoldenDome.CompatibilityProbe.GroupCheck]::Run()
+[GoldenDome.GroupCheck]::Run()
 Write-Output 'PASS: depletion, repeat after depletion and independent groups.'

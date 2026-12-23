@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>IRBM · Golden Dome | 金穹计划</name>
+  <author>53588424d-pixel</author>
+  <packageId>bailong.irbm.goldendome</packageId>
+  <modVersion>0.0.1</modVersion>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>kazepsi.irbm</packageId>
+      <displayName>[1.7]InterRim Ballistic Missile (Unofficial Fork)</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3854506822</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>Ludeon.RimWorld</li>
+    <li>kazepsi.irbm</li>
+    <li>local.irbm.ciwsunlock</li>
+  </loadAfter>
+  <description>V0.0.1 · DF-61 可部署六星编组。支持在轨查看、受损、存档及退役。本版仅测试入轨和生存性，不提供预警、打击或自动拦截。
+Deploy a six-member orbital group with the DF-61. This test build covers deployment, losses, persistence and retirement only.</description>
+</ModMetaData>

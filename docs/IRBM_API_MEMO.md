@@ -5,6 +5,12 @@
 
 ## 2026-12-23 复核与勘误（优先于下方历史模板）
 
+### V0.0.1 工程核查 · 1.7.5041 与 IRBM 2782A71F1051
+
+- 本体 RealLaunch 在遇到 WorldObjectCompProperties_SatellitePayload 时以 satelliteWorldObjectDef 创建 WorldObject_Satellite，赋发射井地块和阵营后加入世界。DF-61 自有 compatibleWarheads，所需科技 IRBM_UltimateDelivery。载荷沿用 IRBM_OrbitalStrike。核查目标仅限本体 DF-61。
+- WorldObject.Label 可重写，ID 区分各群。GetGizmos 的卫星基类自带直接销毁按钮，群组使用带确认的独立退役命令。Verse.Dialog_MessageBox.CreateConfirmation 支持 destructive 参数。复用 base.ExposeData() 后保存成员数。
+- ILSpy 查看成功分支。TickAntiAirMissile 在卫星通知前以 ldloc.2 / isinst WorldObject_Satellite 取目标，同一局部随后调用 WorldObject.Destroy。普通与行星级 InterceptionSuccess 分别以 ldarg.1 / isinst WorldObject_Satellite 或 WorldObject 进入相关路径。只在该片段前追加一次判定。非致命跳到目标 Destroy 之后，保留后续清理。致命仍走原分支。启动严格匹配通知键、目标类型与销毁调用，未匹配须输出明确警告。
+
 ### 2026-12-24 补核 · 卫星群受损与大范围覆盖
 
 本机 1.7 基线指纹未变。以下为 ILSpy 定向复核，未运行游戏。原版行为与待实现的金穹规则分开记录。
