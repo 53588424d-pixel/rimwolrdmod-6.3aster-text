@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compile only. Do not deploy the probe to RimWorld. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <SteamApps Condition="'$(SteamApps)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps</SteamApps>
+    <GameDir Condition="'$(GameDir)' == ''">$(SteamApps)\common\RimWorld</GameDir>
+    <WorkshopDir Condition="'$(WorkshopDir)' == ''">$(SteamApps)\workshop\content\294100</WorkshopDir>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameDir)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="IRBM" HintPath="$(WorkshopDir)\3854506822\1.7\Assemblies\IRBM.dll" Private="false" />
+  </ItemGroup>
+</Project>

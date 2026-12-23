@@ -5,6 +5,15 @@
 
 ## 2026-12-23 复核与勘误（优先于下方历史模板）
 
+### 补核 · 轨道、载具与跨框架引用
+
+- 本机 1.7/Defs/MissileDefs/MissileWorldObject.xml 的侦察、能量束、轰炸、牵引四个 Def 均使用同一个 IRBM.WorldObject_Satellite。用 ILSpy 9.1 复查其 PostAdd、Tick、DrawPos 和 GetFuturePosition。新星高度随机为 45–55 游戏单位，轨道轴随机，角度持续增加。未见玩家可选的高轨档、地表定点或同步轨道模式。XML 的绘制高度不能用于锁定地表位置。
+- GetFuturePosition(float) 为非虚方法，WorldObjectComp_Missile 的反卫星逻辑会调用它。仅固定图标或在子类隐藏同名方法会使预测与显示脱节。首版复用本体运动。
+- 本体 MissileBody.xml 中 IRBM_DF_61 的 size=2，直接含 compatibleWarheads，没有原生卫星载荷。IRBM_DF_5 与 IRBM_LGM_118 为 size=3，已经能带本体侦察等卫星。按 defName 选载具，别按名称推断 size。
+- 工坊 3843324941《地球科技 2》包 ID 为 nekotee.irbmldr2。1.7/Defs/MissileDefs/MissileBody_China.xml 中 IRBM_DF61A 继承 ICBM_DF_Late_define 的 size=4 和载荷表，子节点没有自己的 compatibleWarheads，父表未列卫星。不能直接照抄第 6.3 节 XPath 或改共享父项。可选适配需验证继承合并后仅该型号新增选项，保留原载荷，检查井体尺寸与装填。
+- 上述为安装目录的静态定义，尚未核查游戏内最终合并表。卫星载荷通过原生发射井创建世界对象，打击按钮仍按 defName 区分。新对象不会自动得到本体轰炸按钮。
+- SDK 10.0.405 已编译通过 tools/CompatibilityProbe，两个卫星派生类和一个雷达派生类均可编译。未加载游戏，未验证 Harmony 3、XML 或实机行为。
+
 本节为本次只读核验。下方第 1–6 节保留项目提供的历史记录和示例，未逐条复测。若有出入，以同版本实测和本节勘误为准。更换版本先运行 [环境检查](../tools/Check-Baseline.ps1)，更新差异及证据。
 
 | 证据 | 结论 | 开发影响 |
