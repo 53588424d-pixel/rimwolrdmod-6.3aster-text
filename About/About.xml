@@ -3,7 +3,7 @@
   <name>边缘穹顶计划 | Rim Dome Project</name>
   <author>53588424d-pixel</author>
   <packageId>bailong.irbm.goldendome</packageId>
-  <modVersion>0.0.2</modVersion>
+  <modVersion>0.0.3</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li>
@@ -21,8 +21,9 @@
     <li>brrainz.harmony</li>
     <li>Ludeon.RimWorld</li>
     <li>kazepsi.irbm</li>
+    <li>yqy0317.irbmhe</li>
     <li>local.irbm.ciwsunlock</li>
   </loadAfter>
-  <description>IRBM 1.7 扩展。完成「轨道打击」后研究「边缘穹顶计划」，解锁穹顶卫星打击群。支持 DF-61、LGM-25C 大力神 II、DF-5 和 LGM-118 和平卫士。
-Research the Rim Dome Project after Orbital Strike to deploy the Dome Satellite Strike Group. V0.0.2 covers launch, orbital status, damage and retirement. Combat actions are not yet enabled.</description>
+  <description>完成「轨道打击」后研究「轨道拦截技术准备」，分别发射试验-33号和预警卫星。继续研究「边缘穹顶计划」解锁穹顶卫星打击群。可选兼容《末日天穹》。本版仅提供部署、在轨查看与退役，尚未启用预警或作战。
+V0.0.3 · Research Orbital Interception Preparations to deploy Shiyan-33 and the early warning satellite. The Rim Dome Project unlocks the strike group. Optional support for yqy0317.irbmhe. No active warning or combat systems yet.</description>
 </ModMetaData>

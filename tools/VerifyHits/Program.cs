@@ -23,36 +23,40 @@ class VerifyHits
             // Legacy type forwarders are provided by the test project only.
             return file == null ? null : context.LoadFromAssemblyPath(Path.GetFullPath(file));
         };
-        Check();
+        Check(mods);
     }
-
     // Compile the planned bindings offline. Neither method ships with the mod.
     public static void ReadDetection(bool __result, int __1) { }
     public static void ReadCount(int __result) { }
 
     // Read the actual game methods. Do not patch the game or call its simulation.
-    static void Check()
+    static void Check(string mods)
     {
         var assembly = Assembly.LoadFrom(Path.GetFullPath("1.7/Assemblies/GoldenDome.dll"));
         var defs = XDocument.Load("1.7/Defs/GoldenDome.xml").Root;
-        var satType = assembly.GetType(defs.Element("WorldObjectDef").Element("worldObjectClass").Value, true);
+        ContentChecks.Run(mods, defs);
         var irbm = Assembly.Load("IRBM");
-        if (!satType.IsSubclassOf(irbm.GetType("IRBM.WorldObject_Satellite", true)))
-            throw new Exception("World object not a satellite");
-        var warheadXml = defs.Element("IRBM.MissileWarheadDef");
-        Type warheadType = irbm.GetType(warheadXml.Name.LocalName, true);
-        var warhead = RuntimeHelpers.GetUninitializedObject(warheadType);
-        var payloadField = warheadType.GetField("payloadComps");
-        var payloads = (System.Collections.IList)Activator.CreateInstance(payloadField.FieldType);
-        var payload = warheadXml.Element("payloadComps").Elements().Single();
-        payloads.Add(Activator.CreateInstance(irbm.GetType(payload.Attribute("Class").Value, true)));
-        payloadField.SetValue(warhead, payloads);
-        Type entryType = irbm.GetType("IRBM.LaunchSequenceEntry", true);
-        var entry = RuntimeHelpers.GetUninitializedObject(entryType);
-        entryType.GetField("warheadDef").SetValue(entry, warhead);
-        if (!(bool)entryType.GetProperty("IsSatellite").GetValue(entry))
-            throw new Exception("IRBM did not recognize satellite payload");
-        Console.WriteLine("PASS IRBM.LaunchSequenceEntry.IsSatellite and WorldObject_Satellite class");
+        foreach (var warheadXml in defs.Elements("IRBM.MissileWarheadDef"))
+        {
+            var target = warheadXml.Descendants("satelliteWorldObjectDef").Single().Value;
+            var worldDef = defs.Elements("WorldObjectDef").Single(x => x.Element("defName").Value == target);
+            var satType = assembly.GetType(worldDef.Element("worldObjectClass").Value, true);
+            if (!satType.IsSubclassOf(irbm.GetType("IRBM.WorldObject_Satellite", true)))
+                throw new Exception("World object not a satellite");
+            Type warheadType = irbm.GetType(warheadXml.Name.LocalName, true);
+            var warhead = RuntimeHelpers.GetUninitializedObject(warheadType);
+            var payloadField = warheadType.GetField("payloadComps");
+            var payloads = (System.Collections.IList)Activator.CreateInstance(payloadField.FieldType);
+            var payload = warheadXml.Element("payloadComps").Elements().Single();
+            payloads.Add(Activator.CreateInstance(irbm.GetType(payload.Attribute("Class").Value, true)));
+            payloadField.SetValue(warhead, payloads);
+            Type entryType = irbm.GetType("IRBM.LaunchSequenceEntry", true);
+            var entry = RuntimeHelpers.GetUninitializedObject(entryType);
+            entryType.GetField("warheadDef").SetValue(entry, warhead);
+            if (!(bool)entryType.GetProperty("IsSatellite").GetValue(entry))
+                throw new Exception("IRBM did not recognize satellite payload");
+            Console.WriteLine($"PASS {target} satellite type and IRBM.LaunchSequenceEntry.IsSatellite");
+        }
         var type = assembly.GetType("GoldenDome.HitBranch", true);
         var targets = (IEnumerable<MethodInfo>)type.GetMethod("Targets", BindingFlags.Static|BindingFlags.NonPublic).Invoke(null, null);
         var insert = type.GetMethod("Insert");

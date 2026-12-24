@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <GD_OrbitalInterceptionPrep.label>轨道拦截技术准备</GD_OrbitalInterceptionPrep.label>
+  <GD_OrbitalInterceptionPrep.description>解锁「试验-33号」和「预警卫星」两种独立载荷。完成研究即可继续研发边缘穹顶计划，无需先发射。本版暂未启用预警和拦截。</GD_OrbitalInterceptionPrep.description>
   <GD_RimDomeProject.label>边缘穹顶计划</GD_RimDomeProject.label>
-  <GD_RimDomeProject.description>将六颗卫星编为一个在轨单位。解锁「穹顶卫星打击群」载荷，可由 DF-61、LGM-25C 大力神 II、DF-5 或 LGM-118 和平卫士搭载。各载具仍需完成自身研究。</GD_RimDomeProject.description>
+  <GD_RimDomeProject.description>解锁「穹顶卫星打击群」载荷，一次部署六颗卫星。载具仍需完成各自的研究。</GD_RimDomeProject.description>
 </LanguageData>

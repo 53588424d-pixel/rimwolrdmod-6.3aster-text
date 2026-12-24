@@ -32,4 +32,68 @@
       </li>
     </payloadComps>
   </IRBM.MissileWarheadDef>
+  <WorldObjectDef>
+    <defName>GD_Shiyan33_Object</defName>
+    <label>Shiyan-33</label>
+    <description>Chinese experimental satellite. Status and retirement only. Missile and satellite interception are inactive. No ground strikes.</description>
+    <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
+    <selectable>true</selectable>
+    <useDynamicDrawer>true</useDynamicDrawer>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>UI/Icons/GD_Shiyan33</expandingIconTexture>
+    <expandingIconPriority>114</expandingIconPriority>
+    <texture>UI/Icons/GD_Shiyan33</texture>
+    <drawAltitudeOffset>45</drawAltitudeOffset>
+  </WorldObjectDef>
+  <IRBM.MissileWarheadDef>
+    <defName>GD_Warhead_Shiyan33</defName>
+    <label>Shiyan-33</label>
+    <description>Chinese experimental satellite. Status and retirement only. Missile and satellite interception are inactive. No ground strikes.</description>
+    <category>Satellite</category>
+    <techLevel>Archotech</techLevel>
+    <aiCanUse>false</aiCanUse>
+    <researchPrerequisites><li>GD_OrbitalInterceptionPrep</li></researchPrerequisites>
+    <uiIconPath>UI/Icons/GD_Shiyan33</uiIconPath>
+    <costList>
+      <Plasteel>90</Plasteel>
+      <ComponentSpacer>7</ComponentSpacer>
+    </costList>
+    <payloadComps>
+      <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
+        <satelliteWorldObjectDef>GD_Shiyan33_Object</satelliteWorldObjectDef>
+      </li>
+    </payloadComps>
+  </IRBM.MissileWarheadDef>
+  <WorldObjectDef>
+    <defName>GD_WarningSat_Object</defName>
+    <label>Early warning satellite</label>
+    <description>An independently deployed satellite. Status and retirement only. Early warning is not active yet.</description>
+    <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
+    <selectable>true</selectable>
+    <useDynamicDrawer>true</useDynamicDrawer>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>UI/Icons/GD_WarningSat</expandingIconTexture>
+    <expandingIconPriority>114</expandingIconPriority>
+    <texture>UI/Icons/GD_WarningSat</texture>
+    <drawAltitudeOffset>45</drawAltitudeOffset>
+  </WorldObjectDef>
+  <IRBM.MissileWarheadDef>
+    <defName>GD_Warhead_WarningSat</defName>
+    <label>Early warning satellite</label>
+    <description>An independently deployed satellite. Status and retirement only. Early warning is not active yet.</description>
+    <category>Satellite</category>
+    <techLevel>Archotech</techLevel>
+    <aiCanUse>false</aiCanUse>
+    <researchPrerequisites><li>GD_OrbitalInterceptionPrep</li></researchPrerequisites>
+    <uiIconPath>UI/Icons/GD_WarningSat</uiIconPath>
+    <costList>
+      <Plasteel>70</Plasteel>
+      <ComponentSpacer>5</ComponentSpacer>
+    </costList>
+    <payloadComps>
+      <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
+        <satelliteWorldObjectDef>GD_WarningSat_Object</satelliteWorldObjectDef>
+      </li>
+    </payloadComps>
+  </IRBM.MissileWarheadDef>
 </Defs>

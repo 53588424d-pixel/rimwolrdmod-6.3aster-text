@@ -5,6 +5,12 @@
 
 ## 2026-12-23 复核与勘误（优先于下方历史模板）
 
+### V0.0.3 · 末日天穹与单星
+
+本机工坊 3722200231（yqy0317.irbmhe）从根目录 Defs/MissileBody.xml 提供 IRBM_Dnepr、IRBM_YQY_Starship、IRBM_R_36M2、IRBM_RS_28，尺寸依次 3、5、3、3，均直接定义 compatibleWarheads。前两项依赖 IRBM_LaunchVehicle，后两项依赖 IRBM_UltraLongRangeTransport。Defs/YQY_CIWS.xml 的 IRBM_MissileSilo_fivesize 提供 5 号井管。扩展未启用时只匹配四种本体载具。1.7 的 Verse.PatchOperationAdd.ApplyWorker 遍历所有匹配节点，逐个追加 value 子项；无匹配时返回 false。每种载荷独立匹配，避免部分已有选项引起重复。
+
+本体和本机扩展的 IRBM 科技页 (9,1)、(10,1) 无上游项目，分别用于轨道拦截技术准备与原 GD_RimDomeProject。新增两种 WorldObjectDef 共用 IRBM.WorldObject_Satellite 派生类，保留原生轨道、存档和单次击毁。仅 CombatGroup 有群体耐久。下方为旧版记录。
+
 ### V0.0.2 载具与研究复核 · 2026-12-24
 
 本机 IRBM 1.7 的 MissileBody.xml 中，IRBM_DF_61、IRBM_LGM_25C、IRBM_DF_5、IRBM_LGM_118 均直接含 compatibleWarheads。弹体 size 依次为 2、2、3、3。装配菜单同时检查空井管、弹体科技、载荷科技及兼容表。为便于从 V0.0.1 覆盖升级，四项继续共用 Patches/DF61.xml。

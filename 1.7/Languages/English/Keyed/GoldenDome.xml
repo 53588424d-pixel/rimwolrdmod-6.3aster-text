@@ -4,15 +4,21 @@
   <GD_Full>Full strength</GD_Full>
   <GD_Reduced>Reduced strength</GD_Reduced>
   <GD_Damaged>Damaged</GD_Damaged>
-  <GD_View>Group status</GD_View>
+  <GD_View>View status</GD_View>
   <GD_ViewDesc>Inspect surviving satellites and orbital status.</GD_ViewDesc>
   <GD_Retire>Retire group</GD_Retire>
   <GD_RetireDesc>Permanently remove this entire satellite group.</GD_RetireDesc>
   <GD_Confirm>Retire {0}? All {1} remaining satellites will be lost.</GD_Confirm>
-  <GD_Details>Operator  ·  {0}\nOrbit  ·  IRBM orbital track\n\nFlight test 0.0.2\nOne confirmed hit removes one member. The last loss ends the mission. Early warning, strike and automatic interception are not active.</GD_Details>
+  <GD_Details>Operator  ·  {0}\nOrbit  ·  IRBM orbital track\n\nFlight test 0.0.3\nOne confirmed hit removes one member. The last loss ends the mission. Early warning, strike and automatic interception are not active.</GD_Details>
   <GD_Hit>{0} lost one satellite. {1}/{2} remain in orbit.</GD_Hit>
   <GD_TestHit>DEV: Simulate hit</GD_TestHit>
   <GD_TestHint>Remove one satellite. The final hit destroys the group. This tests the counter only.</GD_TestHint>
   <GD_TestLost>Test hit destroyed {0}.</GD_TestLost>
   <GD_Incompatible>Protection unavailable. One hit may destroy this group.</GD_Incompatible>
+  <GD_SingleStatus>In orbit · Single satellite</GD_SingleStatus>
+  <GD_SingleViewDesc>View this satellite’s orbital status and test role.</GD_SingleViewDesc>
+  <GD_SingleDetails>Operator  ·  {0}\nIn orbit · Single satellite\n\n{1}</GD_SingleDetails>
+  <GD_SingleRetire>Retire satellite</GD_SingleRetire>
+  <GD_SingleRetireDesc>Permanently remove this satellite.</GD_SingleRetireDesc>
+  <GD_SingleConfirm>Retire {0}? This satellite will be removed permanently.</GD_SingleConfirm>
 </LanguageData>

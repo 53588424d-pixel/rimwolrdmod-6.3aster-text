@@ -1,0 +1,116 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Xml;
+using System.Xml.Linq;
+using HarmonyLib;
+
+internal static class ContentChecks
+{
+    static readonly string[] Core = { "IRBM_DF_61", "IRBM_LGM_25C", "IRBM_DF_5", "IRBM_LGM_118" };
+    static readonly string[] Extra = { "IRBM_Dnepr", "IRBM_YQY_Starship", "IRBM_R_36M2", "IRBM_RS_28" };
+    const string Prep = "GD_OrbitalInterceptionPrep", Dome = "GD_RimDomeProject";
+    static void Require(bool ok, string label)
+    {
+        if (!ok) throw new InvalidDataException(label);
+    }
+
+    public static void Run(string mods, XElement defs)
+    {
+        string root = Path.Combine(mods, "3854506822/1.7/Defs");
+        string extra = Path.Combine(mods, "3722200231/Defs");
+        var research = XDocument.Load("1.7/Defs/RimDomeResearch.xml").Root;
+        var upstream = XDocument.Load(Path.Combine(root, "ResearchProjectDefs/ResearchProjects_IRBM.xml")).Root;
+        var projects = upstream.Elements("ResearchProjectDef").ToList();
+        if (File.Exists(Path.Combine(extra,"ResearchProjects_IRBM.xml")))
+            projects.AddRange(XDocument.Load(Path.Combine(extra,"ResearchProjects_IRBM.xml")).Root.Elements("ResearchProjectDef"));
+        var parent = projects.Single(d => (string)d.Element("defName") == "IRBM_OrbitalStrike");
+        foreach (var id in new[] { Prep, Dome })
+        {
+            var d = research.Elements("ResearchProjectDef").Single(x => (string)x.Element("defName") == id);
+            Require(d.Element("prerequisites").Elements("li").Single().Value == parent.Element("defName").Value,
+                "Broken research chain: " + id);
+            foreach (var k in new[] { "tab", "requiredResearchBuilding", "requiredResearchFacilities" })
+                Require(d.Element(k).Value == parent.Element(k).Value, "Research field: " + k);
+            Require(!projects.Any(p => new[] { "tab", "researchViewX", "researchViewY" }.All(k =>
+                (string)d.Element(k) == (string)p.Element(k))), "Occupied research position: " + id);
+            projects.Add(d);
+            parent = d;
+        }
+        foreach (var def in defs.Elements().Concat(research.Elements()))
+        {
+            var lang = Directory.GetFiles("1.7/Languages/ChineseSimplified/DefInjected/" + def.Name, "*.xml")
+                .SelectMany(path => XDocument.Load(path).Root.Elements()).ToDictionary(x => x.Name.LocalName, x => x.Value);
+            var id = def.Element("defName").Value;
+            string expected = id switch {
+                Prep => "轨道拦截技术准备", Dome => "边缘穹顶计划",
+                _ when id.Contains("Shiyan33") => "试验-33号",
+                _ when id.Contains("WarningSat") => "预警卫星",
+                _ => "穹顶卫星打击群"
+            };
+            Require(lang[id + ".label"] == expected && lang[id + ".description"].Length > 0, id);
+            foreach (var icon in def.Elements().Where(e => e.Name.LocalName is "texture" or "expandingIconTexture" or "uiIconPath"))
+                Require(File.Exists("1.7/Textures/" + icon.Value + ".png"), "Missing icon " + id);
+        }
+        var payloads = defs.Elements("IRBM.MissileWarheadDef").ToArray();
+        Require(payloads.Length == 3 && defs.Elements("WorldObjectDef").Count() == 3, "Expected three separate satellites");
+        foreach (var id in new[] { "CombatGroup", "Shiyan33", "WarningSat" })
+        {
+            var d = payloads.Single(x => (string)x.Element("defName") == "GD_Warhead_" + id);
+            Require(d.Element("category").Value == "Satellite" &&
+                d.Descendants("satelliteWorldObjectDef").Single().Value == "GD_" + id + "_Object" &&
+                d.Element("researchPrerequisites").Elements("li").Single().Value == (id == "CombatGroup" ? Dome : Prep),
+                "Invalid payload " + id);
+        }
+        Console.WriteLine("PASS Orbital Strike -> preparations (two singles) -> Rim Dome (one group)");
+        var baseFile = Path.Combine(root, "MissileDefs/MissileBody.xml");
+        var extraFile = Path.Combine(extra, "MissileBody.xml");
+        string[] ids = payloads.Select(d => d.Element("defName").Value).ToArray();
+        VerifyCarriers(baseFile, null, ids);
+        if (File.Exists(extraFile)) VerifyCarriers(baseFile, extraFile, ids);
+        else Console.WriteLine("SKIP optional 3722200231 absent");
+    }
+
+    // Invoke RimWorld's own append operation on in-memory XML copies.
+    static void VerifyCarriers(string baseFile, string extraFile, string[] payloads)
+    {
+        var xml = new XmlDocument();
+        xml.Load(baseFile);
+        var allowed = Core.ToHashSet();
+        if (extraFile != null)
+        {
+            var addOn = new XmlDocument();
+            addOn.Load(extraFile);
+            foreach (XmlNode child in addOn.SelectNodes("/Defs/IRBM.MissileBodyDef"))
+                xml.DocumentElement.AppendChild(xml.ImportNode(child, true));
+            allowed.UnionWith(Extra);
+        }
+        var patch = new XmlDocument();
+        patch.Load("1.7/Patches/DF61.xml");
+        var game = Assembly.Load("Assembly-CSharp");
+        var add = game.GetType("Verse.PatchOperationAdd", true);
+        var container = game.GetType("Verse.XmlContainer", true);
+        var apply = AccessTools.DeclaredMethod(add, "ApplyWorker");
+        foreach (XmlElement op in patch.SelectNodes("/Patch/Operation"))
+        {
+            Require(op.GetAttribute("Class") == "PatchOperationAdd", "Expected append");
+            var operation = Activator.CreateInstance(add);
+            var value = Activator.CreateInstance(container);
+            container.GetField("node").SetValue(value, op["value"]);
+            AccessTools.Field(add,"value").SetValue(operation,value);
+            AccessTools.Field(add,"xpath").SetValue(operation,op["xpath"].InnerText);
+            Require((bool)apply.Invoke(operation, new object[]{xml}), "No matching carriers");
+            Require(xml.SelectNodes(op["xpath"].InnerText).Count == 0, "Duplicate patch risk");
+        }
+        foreach (XmlElement def in xml.SelectNodes("/Defs/IRBM.MissileBodyDef[defName]"))
+        {
+            string name = def["defName"].InnerText;
+            bool supported = allowed.Remove(name);
+            foreach (var id in payloads)
+                Require(def.SelectNodes($"compatibleWarheads/li[.='{id}']").Count == (supported ? 1 : 0), name + " / " + id);
+        }
+        Require(allowed.Count == 0, "Missing carriers: " + string.Join(", ", allowed));
+        Console.WriteLine($"PASS game XML append: {(extraFile == null ? 4 : 8)} vehicles x 3 payloads, no unrelated matches");
+    }
+}

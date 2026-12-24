@@ -9,10 +9,16 @@
   <GD_Retire>主动退役</GD_Retire>
   <GD_RetireDesc>永久移除该编组的所有在轨卫星。</GD_RetireDesc>
   <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。</GD_Confirm>
-  <GD_Details>所属派系　{0}\n轨道状态　沿 IRBM 轨道运行\n\n入轨测试版 0.0.2\n每次有效命中损失一颗卫星，最后一颗损失后编组消失。预警、打击和自动拦截尚未启用。</GD_Details>
+  <GD_Details>所属派系　{0}\n轨道状态　沿 IRBM 轨道运行\n\n入轨测试版 0.0.3\n每次有效命中损失一颗卫星，最后一颗损失后编组消失。预警、打击和自动拦截尚未启用。</GD_Details>
   <GD_Hit>{0} 损失一颗卫星，剩余 {1} / {2} 颗。</GD_Hit>
   <GD_TestHit>开发：模拟受击</GD_TestHit>
   <GD_TestHint>扣除一颗在轨卫星，最后一次会摧毁整群。仅测试计数，不模拟攻击来源。</GD_TestHint>
   <GD_TestLost>模拟受击已摧毁 {0}。</GD_TestLost>
   <GD_Incompatible>耐久补丁未生效，一次命中可能摧毁整群。</GD_Incompatible>
+  <GD_SingleStatus>在轨运行 · 单星</GD_SingleStatus>
+  <GD_SingleViewDesc>查看该卫星的在轨状态与试验进度。</GD_SingleViewDesc>
+  <GD_SingleDetails>所属派系　{0}\n在轨运行 · 单星\n\n{1}</GD_SingleDetails>
+  <GD_SingleRetire>主动退役</GD_SingleRetire>
+  <GD_SingleRetireDesc>永久移除这颗卫星。</GD_SingleRetireDesc>
+  <GD_SingleConfirm>确认退役「{0}」？该卫星将从轨道上移除。</GD_SingleConfirm>
 </LanguageData>

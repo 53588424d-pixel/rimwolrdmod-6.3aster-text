@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <GD_Warhead_CombatGroup.label>穹顶卫星打击群</GD_Warhead_CombatGroup.label>
-  <GD_Warhead_CombatGroup.description>一次部署六颗卫星，组成一个在轨编组。可由 DF-61、LGM-25C 大力神 II、DF-5 或 LGM-118 和平卫士搭载。本版支持查看状态、受损和退役，尚未启用作战功能。</GD_Warhead_CombatGroup.description>
+  <GD_Warhead_CombatGroup.description>一次部署六颗卫星，组成一个在轨编组。本版支持查看状态、受损和退役，尚未启用作战功能。</GD_Warhead_CombatGroup.description>
+  <GD_Warhead_Shiyan33.label>试验-33号</GD_Warhead_Shiyan33.label>
+  <GD_Warhead_Shiyan33.description>中国试验卫星，单星入轨。当前仅支持查看状态与退役，尚未启用导弹与卫星拦截，无对地打击能力。</GD_Warhead_Shiyan33.description>
+  <GD_Warhead_WarningSat.label>预警卫星</GD_Warhead_WarningSat.label>
+  <GD_Warhead_WarningSat.description>独立部署的预警卫星。当前仅支持查看状态与退役，尚未接入预警系统。</GD_Warhead_WarningSat.description>
 </LanguageData>
