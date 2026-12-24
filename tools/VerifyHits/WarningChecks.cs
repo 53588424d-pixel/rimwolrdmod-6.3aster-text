@@ -90,7 +90,18 @@ static class WarningChecks
         var count = AccessTools.Method(index.GetType(), "Count");
         int Count(object obj) => (int)count.Invoke(index, new[] { obj });
         var shot = Add(mod.GetType("GoldenDome.KineticInterceptor", true), player, "GD_KineticInterceptor");
+        var aim = AccessTools.Property(shot.GetType(), "Aim");
+        Set(shot, "satellite", foreign);
+        Require(aim.GetValue(shot) == foreign && AccessTools.Property(shot.GetType(), "Target").GetValue(shot) == null,
+            "satellite kinetic shot must not reserve a missile");
+        Set(shot, "satellite", null);
         Set(shot, "target", foe);
+        Require(aim.GetValue(shot) == foe, "legacy kinetic target");
+        var settingsType = mod.GetType("GoldenDome.DomeSettings", true);
+        var modType = mod.GetType("GoldenDome.DomeMod", true);
+        Require(modType.BaseType.FullName == "Verse.Mod" && settingsType.BaseType.FullName == "Verse.ModSettings"
+            && !(bool)settingsType.GetField("balanced").GetValue(Activator.CreateInstance(settingsType)), "settings defaults");
+        Console.WriteLine("PASS kinetic missile and satellite references, mod settings types and default");
         AccessTools.Method(index.GetType(), "FinalizeInit").Invoke(index, new object[] { true });
         AccessTools.Method(index.GetType(), "Register").Invoke(index, new[] { shot });
         Require(Count(foe) == 1 && Count(own) == 0, "count after reload");

@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 
 namespace GoldenDome;
 
 internal enum FireMode { Standby, Spread, Salvo }
+internal enum DomeWeapon { Laser, Kinetic }
 internal enum DefenseScope { Sites, Hostile, All }
 
 // One snapshot shared by all groups in the same scan. ID is the saved WorldObject.ID.
@@ -11,7 +13,7 @@ internal sealed class Track(int id, int layer, bool hostile, bool incoming, bool
     internal readonly int Id = id, Layer = layer;
     internal readonly bool Hostile = hostile, Incoming = incoming, Own = own;
     internal readonly float Progress = progress;
-    internal int Committed, Attempts;
+    internal int Committed, Attempts, Lasers;
 
     internal static int Priority(Track a, Track b)
     {
@@ -23,22 +25,114 @@ internal sealed class Track(int id, int layer, bool hostile, bool incoming, bool
 
 internal sealed class FireControl
 {
-    internal const int Interval = 10, AimTicks = 30, Cooldown = 2500;
+    internal const int Interval = 10, AimTicks = 30, Period = 60, PackSize = 6, Reload = 30000;
     internal const float HitChance = 0.85f;
     internal static bool Hit(float roll) => roll < HitChance;
     internal FireMode Mode;
     internal DefenseScope Scope;
+    internal DomeWeapon Weapon;
+    internal bool Balanced;
+    internal int ManualAt;
+
     internal sealed class Channel
     {
         internal int Target = -1;
-        // When locked, Until means firing tick. When idle, it means next ready tick.
-        internal int Until;
+        internal int FireAt, Until;
+        // Magazines are pooled. A depleted pack reloads independently of the launcher.
+        internal int Rounds = PackSize, ReloadAt;
         internal void Release()
         {
-            if (Target < 0) return;
             Target = -1;
-            Until = 0;
+            FireAt = 0;
         }
+    }
+
+    internal void Restore(int version, int count)
+    {
+        if (!Enum.IsDefined(Weapon)) Weapon = DomeWeapon.Laser;
+        if (!Enum.IsDefined(Mode)) Mode = FireMode.Standby;
+        if (!Enum.IsDefined(Scope)) Scope = DefenseScope.Sites;
+        foreach (var slot in Slots)
+        {
+            // In 0.0.6 "until" meant either lock completion or the former 1-hour cooldown.
+            if (version == 0)
+            {
+                slot.Release();
+                slot.Until = 0;
+                slot.Rounds = PackSize;
+                slot.ReloadAt = 0;
+            }
+            if (slot.Target < 0 || slot.FireAt <= 0) slot.Release();
+            slot.Rounds = slot.ReloadAt > 0 ? 0 : Math.Clamp(slot.Rounds, 1, PackSize);
+        }
+        Trim(Mode == FireMode.Standby ? 0 : Math.Clamp(count, 1, Slots.Length));
+    }
+
+    internal void Sync(bool balanced, int now)
+    {
+        Balanced = balanced;
+        foreach (var slot in Slots)
+            if (slot.ReloadAt > 0 && now >= slot.ReloadAt)
+            {
+                slot.Rounds = PackSize;
+                slot.ReloadAt = 0;
+            }
+    }
+
+    internal int Stock(int count, int now)
+    {
+        int available = 0;
+        for (int i = 0; i < count; i++)
+            available += Balanced ? Slots[i].Rounds : (Slots[i].Until <= now ? 1 : 0);
+        return available;
+    }
+
+    private bool Spend(Channel launcher, int count, int now)
+    {
+        if (launcher.Until > now) return false;
+        if (Balanced)
+        {
+            Channel pack = null;
+            for (int i = 0; i < count; i++)
+            {
+                var option = Slots[i];
+                if (option.Rounds > 0 && (pack == null || option.Rounds < pack.Rounds)) pack = option;
+            }
+            if (pack == null) return false;
+            if (--pack.Rounds == 0) pack.ReloadAt = now + Reload;
+        }
+        launcher.Release();
+        launcher.Until = now + Period;
+        return true;
+    }
+
+    internal int ManualDelay(int count, int now)
+    {
+        int next = int.MaxValue, pack = int.MaxValue;
+        for (int i = 0; i < count; i++)
+        {
+            next = Math.Min(next, Slots[i].Until);
+            pack = Math.Min(pack, Slots[i].ReloadAt);
+        }
+        if (Balanced) next = Math.Max(next, pack);
+        return Math.Max(0, Math.Max(ManualAt, next) - now);
+    }
+
+    internal bool Manual(bool satellite, int count, int now)
+    {
+        if ((!satellite && Mode != FireMode.Standby) || ManualDelay(count, now) > 0) return false;
+        // A manual satellite order can take an automatic lock if there is no idle channel.
+        Channel chosen = null;
+        for (int i = 0; i < count; i++)
+        {
+            var slot = Slots[i];
+            if (slot.Until > now) continue;
+            chosen = slot;
+            if (slot.Target < 0) break;
+        }
+        if (chosen == null || !Spend(chosen, count, now)) return false;
+        ManualAt = now + Period;
+        return true;
     }
 
     internal readonly Channel[] Slots = new Channel[GroupIntegrity.Capacity];
@@ -65,7 +159,7 @@ internal sealed class FireControl
     {
         if (Mode == FireMode.Standby) return false;
         for (int i = 0; i < count; i++)
-            if (Slots[i].Target >= 0 || Slots[i].Until <= now) return true;
+            if (Slots[i].Target >= 0 || (Slots[i].Until <= now + AimTicks && (!Balanced || Stock(count, now) > 0))) return true;
         return false;
     }
 
@@ -74,45 +168,52 @@ internal sealed class FireControl
          Scope == DefenseScope.Sites && t.Incoming);
 
     // Validate existing locks first. All groups finish this phase before any new assignment.
-    internal void Refresh(Dictionary<int, Track> detected, int layer, int count, int now)
+    internal void Refresh(Dictionary<int, Track> detected, int layer, int count, int now,
+        Func<Track, bool> covered = null, Action<Track> fire = null)
     {
         Trim(count);
         for (int i = 0; i < count; i++)
         {
             var slot = Slots[i];
             if (slot.Target < 0) continue;
-            if (Mode == FireMode.Standby || !detected.TryGetValue(slot.Target, out var t) || !Accept(t, layer))
+            if (Mode == FireMode.Standby || !detected.TryGetValue(slot.Target, out var t) || !Accept(t, layer) ||
+                (covered != null && !covered(t)) || (Balanced && Stock(count, now) == 0))
             {
                 slot.Release();
                 continue;
             }
             t.Committed++;
-            if (slot.Until > now) continue;
+            if (slot.FireAt > now || !Spend(slot, count, now)) continue;
             t.Attempts++;
-            slot.Target = -1;
-            slot.Until = now + Cooldown;
+            fire?.Invoke(t);
         }
     }
 
-    internal void Assign(IReadOnlyList<Track> sorted, int layer, int count, int now)
+    internal void Assign(IReadOnlyList<Track> sorted, int layer, int count, int now,
+        Func<Track, bool> covered = null)
     {
         if (Mode == FireMode.Standby) return;
         int limit = Mode == FireMode.Salvo ? 2 : 1;
+        int free = Balanced ? Stock(count, now) : count;
+        for (int i = 0; i < count; i++) if (Slots[i].Target >= 0) free--;
         int index = 0;
         for (int i = 0; i < count; i++)
         {
             var slot = Slots[i];
-            if (slot.Target >= 0 || slot.Until > now) continue;
+            if (free <= 0) break;
+            if (slot.Target >= 0 || slot.Until > now + AimTicks) continue;
             while (index < sorted.Count)
             {
                 var t = sorted[index];
-                if (t.Attempts > 0 || t.Committed >= limit || !Accept(t, layer))
+                if (t.Attempts > 0 || t.Committed >= limit || !Accept(t, layer) ||
+                    (covered != null && !covered(t)))
                 {
                     index++;
                     continue;
                 }
                 slot.Target = t.Id;
-                slot.Until = now + AimTicks;
+                slot.FireAt = now + AimTicks;
+                free--;
                 t.Committed++;
                 break;
             }

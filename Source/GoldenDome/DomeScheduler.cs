@@ -40,19 +40,23 @@ public sealed partial class InterceptorIndex
                 group.Control.Cancel();
                 continue;
             }
+            group.Control.Sync(DomeMod.Balanced, now);
             if (group.Control.NeedsScan(group.Members, now)) active.Add(group);
         }
         if (active.Count == 0) return;
 
         Collect(player);
+        if (ordered.Count > 0) CountGroundAssignments(player);
         foreach (var group in active)
-            group.Control.Refresh(detected, group.Tile.Layer.LayerID, group.Members, now);
+            group.Control.Refresh(detected, group.Tile.Layer.LayerID, group.Members, now,
+                track => group.InRange(targets[track.Id]),
+                track => group.AutomaticShot(targets[track.Id], track));
         if (ordered.Count > 0)
         {
-            CountGroundAssignments(player);
             ordered.Sort(Track.Priority);
             foreach (var group in active)
-                group.Control.Assign(ordered, group.Tile.Layer.LayerID, group.Members, now);
+                group.Control.Assign(ordered, group.Tile.Layer.LayerID, group.Members, now,
+                    track => group.InRange(targets[track.Id]));
             Resolve(player);
         }
         // No stale world object references retained after the last group goes offline.
@@ -141,11 +145,11 @@ public sealed partial class InterceptorIndex
         int hit = 0, missed = 0;
         foreach (var track in ordered)
         {
-            if (track.Attempts == 0) continue;
+            if (track.Lasers == 0) continue;
             var missile = targets[track.Id];
             if (missile.Destroyed || missile.Faction == player || !world.worldObjects.Contains(missile)) continue;
             bool success = false;
-            for (int i = 0; i < track.Attempts; i++) success |= FireControl.Hit(Rand.Value);
+            for (int i = 0; i < track.Lasers; i++) success |= FireControl.Hit(Rand.Value);
             if (success)
             {
                 missile.Destroy();

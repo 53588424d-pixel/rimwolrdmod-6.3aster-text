@@ -11,6 +11,7 @@ namespace GoldenDome;
 public sealed partial class CombatGroup
 {
     internal readonly FireControl Control = new();
+    private int ammoVersion = 1;
     internal int Members => remaining;
 
     public override void PostAdd()
@@ -30,17 +31,22 @@ public sealed partial class CombatGroup
     {
         Scribe_Values.Look(ref Control.Mode, "gdFireMode", FireMode.Standby);
         Scribe_Values.Look(ref Control.Scope, "gdDefenseScope", DefenseScope.Sites);
+        Scribe_Values.Look(ref Control.Weapon, "gdWeapon", DomeWeapon.Laser);
+        Scribe_Values.Look(ref Control.ManualAt, "gdManualAt", 0);
+        Scribe_Values.Look(ref ammoVersion, "gdAmmoVersion", 0);
         for (int i = 0; i < Control.Slots.Length; i++)
         {
             var slot = Control.Slots[i];
             Scribe_Values.Look(ref slot.Target, "gdLock" + i, -1);
             Scribe_Values.Look(ref slot.Until, "gdUntil" + i, 0);
+            Scribe_Values.Look(ref slot.FireAt, "gdFireAt" + i, 0);
+            Scribe_Values.Look(ref slot.Rounds, "gdRounds" + i, FireControl.PackSize);
+            Scribe_Values.Look(ref slot.ReloadAt, "gdReloadAt" + i, 0);
         }
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
-            if (!Enum.IsDefined(Control.Mode)) Control.Mode = FireMode.Standby;
-            if (!Enum.IsDefined(Control.Scope)) Control.Scope = DefenseScope.Sites;
-            Control.Trim(Control.Mode == FireMode.Standby ? 0 : Math.Clamp(remaining, 1, Control.Slots.Length));
+            Control.Restore(ammoVersion, remaining);
+            ammoVersion = 1;
         }
     }
 
@@ -49,6 +55,8 @@ public sealed partial class CombatGroup
 
     private string DefenseStatus()
     {
+        int now = Find.TickManager.TicksGame;
+        Control.Sync(DomeMod.Balanced, now);
         int ready = 0, locked = 0;
         for (int i = 0; i < remaining; i++)
         {
@@ -58,7 +66,8 @@ public sealed partial class CombatGroup
         }
         return "\n" + "GD_DefenseStatus".Translate(ModeLabel, ScopeLabel).ToString() +
             "\n" + "GD_ChannelStatus".Translate(ready, locked, remaining - ready - locked).ToString() +
-            "\n" + SensorLabel();
+            "\n" + "GD_Stock".Translate(WeaponLabel, Control.Stock(remaining, now),
+                remaining * (Control.Balanced ? FireControl.PackSize : 1)).ToString() + "\n" + SensorLabel();
     }
 
     private static string SensorLabel()
@@ -70,15 +79,19 @@ public sealed partial class CombatGroup
 
     private string ChannelDetails()
     {
-        var lines = new StringBuilder();
+        var lines = new StringBuilder("\n").Append((Control.Balanced ? "GD_Balanced" : "GD_Justice").Translate().ToString());
         int now = Find.TickManager.TicksGame;
         for (int i = 0; i < remaining; i++)
         {
             var slot = Control.Slots[i];
             string state = slot.Target >= 0 ? "GD_Locked".Translate(slot.Target).ToString() :
-                slot.Until > now ? "GD_Reloading".Translate((slot.Until - now).ToStringTicksToPeriod()).ToString() :
+                slot.Until > now ? "GD_WaitTicks".Translate(slot.Until - now).ToString() :
                 "GD_Ready".Translate().ToString();
             lines.Append("\n").Append(i + 1).Append("  ·  ").Append(state);
+            if (Control.Balanced)
+                lines.Append("   |   ").Append(slot.Rounds > 0
+                    ? "GD_Pack".Translate(slot.Rounds).ToString()
+                    : "GD_PackReload".Translate(Math.Max(0, slot.ReloadAt - now).ToStringTicksToPeriod()).ToString());
         }
         return lines.ToString();
     }

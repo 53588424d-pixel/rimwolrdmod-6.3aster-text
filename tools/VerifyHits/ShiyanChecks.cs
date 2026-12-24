@@ -39,6 +39,11 @@ internal static class ShiyanChecks
         Require(Enumerable.Range(0, 10000).Count(i => success(i / 10000f)) == 9000, "90 percent");
         var x = new Vector3(1, 0, 0);
         Vector3 At(float c) => new(c, MathF.Sqrt(1f - c * c), 0);
+        var within = Bind<Func<Vector3, Vector3, float, bool>>("Within");
+        float dome = (float)AccessTools.Field(math, "DomeCos").GetRawConstantValue();
+        Require(Enumerable.Range(0, 10000).Count(i => within(x, At((i + .5f) / 5000f - 1), dome)) == 9500
+            && within(x, At(-.9f), dome) && !within(x, At(-.901f), dome), "dome 95% cap");
+        Console.WriteLine("PASS 9500/10000 dome coverage and antipodal exclusion");
         foreach (bool satellite in new[] { false, true })
         {
             float edge = satellite ? -0.2f : 0.3f;

@@ -3,6 +3,10 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.7 · 武器与弹药规则
+
+2026-12-24，本机 RimWorld 1.7 基线复查。用 ilspycmd 核对 Verse.Mod 的 GetSettings<T>()、SettingsCategory()、DoSettingsWindowContents(Rect)、ModSettings.ExposeData()、Listing_Standard.RadioButton。全局规则写入 Mod 设置，弹药和发射时限仍写入编组存档。IRBM.WorldObject_Satellite.Draw 可覆写，调用基类后绘制短时激光提示。WorldTargeter 沿用试验-33号的手动目标入口。保留旧在途弹 gdTarget 引用，另存反卫星目标。自动调度器候选集仍仅限 WorldObject_Missile。
+
 ## V0.0.6 · M4 自动拦截
 
 2026-12-24 以 ilspycmd 核对本机 IRBM.dll。RadarUtility.CalculateIsMissileIncoming 涵盖所有玩家世界对象和有殖民者的地图，WorldObjectComp_Missile.IsIncoming 有缓存。设施策略需单独核对 targetMapParent、destinationTile、战略载荷 tileRadius 和 targetSatellite，防空弹不能用发射地块猜测目标。按发射方选择的两档均纳入防空弹。探测复用 RadarUtility.IsMissileDetected。

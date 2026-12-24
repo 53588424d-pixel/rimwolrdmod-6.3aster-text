@@ -2,8 +2,8 @@
 <Defs>
   <WorldObjectDef>
     <defName>GD_KineticInterceptor</defName>
-    <label>Shiyan-33 kinetic interceptor</label>
-    <description>In flight to intercept one designated missile. Cannot strike the ground.</description>
+    <label>Orbital kinetic interceptor</label>
+    <description>In flight to intercept a designated missile or satellite. Cannot strike the ground.</description>
     <worldObjectClass>GoldenDome.KineticInterceptor</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>

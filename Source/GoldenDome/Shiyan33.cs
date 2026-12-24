@@ -64,7 +64,7 @@ public sealed partial class OrbitalSatellite
             info => Fire(info.WorldObject, satellite), canTargetTiles: false,
             onUpdate: () =>
             {
-                if (Available(satellite)) DrawCoverage(satellite);
+                if (Available(satellite)) OrbitMath.DrawRing(this, OrbitMath.CapCos(satellite));
                 else Find.WorldTargeter.StopTargeting();
             },
             extraLabelGetter: info =>
@@ -119,29 +119,5 @@ public sealed partial class OrbitalSatellite
             Messages.Message("GD_SatHit".Translate(Label, name), this, MessageTypeDefOf.PositiveEvent);
         }
         return true;
-    }
-
-    // Small circle on the sphere. The signed cosine must stay negative for the 60% cap.
-    private void DrawCoverage(bool satellite)
-    {
-        if (!Tile.Valid) return;
-        var layer = Tile.Layer;
-        Vector3 n = (((WorldObject)this).DrawPos - layer.Origin).normalized;
-        if (n == Vector3.zero) return;
-        Vector3 x = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
-        Vector3 y = Vector3.Cross(n, x);
-        float c = OrbitMath.CapCos(satellite);
-        float r = layer.Radius * 1.001f;
-        Vector3 center = layer.Origin + n * (r * c);
-        float radius = r * Mathf.Sqrt(1f - c * c);
-        const int edges = 128;
-        Vector3 previous = center + x * radius;
-        for (int i = 1; i <= edges; i++)
-        {
-            float a = i * (2f * Mathf.PI / edges);
-            Vector3 next = center + (x * Mathf.Cos(a) + y * Mathf.Sin(a)) * radius;
-            GenDraw.DrawWorldLineBetween(previous, next, 1.6f);
-            previous = next;
-        }
     }
 }

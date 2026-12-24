@@ -9,7 +9,7 @@
   <GD_Retire>主动退役</GD_Retire>
   <GD_RetireDesc>永久移除该编组的所有在轨卫星。</GD_RetireDesc>
   <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。</GD_Confirm>
-  <GD_Details>所属派系　{0}\n每颗存活卫星提供一个通道，依赖雷达或预警卫星探测，同层全域覆盖。\n锁定 30 Tick，单次成功率 85%，独立冷却 1 小时。暂未开放对地打击。</GD_Details>
+  <GD_Details>所属派系　{0}\n覆盖 95% · 自动反导需探测。卫星仅手动拦截。\n激光与动能共用弹药。手动发射间隔 60 Tick。</GD_Details>
   <GD_Hit>{0} 损失一颗卫星，剩余 {1} / {2} 颗。</GD_Hit>
   <GD_TestHit>开发：模拟受击</GD_TestHit>
   <GD_TestHint>扣除一颗在轨卫星，最后一次会摧毁整群。仅测试计数，不模拟攻击来源。</GD_TestHint>
@@ -57,8 +57,8 @@
   <GD_ScopeAll>非玩家导弹</GD_ScopeAll>
   <GD_ModeButton>拦截 · {0}</GD_ModeButton>
   <GD_ScopeButton>保护 · {0}</GD_ScopeButton>
-  <GD_ModeDesc>{0}　选择自动拦截方式。每颗存活卫星提供一个独立通道。\n每 10 Tick 扫描一次，锁定 30 Tick 后开火，单次成功率 85%，冷却 1 游戏小时。\n切换设置会解除锁定，保留冷却。</GD_ModeDesc>
-  <GD_ScopeDesc>{0}　选择要拦截的导弹。同层全域覆盖，只处理已探测目标。\n保护盟友时选「敌方导弹」。选择「非玩家导弹」也会拦截盟友、中立派系的导弹和防空弹。</GD_ScopeDesc>
+  <GD_ModeDesc>{0}　每 10 Tick 扫描，瞄准 30 Tick。每个单元至少间隔 60 Tick 发射。\n切换模式解除锁定，不返还弹药。待命时可手动反导。</GD_ModeDesc>
+  <GD_ScopeDesc>{0}　仅对覆盖范围内已探测的导弹自动开火。\n保护盟友选「敌方导弹」。「非玩家导弹」也拦截盟友和中立派系的防空弹。</GD_ScopeDesc>
   <GD_ModeStandbyOption>待命　停止自动拦截，解除锁定</GD_ModeStandbyOption>
   <GD_ModeSpreadOption>分散拦截　每个目标分配一个通道</GD_ModeSpreadOption>
   <GD_ModeSalvoOption>饱和拦截　优先为同一目标分配两个通道</GD_ModeSalvoOption>
@@ -66,10 +66,30 @@
   <GD_ScopeHostileOption>拦截所有敌方派系导弹　包括飞向盟友的导弹</GD_ScopeHostileOption>
   <GD_ScopeAllOption>拦截所有非玩家导弹　包括盟友、中立派系和防空弹</GD_ScopeAllOption>
   <GD_DefenseStatus>自动拦截　{0} · {1}</GD_DefenseStatus>
-  <GD_ChannelStatus>通道　就绪 {0}　锁定 {1}　冷却 {2}</GD_ChannelStatus>
+  <GD_ChannelStatus>发射单元　空闲 {0}　锁定 {1}　间隔中 {2}</GD_ChannelStatus>
   <GD_Locked>已锁定导弹 #{0}</GD_Locked>
   <GD_ScanResult>穹顶拦截　已摧毁 {0} 枚，未命中 {1} 枚。</GD_ScanResult>
   <GD_SensorOrbit>探测　预警卫星全域在线</GD_SensorOrbit>
   <GD_SensorGround>探测　限地面雷达可见目标</GD_SensorGround>
   <GD_SensorNone>探测　无可用雷达或预警卫星</GD_SensorNone>
+  <GD_SettingsTitle>边缘穹顶计划</GD_SettingsTitle>
+  <GD_RulesIntro>穹顶卫星打击群 · 弹药规则\n适用于所有存档的穹顶编组，不影响试验-33号。</GD_RulesIntro>
+  <GD_Justice>正义模式</GD_Justice>
+  <GD_JusticeInfo>满编最多备好 6 发，每颗存活卫星提供 1 发，发射 60 Tick 后恢复。无额外装填时间。</GD_JusticeInfo>
+  <GD_Balanced>稍微平衡模式</GD_Balanced>
+  <GD_BalancedInfo>满编 36 发，分为 6 组。每消耗 6 发，该组独立装填 12 游戏小时。损失一颗卫星会损失一个弹组。</GD_BalancedInfo>
+  <GD_RulesShared>激光、动能、手动和自动共用弹药。每个单元自动发射间隔 60 Tick，全群手动操作间隔 60 Tick。切换规则会保留稍微平衡模式的剩余弹药和装填进度。</GD_RulesShared>
+  <GD_WeaponButton>武器 · {0}</GD_WeaponButton>
+  <GD_Kinetic>动能</GD_Kinetic>
+  <GD_Laser>激光</GD_Laser>
+  <GD_SwitchInfo>{0}　点击切换武器，解除未发射的锁定。\n激光立即判定，反导 85%，反卫星 90%。动能弹需要飞抵目标，接触即命中。切换不补弹。</GD_SwitchInfo>
+  <GD_ManualMissile>{0} · {1}\n待命时手动指定敌方导弹，覆盖 95%，消耗 1 发。</GD_ManualMissile>
+  <GD_ManualSat>{0} · {1}\n所有模式下均可手动指定敌方卫星。覆盖 95%，消耗 1 发。不会自动攻击卫星。</GD_ManualSat>
+  <GD_Stock>{0}　弹药 {1} / {2}</GD_Stock>
+  <GD_Pack>弹组 {0}/6</GD_Pack>
+  <GD_PackReload>装填剩余 {0}</GD_PackReload>
+  <GD_WaitTicks>还需等待 {0} Tick</GD_WaitTicks>
+  <GD_DomeBusy>当前无法开火，请检查模式、弹药和发射间隔。</GD_DomeBusy>
+  <GD_LaserHit>{0} 的激光摧毁了 {1}。</GD_LaserHit>
+  <GD_LaserMiss>{0} 的激光未命中 {1}。</GD_LaserMiss>
 </LanguageData>

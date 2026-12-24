@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using RimWorld.Planet;
+using Verse;
 
 namespace GoldenDome;
 
@@ -12,10 +14,36 @@ internal static class OrbitMath
     // Area fraction of a spherical cap = (1 - cos(angle)) / 2.
     internal static float CapCos(bool satellite) => 1f - 2f * (satellite ? 0.60f : 0.35f);
 
-    internal static bool Covers(Vector3 from, Vector3 to, bool satellite)
+    internal const float DomeCos = -0.9f; // (1 - cos(theta)) / 2 = 95%
+    internal static bool Covers(Vector3 from, Vector3 to, bool satellite) =>
+        Within(from, to, CapCos(satellite));
+
+    internal static bool Within(Vector3 from, Vector3 to, float cosine)
     {
         if (from.sqrMagnitude < 1e-8f || to.sqrMagnitude < 1e-8f) return false;
-        return Vector3.Dot(from.normalized, to.normalized) >= CapCos(satellite) - 1e-6f;
+        return Vector3.Dot(from.normalized, to.normalized) >= cosine - 1e-6f;
+    }
+
+    internal static void DrawRing(WorldObject source, float c)
+    {
+        if (!source.Tile.Valid) return;
+        var layer = source.Tile.Layer;
+        Vector3 n = (source.DrawPos - layer.Origin).normalized;
+        if (n == Vector3.zero) return;
+        Vector3 x = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+        Vector3 y = Vector3.Cross(n, x);
+        float r = layer.Radius * 1.001f;
+        Vector3 center = layer.Origin + n * (r * c);
+        float radius = r * Mathf.Sqrt(1f - c * c);
+        const int edges = 128;
+        Vector3 previous = center + x * radius;
+        for (int i = 1; i <= edges; i++)
+        {
+            float a = i * (2f * Mathf.PI / edges);
+            Vector3 next = center + (x * Mathf.Cos(a) + y * Mathf.Sin(a)) * radius;
+            GenDraw.DrawWorldLineBetween(previous, next, 1.6f);
+            previous = next;
+        }
     }
 
     // Move along the globe instead of cutting a chord through the terrain.

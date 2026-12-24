@@ -32,9 +32,9 @@ internal static class DefenseChecks
         Check(traces[1].Attempts == 0, "lock delay");
         first.Refresh(byId, 1, 3, 40);
         first.Refresh(byId, 1, 3, 40);
-        Check(traces[1].Attempts == 1 && first.Slots[0].Until == 2540, "single settlement");
+        Check(traces[1].Attempts == 1 && first.Slots[0].Until == 100, "single settlement");
         first.Cancel();
-        Check(!first.NeedsScan(3, 2539) && first.NeedsScan(3, 2540), "cooldown persists");
+        Check(!first.NeedsScan(3, 69) && first.NeedsScan(3, 70), "cooldown persists");
 
         var target = new Track(100, 1, false, false, false, 0f);
         var friend = new Track(101, 1, false, false, false, 0f);
@@ -62,20 +62,91 @@ internal static class DefenseChecks
         foe.Committed = 0;
         salvo.Assign(choices, 1, 6, 160);
         salvo.Refresh(choices.ToDictionary(t => t.Id), 1, 6, 190);
-        Check(foe.Attempts == 2 && salvo.Slots[1].Until == 2690, "two charges");
+        Check(foe.Attempts == 2 && salvo.Slots[1].Until == 250, "two charges");
         var priority = new List<Track> { new(55, 1, true, false, false, .99f),
             new(56, 1, true, true, false, .4f), new(57, 1, true, true, false, .7f) };
         priority.Sort(Track.Priority);
         Check(priority.Select(t => t.Id).SequenceEqual(new[] { 57, 56, 55 }), "prioritize player, then progress");
         var reloaded = new FireControl { Mode = FireMode.Spread, Scope = DefenseScope.Hostile };
         reloaded.Slots[0].Target = 57;
-        reloaded.Slots[0].Until = 530;
+        reloaded.Slots[0].FireAt = 530;
         reloaded.Slots[1].Until = 990;
         reloaded.Refresh(priority.ToDictionary(t => t.Id), 1, 2, 520);
         Check(reloaded.Locks(57) == 1 && reloaded.Slots[1].Until == 990, "restored deadlines");
         reloaded.Cancel();
         Check(reloaded.Locks(57) == 0 && reloaded.Slots[1].Until == 990, "settings change preserves cooldown");
         Check(FireControl.Hit(.8499f) && !FireControl.Hit(.85f), "85% boundary");
+        CheckMagazines();
         Console.WriteLine("PASS dome scopes, six channels, damage, deconfliction, delay, cooldown, loss and salvo");
+    }
+    private static void CheckMagazines()
+    {
+        var old = new FireControl { Mode = FireMode.Salvo, Scope = DefenseScope.All };
+        old.Slots[0].Target = 12;
+        old.Slots[0].Until = 4420;
+        old.Slots[1].Until = 7000;
+        old.Restore(0, 6);
+        Check(old.Locks(12) == 0 && old.Stock(6, 0) == 6 && old.Mode == FireMode.Salvo &&
+            old.Scope == DefenseScope.All, "0.0.6 migration");
+        var manual = new FireControl();
+        Check(manual.Stock(6, 0) == 6 && manual.Manual(false, 6, 0), "justice start");
+        manual.Weapon = DomeWeapon.Kinetic;
+        Check(manual.Stock(6, 59) == 5 && !manual.Manual(true, 6, 59), "manual shared lockout");
+        Check(manual.Stock(6, 60) == 6 && manual.Manual(true, 6, 60), "manual replenishment");
+        foreach (var mode in new[] { FireMode.Spread, FireMode.Salvo })
+        {
+            var c = new FireControl { Mode = mode };
+            Check(!c.Manual(false, 6, 0) && c.Manual(true, 6, 0), "satellite order while automatic");
+        }
+        var balanced = new FireControl();
+        balanced.Sync(true, 0);
+        for (int i = 0; i < 36; i++)
+        {
+            balanced.Weapon = i % 2 == 0 ? DomeWeapon.Laser : DomeWeapon.Kinetic;
+            Check(balanced.Manual(i % 3 == 0, 6, i * 60), "36 shared shots");
+            Check(balanced.Stock(6, i * 60) == 35 - i, "one debit per shot");
+        }
+        balanced.Restore(1, 6);
+        Check(!balanced.Manual(true, 6, 2160) && balanced.ManualDelay(6, 2160) == 30300 - 2160, "empty");
+        balanced.Sync(false, 2160);
+        balanced.Sync(true, 30299);
+        Check(balanced.Stock(6, 30299) == 0, "no refill on settings switch");
+        balanced.Sync(true, 30300);
+        Check(balanced.Stock(6, 30300) == 6 && balanced.Manual(false, 6, 30300), "12-hour boundary");
+        balanced.Sync(true, 30660);
+        Check(balanced.Stock(6, 30660) == 11, "independent reloads");
+
+        foreach (bool limited in new[] { true, false })
+        {
+            var c = new FireControl { Mode = FireMode.Spread };
+            var shots = new List<int>();
+            for (int tick = 0; tick <= 390; tick += 10)
+            {
+                c.Sync(limited, tick);
+                var targets = Enumerable.Range(1, 6).Select(id => new Track(id, 1, true, true, false, 0)).ToList();
+                c.Refresh(targets.ToDictionary(t => t.Id), 1, 6, tick, t => true,
+                    t => { t.Lasers++; shots.Add(tick); });
+                c.Assign(targets, 1, 6, tick, t => true);
+            }
+            Check(shots.Count == (limited ? 36 : 42) &&
+                shots.Select((when, i) => when == 30 + 60 * (i / 6)).All(ok => ok), "60-tick auto cadence");
+        }
+        var mixed = new FireControl { Mode = FireMode.Salvo };
+        mixed.Sync(true, 0);
+        var track = new Track(10, 1, true, true, false, 0);
+        var input = new[] { track };
+        mixed.Assign(input, 1, 6, 0, _ => false);
+        Check(mixed.Locks(10) == 0, "reject outside coverage");
+        mixed.Assign(input, 1, 6, 0);
+        mixed.Refresh(input.ToDictionary(t => t.Id), 1, 6, 30, _ => false);
+        Check(mixed.Stock(6, 30) == 36 && mixed.Locks(10) == 0, "range lost before fire");
+        track.Committed = 0;
+        mixed.Assign(input, 1, 6, 40);
+        mixed.Refresh(input.ToDictionary(t => t.Id), 1, 6, 70);
+        Check(mixed.Manual(true, 6, 70) && mixed.Stock(6, 70) == 33, "paired auto plus manual");
+        mixed.Mode = FireMode.Standby;
+        mixed.Cancel();
+        Check(mixed.Stock(4, 71) == 21, "damage removes capacity");
+        Console.WriteLine("PASS six ready, 60-tick auto/manual, 36 shared, pack reloads, 95% recheck, mixed fire");
     }
 }

@@ -43,6 +43,9 @@ public sealed partial class CombatGroup : WorldObject_Satellite
         if (Faction != Faction.OfPlayer || Destroyed) yield break;
         yield return DefenseCommand(true);
         yield return DefenseCommand(false);
+        yield return WeaponSwitch();
+        if (Control.Mode == FireMode.Standby) yield return ManualCommand(false);
+        yield return ManualCommand(true);
         yield return new Command_Action
         {
             defaultLabel = "GD_View".Translate(),

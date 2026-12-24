@@ -1,8 +1,8 @@
 # 接手边缘穹顶计划
 
-**交接点 V0.0.6 · M4 穹顶自动拦截初版 · 2026-12-24**
+**交接点 V0.0.7 · M4 穹顶双武器与共享弹药 · 2026-12-24**
 
-主线 `main`。先看 [V0.0.6 设置、参数和存档](docs/V0.0.6.md)。CombatGroup 和 GroupDefense 管理菜单与存档，FireControl 管理锁定和计时，InterceptorIndex 与 DomeScheduler 统一扫描并对接发射井计数。未增加贴图，试验-33号的手动拦截流程保留。
+主线 `main`。先读 [V0.0.7 规则与存档](docs/V0.0.7.md)。DomeMod.cs 负责全局设置，FireControl.cs 统一扣弹、补充和发射间隔。GroupDefense.cs 保存编组和各单元状态，DomeWeapons.cs 负责手动瞄准、武器切换和激光显示。DomeScheduler.cs 只对导弹自动开火。KineticInterceptor.cs 兼容两种目标，OrbitMath.cs 共享射程圈，试验-33号原参数不变。
 
 ## 前十分钟
 
@@ -23,17 +23,17 @@ dotnet --list-sdks
 - 用户已安装 SDK 10.0.405，仍保留 9.0.321。环境脚本返回 0。运行 `dotnet build tools/CompatibilityProbe -c Release --no-incremental` 成功，0 警告、0 错误。两个卫星派生类和一个雷达派生类可编译，输出目录的 DLL 仅 CompatibilityProbe.dll。非默认库可传 `-p:SteamApps=...` 或分设 `-p:GameDir=... -p:WorkshopDir=...`。
 - V0.0.1 玩家反馈按键、扣血、退役正常，使用标准6搭载动能反导弹头能扣除成员。近防与受损读档仍待确认。V0.0.2 玩家反馈测试通过。V0.0.3 玩家反馈测试正常，未逐项说明。
 - 轨道打击 → 轨道拦截技术准备（两种单星）→ 边缘穹顶计划（六星群）。三种载荷适配四款本体载具及《末日天穹》四种载具，不硬依赖该扩展。
-- V0.0.5 玩家反馈测试正常，未列出分项结果。V0.0.6 已运行 `pwsh -NoProfile -File tools/Build-TestPackage.ps1`，离线检查和 17 项解压哈希通过。见 tools/VerifyHits/DefenseChecks.cs 和 [测试记录](docs/TESTS.md)。ZIP 与 InstallTest-0.0.6 在 artifacts，未改动游戏和工坊目录。
+- V0.0.5 和 V0.0.6 玩家反馈测试正常，未列出分项结果。V0.0.7 已运行 `pwsh -NoProfile -File tools/Build-TestPackage.ps1`，离线测试、92 对语言键及 17 项解压哈希通过。见 [测试记录](docs/TESTS.md)。ZIP 与 InstallTest-0.0.7 在 artifacts，未改动游戏和工坊目录。
 
 ## 可以直接转交的任务
 
-### 给 Antigravity 或本地工程执行者 · 实机验收 V0.0.6
+### 给 Antigravity 或本地工程执行者 · 实机验收 V0.0.7
 
-> 先跑 T24 和 T07–10，再跑 T12。备份存档，检查旧群默认为待命。拿一个攻击盟友的敌方目标对照三种设置，确认己方弹始终安全。检查锁定时失去预警、损失成员、读档和地面井占用，记录异常及 TPS。
+> 先跑 T25–27，在存档副本中确认 Mod 设置可保存，切武器不回弹，待命手动反导，所有模式仅手动反卫星。检查世界地图激光显示、动能弹存读、整组补充和保留射程外的 5% 盲区。补测 T12、T24。
 
 ### 给 DSH 或逻辑开发者 · 后续平衡
 
-> 先看试用反馈，再调 FireControl 的 10 Tick 扫描、30 Tick 锁定、85% 单发与 2,500 Tick 独立冷却。饱和上限计入地面任务，不能把两份同目标任务结算为两次销毁。主动打击仍未开发，旧设计中的整群共享冷却已被独立通道取代。
+> 发射间隔每单元 60 Tick，手动还有全群 60 Tick 限制。瞄准 30 Tick 与间隔末段重叠。每发共用 Spend，平衡模式优先消耗已开封弹组。检查高倍速下激光表现与大量实体弹对 TPS 的影响。自动扫描仅选 WorldObject_Missile，不能把卫星加入自动列表。
 
 ## 每次暂停时更新本页
 
