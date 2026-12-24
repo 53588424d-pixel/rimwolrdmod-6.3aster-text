@@ -3,6 +3,12 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## 2026-12-24 · V0.0.4 全域预警（优先于旧模板）
+
+用 ilspycmd 定向核对本机 1.7 IRBM.dll 和 Assembly-CSharp.dll。WorldObject_Missile 与 WorldObject_Satellite 的绘制不依赖雷达。非开发模式下 AI 导弹 Label 识别门槛为 2，FullDisplayName 可供已识别列表读弹体和载荷。RadarUtility.IsMissileDetected(WorldObject_Missile, out int) 排除己方，地面探测用三维距离。见 [覆盖计算](COVERAGE.md)。来袭警报约 20 Tick 刷新，导弹检查文本约 30 Tick 刷新，过境提醒额外要求活跃雷达开启过境显示。发射井和近防也消费探测结果。
+
+WorldObject.PostAdd()/PostRemove() 维护预警星引用，WorldComponent.FinalizeInit(bool fromLoad) 重新索引，WorldObjectsHolder.Contains 用哈希集合。只在世界初始化和打开目标菜单时枚举 AllWorldObjects。无新增持久字段。Harmony 后置参数依次为 WorldObject_Missile __0、ref int __1、ref bool __result。
+
 ## 2026-12-23 复核与勘误（优先于下方历史模板）
 
 ### V0.0.3 · 末日天穹与单星

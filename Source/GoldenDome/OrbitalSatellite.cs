@@ -7,28 +7,59 @@ using Verse;
 namespace GoldenDome;
 
 // Both test satellites use native single-object damage, orbit and serialization.
-// No custom detection, targeting or per-tick activity in this version.
+// Only GD_WarningSat_Object contributes detection.
 public sealed class OrbitalSatellite : WorldObject_Satellite
 {
     public override string Label => $"{base.Label} #{ID:D2}";
+    internal bool IsWarning => def?.defName == "GD_WarningSat_Object";
+
+    public override void PostAdd()
+    {
+        base.PostAdd();
+        if (IsWarning) Find.World?.GetComponent<WarningNetwork>()?.Register(this);
+    }
+
+    public override void PostRemove()
+    {
+        if (IsWarning) Find.World?.GetComponent<WarningNetwork>()?.Unregister(this);
+        base.PostRemove();
+    }
+
+    private string WarningStatus()
+    {
+        if (!IsWarning || Faction != Faction.OfPlayer) return "";
+        bool online = WarningPatch.Ready && Find.World?.GetComponent<WarningNetwork>()?.Online(Faction) == true;
+        return "\n" + (online ? "GD_GlobalOnline" : "GD_GlobalOffline").Translate().ToString();
+    }
 
     public override string GetInspectString()
     {
         string original = base.GetInspectString();
         return (string.IsNullOrWhiteSpace(original) ? "" : original.TrimEnd() + "\n")
-            + "GD_SingleStatus".Translate().ToString();
+            + "GD_SingleStatus".Translate().ToString() + WarningStatus();
     }
 
     public override IEnumerable<Gizmo> GetGizmos()
     {
         if (Faction != Faction.OfPlayer || Destroyed) yield break;
+        if (IsWarning && WarningPatch.Ready && Find.World?.GetComponent<WarningNetwork>() is { } network
+            && network.Online(Faction))
+        {
+            yield return new Command_Action
+            {
+                defaultLabel = "GD_Tracks".Translate(),
+                defaultDesc = "GD_TracksDesc".Translate(),
+                icon = ContentFinder<Texture2D>.Get(def.texture),
+                action = network.ShowTargets
+            };
+        }
         yield return new Command_Action
         {
             defaultLabel = "GD_View".Translate(),
             defaultDesc = "GD_SingleViewDesc".Translate(),
             icon = ContentFinder<Texture2D>.Get(def.texture),
             action = () => Find.WindowStack.Add(new Dialog_MessageBox(
-                "GD_SingleDetails".Translate(Faction.Name, def.description), title: Label))
+                "GD_SingleDetails".Translate(Faction.Name, def.description + WarningStatus()), title: Label))
         };
         yield return new Command_Action
         {

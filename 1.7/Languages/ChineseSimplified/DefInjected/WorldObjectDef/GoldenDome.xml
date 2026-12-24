@@ -5,5 +5,5 @@
   <GD_Shiyan33_Object.label>试验-33号</GD_Shiyan33_Object.label>
   <GD_Shiyan33_Object.description>中国试验卫星，单星入轨。当前仅支持查看状态与退役，尚未启用导弹与卫星拦截，无对地打击能力。</GD_Shiyan33_Object.description>
   <GD_WarningSat_Object.label>预警卫星</GD_WarningSat_Object.label>
-  <GD_WarningSat_Object.description>独立部署的预警卫星。当前仅支持查看状态与退役，尚未接入预警系统。</GD_WarningSat_Object.description>
+  <GD_WarningSat_Object.description>独立部署的预警卫星。入轨后无需地面雷达即可全域识别导弹。选择「全域目标」可定位在途导弹和在轨卫星。多星可互为备份。</GD_WarningSat_Object.description>
 </LanguageData>

@@ -25,8 +25,8 @@ class VerifyHits
         };
         Check(mods);
     }
-    // Compile the planned bindings offline. Neither method ships with the mod.
-    public static void ReadDetection(bool __result, int __1) { }
+    // Interceptor counting remains a read-only probe.
+
     public static void ReadCount(int __result) { }
 
     // Read the actual game methods. Do not patch the game or call its simulation.
@@ -66,7 +66,9 @@ class VerifyHits
             "IsMissileDetected", new[] { missileType, typeof(int).MakeByRefType() });
         var count = AccessTools.DeclaredMethod(irbm.GetType("IRBM.Building_MissileSilo", true),
             "CountActiveInterceptorsFor", new[] { missileType });
-        harmony.Patch(detect, postfix: new HarmonyMethod(typeof(VerifyHits), nameof(ReadDetection)));
+        var network = assembly.GetType("GoldenDome.WarningNetwork", true);
+        harmony.Patch(detect, postfix: new HarmonyMethod(network, "Detect"));
+        WarningChecks.Run(assembly, irbm);
         harmony.Patch(count, postfix: new HarmonyMethod(typeof(VerifyHits), nameof(ReadCount)));
         Console.WriteLine("PASS detection and count postfix bindings (offline only)");
         int total = 0;
