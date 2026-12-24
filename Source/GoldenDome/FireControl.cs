@@ -5,6 +5,7 @@ namespace GoldenDome;
 
 internal enum FireMode { Standby, Spread, Salvo }
 internal enum DomeWeapon { Laser, Kinetic }
+internal enum GroundWeapon { Kinetic, OrbitalLaser }
 internal enum DefenseScope { Sites, Hostile, All }
 
 // One snapshot shared by all groups in the same scan. ID is the saved WorldObject.ID.
@@ -25,7 +26,7 @@ internal sealed class Track(int id, int layer, bool hostile, bool incoming, bool
 
 internal sealed class FireControl
 {
-    internal const int Interval = 10, AimTicks = 30, Period = 60, PackSize = 6, Reload = 30000;
+    internal const int Interval = 10, AimTicks = 30, Period = 60, ManualPeriod = 30, PackSize = 6, Reload = 30000;
     internal const float HitChance = 0.85f;
     internal static bool Hit(float roll) => roll < HitChance;
     internal FireMode Mode;
@@ -33,6 +34,23 @@ internal sealed class FireControl
     internal DomeWeapon Weapon;
     internal bool Balanced;
     internal int ManualAt;
+
+    // A separate, per-group clock shared by both ground weapons.
+    internal const int StrikeCooldown = 60000, KineticRadius = 32;
+    internal GroundWeapon StrikeMode;
+    internal int StrikeReadyAt;
+
+    internal int StrikeDelay(int now) => Math.Max(0, StrikeReadyAt - now);
+
+    internal bool CanStrike(GroundWeapon selected, int now) =>
+        StrikeMode == selected && StrikeDelay(now) == 0;
+
+    internal bool TryStrike(GroundWeapon selected, int now)
+    {
+        if (!CanStrike(selected, now)) return false;
+        StrikeReadyAt = now + StrikeCooldown;
+        return true;
+    }
 
     internal sealed class Channel
     {
@@ -49,6 +67,7 @@ internal sealed class FireControl
 
     internal void Restore(int version, int count)
     {
+        if (!Enum.IsDefined(StrikeMode)) StrikeMode = GroundWeapon.Kinetic;
         if (!Enum.IsDefined(Weapon)) Weapon = DomeWeapon.Laser;
         if (!Enum.IsDefined(Mode)) Mode = FireMode.Standby;
         if (!Enum.IsDefined(Scope)) Scope = DefenseScope.Sites;
@@ -87,7 +106,7 @@ internal sealed class FireControl
         return available;
     }
 
-    private bool Spend(Channel launcher, int count, int now)
+    private bool Spend(Channel launcher, int count, int now, int interval)
     {
         if (launcher.Until > now) return false;
         if (Balanced)
@@ -102,7 +121,7 @@ internal sealed class FireControl
             if (--pack.Rounds == 0) pack.ReloadAt = now + Reload;
         }
         launcher.Release();
-        launcher.Until = now + Period;
+        launcher.Until = now + interval;
         return true;
     }
 
@@ -130,8 +149,8 @@ internal sealed class FireControl
             chosen = slot;
             if (slot.Target < 0) break;
         }
-        if (chosen == null || !Spend(chosen, count, now)) return false;
-        ManualAt = now + Period;
+        if (chosen == null || !Spend(chosen, count, now, ManualPeriod)) return false;
+        ManualAt = now + ManualPeriod;
         return true;
     }
 
@@ -183,7 +202,7 @@ internal sealed class FireControl
                 continue;
             }
             t.Committed++;
-            if (slot.FireAt > now || !Spend(slot, count, now)) continue;
+            if (slot.FireAt > now || !Spend(slot, count, now, Period)) continue;
             t.Attempts++;
             fire?.Invoke(t);
         }

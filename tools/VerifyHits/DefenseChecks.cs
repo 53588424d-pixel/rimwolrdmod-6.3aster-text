@@ -91,13 +91,37 @@ internal static class DefenseChecks
         var manual = new FireControl();
         Check(manual.Stock(6, 0) == 6 && manual.Manual(false, 6, 0), "justice start");
         manual.Weapon = DomeWeapon.Kinetic;
-        Check(manual.Stock(6, 59) == 5 && !manual.Manual(true, 6, 59), "manual shared lockout");
-        Check(manual.Stock(6, 60) == 6 && manual.Manual(true, 6, 60), "manual replenishment");
+        Check(manual.Stock(6, 29) == 5 && !manual.Manual(true, 6, 29), "manual shared lockout");
+        Check(manual.Stock(6, 30) == 6 && manual.Manual(true, 6, 30), "manual replenishment");
         foreach (var mode in new[] { FireMode.Spread, FireMode.Salvo })
         {
             var c = new FireControl { Mode = mode };
             Check(!c.Manual(false, 6, 0) && c.Manual(true, 6, 0), "satellite order while automatic");
         }
+        foreach (bool limited in new[] { true, false })
+        {
+            var solo = new FireControl();
+            solo.Sync(limited, 0);
+            Check(solo.Manual(true, 1, 0) && !solo.Manual(false, 1, 29) && solo.Manual(false, 1, 30),
+                "last surviving satellite still accepts orders at tick 30");
+        }
+        var ground = new FireControl { Mode = FireMode.Salvo };
+        ground.Sync(true, 0);
+        Check(ground.StrikeMode == GroundWeapon.Kinetic && FireControl.KineticRadius == 32 &&
+            !ground.TryStrike(GroundWeapon.OrbitalLaser, 10) && ground.TryStrike(GroundWeapon.Kinetic, 10),
+            "stale aim does not consume the initial strike");
+        ground.StrikeMode = GroundWeapon.OrbitalLaser;
+        ground.Restore(1, 6);
+        Check(ground.Stock(6, 10) == 36 && ground.Manual(true, 6, 10) && ground.StrikeDelay(11) == 59999,
+            "ground and interceptor resources are independent");
+        Check(!ground.TryStrike(GroundWeapon.OrbitalLaser, 60009) && ground.TryStrike(GroundWeapon.OrbitalLaser, 60010)
+            && ground.StrikeDelay(60010) == 60000 && new FireControl().TryStrike(GroundWeapon.Kinetic, 60010),
+            "shared one-day deadline per group");
+        ground.StrikeMode = (GroundWeapon)99;
+        ground.Restore(1, 6);
+        Check(ground.StrikeMode == GroundWeapon.Kinetic && !ground.TryStrike(GroundWeapon.Kinetic, 60011),
+            "invalid mode recovery preserves deadline");
+        Console.WriteLine("PASS ground mode, stale selection, independent ammo, 60000-tick shared cooldown");
         var balanced = new FireControl();
         balanced.Sync(true, 0);
         for (int i = 0; i < 36; i++)
@@ -147,6 +171,6 @@ internal static class DefenseChecks
         mixed.Mode = FireMode.Standby;
         mixed.Cancel();
         Check(mixed.Stock(4, 71) == 21, "damage removes capacity");
-        Console.WriteLine("PASS six ready, 60-tick auto/manual, 36 shared, pack reloads, 95% recheck, mixed fire");
+        Console.WriteLine("PASS six ready, 60-tick auto, 30-tick manual, 36 shared, pack reloads, 95% recheck, mixed fire");
     }
 }

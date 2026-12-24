@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <GD_Warhead_CombatGroup.label>穹顶卫星打击群</GD_Warhead_CombatGroup.label>
-  <GD_Warhead_CombatGroup.description>一次部署六颗卫星。每颗提供一个自动拦截通道。选中编组后可选择保护我方设施、拦截敌方派系导弹或拦截所有非玩家导弹。默认待命。</GD_Warhead_CombatGroup.description>
+  <GD_Warhead_CombatGroup.description>一次部署六颗卫星。每颗提供一个自动拦截通道。选中编组后可选择保护我方设施、拦截敌方派系导弹或拦截所有非玩家导弹。默认待命。可对已加载地图实施动能打击或轨道激光打击。</GD_Warhead_CombatGroup.description>
   <GD_Warhead_Shiyan33.label>试验-33号</GD_Warhead_Shiyan33.label>
   <GD_Warhead_Shiyan33.description>中国试验卫星，单星入轨。手动拦截敌方导弹（覆盖全球面积 35%，冷却 12 小时）或卫星（覆盖 60%，成功率 90%，冷却 3 天）。两种武器独立冷却，无对地打击能力。</GD_Warhead_Shiyan33.description>
   <GD_Warhead_WarningSat.label>预警卫星</GD_Warhead_WarningSat.label>

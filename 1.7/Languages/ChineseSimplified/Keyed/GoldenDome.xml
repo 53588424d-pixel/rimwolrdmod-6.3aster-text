@@ -9,7 +9,7 @@
   <GD_Retire>主动退役</GD_Retire>
   <GD_RetireDesc>永久移除该编组的所有在轨卫星。</GD_RetireDesc>
   <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。</GD_Confirm>
-  <GD_Details>所属派系　{0}\n覆盖 95% · 自动反导需探测。卫星仅手动拦截。\n激光与动能共用弹药。手动发射间隔 60 Tick。</GD_Details>
+  <GD_Details>所属派系　{0}\n覆盖 95% · 自动反导需探测。卫星仅手动拦截。\n激光与动能共用弹药。手动拦截间隔 30 Tick。</GD_Details>
   <GD_Hit>{0} 损失一颗卫星，剩余 {1} / {2} 颗。</GD_Hit>
   <GD_TestHit>开发：模拟受击</GD_TestHit>
   <GD_TestHint>扣除一颗在轨卫星，最后一次会摧毁整群。仅测试计数，不模拟攻击来源。</GD_TestHint>
@@ -57,7 +57,7 @@
   <GD_ScopeAll>非玩家导弹</GD_ScopeAll>
   <GD_ModeButton>拦截 · {0}</GD_ModeButton>
   <GD_ScopeButton>保护 · {0}</GD_ScopeButton>
-  <GD_ModeDesc>{0}　每 10 Tick 扫描，瞄准 30 Tick。每个单元至少间隔 60 Tick 发射。\n切换模式解除锁定，不返还弹药。待命时可手动反导。</GD_ModeDesc>
+  <GD_ModeDesc>{0}　每 10 Tick 扫描，瞄准 30 Tick。自动发射每个单元至少间隔 60 Tick。\n切换模式解除锁定，不返还弹药。待命时可手动反导。</GD_ModeDesc>
   <GD_ScopeDesc>{0}　仅对覆盖范围内已探测的导弹自动开火。\n保护盟友选「敌方导弹」。「非玩家导弹」也拦截盟友和中立派系的防空弹。</GD_ScopeDesc>
   <GD_ModeStandbyOption>待命　停止自动拦截，解除锁定</GD_ModeStandbyOption>
   <GD_ModeSpreadOption>分散拦截　每个目标分配一个通道</GD_ModeSpreadOption>
@@ -75,11 +75,11 @@
   <GD_SettingsTitle>边缘穹顶计划</GD_SettingsTitle>
   <GD_RulesIntro>穹顶卫星打击群 · 弹药规则\n适用于所有存档的穹顶编组，不影响试验-33号。</GD_RulesIntro>
   <GD_Justice>正义模式</GD_Justice>
-  <GD_JusticeInfo>满编最多备好 6 发，每颗存活卫星提供 1 发，发射 60 Tick 后恢复。无额外装填时间。</GD_JusticeInfo>
+  <GD_JusticeInfo>满编最多备好 6 发，每颗存活卫星提供 1 发，自动拦截后 60 Tick 恢复，手动拦截后 30 Tick 恢复。无额外装填时间。</GD_JusticeInfo>
   <GD_Balanced>稍微平衡模式</GD_Balanced>
   <GD_BalancedInfo>满编 36 发，分为 6 组。每消耗 6 发，该组独立装填 12 游戏小时。损失一颗卫星会损失一个弹组。</GD_BalancedInfo>
-  <GD_RulesShared>激光、动能、手动和自动共用弹药。每个单元自动发射间隔 60 Tick，全群手动操作间隔 60 Tick。切换规则会保留稍微平衡模式的剩余弹药和装填进度。</GD_RulesShared>
-  <GD_WeaponButton>武器 · {0}</GD_WeaponButton>
+  <GD_RulesShared>所有拦截共用弹药，对地打击单独冷却。每个单元自动发射间隔 60 Tick，全群手动拦截间隔 30 Tick。切换规则会保留稍微平衡模式的剩余弹药和装填进度。</GD_RulesShared>
+  <GD_WeaponButton>拦截 · {0}</GD_WeaponButton>
   <GD_Kinetic>动能</GD_Kinetic>
   <GD_Laser>激光</GD_Laser>
   <GD_SwitchInfo>{0}　点击切换武器，解除未发射的锁定。\n激光立即判定，反导 85%，反卫星 90%。动能弹需要飞抵目标，接触即命中。切换不补弹。</GD_SwitchInfo>
@@ -92,4 +92,17 @@
   <GD_DomeBusy>当前无法开火，请检查模式、弹药和发射间隔。</GD_DomeBusy>
   <GD_LaserHit>{0} 的激光摧毁了 {1}。</GD_LaserHit>
   <GD_LaserMiss>{0} 的激光未命中 {1}。</GD_LaserMiss>
+  <GD_GroundStrike>对地打击</GD_GroundStrike>
+  <GD_GroundMode>对地 · {0}</GD_GroundMode>
+  <GD_GroundKinetic>动能打击</GD_GroundKinetic>
+  <GD_GroundBeam>轨道激光</GD_GroundBeam>
+  <GD_GroundSwitch>点击切换对地武器。不会影响拦截设置。\n动能打击覆盖直径 64 格的圆形区域，中心基础伤害 {0}，向外衰减，墙体无法遮挡。\n轨道激光使用原版轨道光束，半径 15 格，持续 {1} Tick，可能引发火灾。</GD_GroundSwitch>
+  <GD_GroundDesc>{0} · {1} · 半径 {2} 格\n先选择已加载的地图，再瞄准并确认。两种打击均无法被拦截，共用 1 游戏天冷却，不消耗拦截弹药。友军也会受伤。</GD_GroundDesc>
+  <GD_GroundStatus>对地 · {0} · {1}</GD_GroundStatus>
+  <GD_GroundChoose>{0} · 选择已加载地图</GD_GroundChoose>
+  <GD_GroundMap>{0} · 地块 {1} · 地图 #{2}</GD_GroundMap>
+  <GD_GroundNoMap>没有可用的已加载地图。无法打击口袋地图。</GD_GroundNoMap>
+  <GD_GroundAim>{0} · 半径 {1} 格\n左键选择落点，右键取消</GD_GroundAim>
+  <GD_GroundConfirm>确认发动{0}？\n\n{1}\n落点 {2} · 半径 {3} 格\n\n打击可能伤及友军和己方建筑。发射后，本群两种对地武器将一同冷却 1 游戏天。</GD_GroundConfirm>
+  <GD_GroundInvalid>编组、对地武器或地图状态已变化，打击已取消。</GD_GroundInvalid>
 </LanguageData>

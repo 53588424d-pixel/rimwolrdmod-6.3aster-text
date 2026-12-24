@@ -27,12 +27,41 @@ class VerifyHits
         Check(mods);
     }
 
+    static void CheckGroundStrike(Assembly assembly)
+    {
+        var game = Assembly.Load("Assembly-CSharp");
+        var beam = game.GetType("RimWorld.PowerBeam", true);
+        if ((float)beam.GetField("Radius").GetRawConstantValue() != 15f)
+            throw new Exception("Check power beam preview and localization for this game version");
+        var group = assembly.GetType("GoldenDome.CombatGroup", true);
+        var impact = group.GetMethod("ImpactCells", BindingFlags.Static | BindingFlags.NonPublic);
+        var vector = game.GetType("Verse.IntVec3", true);
+        var bounds = Activator.CreateInstance(game.GetType("Verse.CellRect", true), 0, 0, 100, 80);
+        var x = vector.GetField("x");
+        var z = vector.GetField("z");
+        foreach (var (cx, cz) in new[] { (50, 40), (0, 0), (99, 79), (1, 40) })
+        {
+            var center = Activator.CreateInstance(vector, cx, 0, cz);
+            var actual = (System.Collections.IEnumerable)impact.Invoke(null, new[] { center, bounds });
+            var expected = (from i in Enumerable.Range(0, 100)
+                            from j in Enumerable.Range(0, 80)
+                            where (i - cx) * (i - cx) + (j - cz) * (j - cz) <= 32 * 32
+                            select (i, j)).ToHashSet();
+            foreach (var cell in actual)
+                if (!expected.Remove(((int)x.GetValue(cell), (int)z.GetValue(cell))))
+                    throw new Exception("Unexpected or duplicate strike cell");
+            if (expected.Count != 0) throw new Exception("Missing strike cells");
+        }
+        Console.WriteLine("PASS vanilla beam radius, kinetic disk, corners and map edge");
+    }
+
     // Read the actual game methods. Do not patch the game or call its simulation.
     static void Check(string mods)
     {
         var assembly = Assembly.LoadFrom(Path.GetFullPath("1.7/Assemblies/GoldenDome.dll"));
         var defs = XDocument.Load("1.7/Defs/GoldenDome.xml").Root;
         ContentChecks.Run(mods, defs);
+        CheckGroundStrike(assembly);
         var irbm = Assembly.Load("IRBM");
         foreach (var warheadXml in defs.Elements("IRBM.MissileWarheadDef"))
         {

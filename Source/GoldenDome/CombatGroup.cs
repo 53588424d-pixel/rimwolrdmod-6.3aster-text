@@ -46,13 +46,15 @@ public sealed partial class CombatGroup : WorldObject_Satellite
         yield return WeaponSwitch();
         if (Control.Mode == FireMode.Standby) yield return ManualCommand(false);
         yield return ManualCommand(true);
+        yield return GroundStrikeCommand();
+        yield return StrikeModeCommand();
         yield return new Command_Action
         {
             defaultLabel = "GD_View".Translate(),
             defaultDesc = "GD_ViewDesc".Translate(),
             icon = ContentFinder<Texture2D>.Get("UI/Icons/GD_CombatGroup"),
             action = () => Find.WindowStack.Add(new Dialog_MessageBox(
-                Status() + ChannelDetails() + "\n\n" + "GD_Details".Translate(Faction.Name), title: Label))
+                Status() + "\n" + StrikeStatus() + ChannelDetails() + "\n\n" + "GD_Details".Translate(Faction.Name), title: Label))
         };
         yield return new Command_Action
         {

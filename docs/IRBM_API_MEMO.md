@@ -3,6 +3,10 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.8 · 已加载地图与原版轨道效果
+
+2026-12-24，本机 1.7.5041，用 ilspycmd 定向核对 IRBM.WorldObject_Satellite、CameraJumper、Targeter、GenDraw、Verb_PowerBeam、PowerBeam 和 Explosion。IRBM 轰击要求地图已加载且排除 IsPocketMap。可以通过 CameraJumper.TryJump(GlobalTargetInfo) 切入地图，在 Find.Targeter.BeginTargeting 的更新回调中绘制范围。原版轨道激光生成 ThingDefOf.PowerBeam，设 duration 为 600 后 StartStrike()，作用半径 15 格。GenExplosion.DoExplosion 的 overrideCells 会直接提供受影响格，调用方须裁掉地图外的格子。两条路径均可直接作用在地图上，无须生成 IRBM 在途对象。
+
 ## V0.0.7 · 武器与弹药规则
 
 2026-12-24，本机 RimWorld 1.7 基线复查。用 ilspycmd 核对 Verse.Mod 的 GetSettings<T>()、SettingsCategory()、DoSettingsWindowContents(Rect)、ModSettings.ExposeData()、Listing_Standard.RadioButton。全局规则写入 Mod 设置，弹药和发射时限仍写入编组存档。IRBM.WorldObject_Satellite.Draw 可覆写，调用基类后绘制短时激光提示。WorldTargeter 沿用试验-33号的手动目标入口。保留旧在途弹 gdTarget 引用，另存反卫星目标。自动调度器候选集仍仅限 WorldObject_Missile。

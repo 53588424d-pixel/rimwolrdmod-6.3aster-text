@@ -3,7 +3,7 @@
   <WorldObjectDef>
     <defName>GD_CombatGroup_Object</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Six satellites share one orbital marker. Switch between laser and kinetic interception with 95% surface coverage. Manually engage missiles on standby or satellites in any mode. All shots share ammunition.</description>
+    <description>Six satellites share one orbital marker. Switch between laser and kinetic interception with 95% surface coverage. Manually engage missiles on standby or satellites in any mode. Interceptors share ammunition. Kinetic and orbital beam ground strikes share a separate one-day cooldown.</description>
     <worldObjectClass>GoldenDome.CombatGroup</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -16,7 +16,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_CombatGroup</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Deploy six satellites as one group. Choose distributed or paired fire to defend your facilities, engage hostile factions' missiles or intercept all non-player missiles. Requires radar or satellite detection.</description>
+    <description>Deploy six satellites as one group. Choose distributed or paired fire to defend your facilities, engage hostile factions' missiles or intercept all non-player missiles. Automatic interception requires radar or satellite detection. Can also strike loaded maps.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>

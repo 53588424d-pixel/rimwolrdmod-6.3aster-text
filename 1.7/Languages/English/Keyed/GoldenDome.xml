@@ -9,7 +9,7 @@
   <GD_Retire>Retire group</GD_Retire>
   <GD_RetireDesc>Permanently remove this entire satellite group.</GD_RetireDesc>
   <GD_Confirm>Retire {0}? All {1} remaining satellites will be lost.</GD_Confirm>
-  <GD_Details>Operator · {0}\n95% coverage. Automatic missile defense requires detection. Satellites are manual only.\nBoth weapons share ammunition. Manual interval 60 ticks.</GD_Details>
+  <GD_Details>Operator · {0}\n95% coverage. Automatic missile defense requires detection. Satellites are manual only.\nBoth weapons share ammunition. Manual interception interval 30 ticks.</GD_Details>
   <GD_Hit>{0} lost one satellite. {1}/{2} remain in orbit.</GD_Hit>
   <GD_TestHit>DEV: Simulate hit</GD_TestHit>
   <GD_TestHint>Remove one satellite. The final hit destroys the group. This tests the counter only.</GD_TestHint>
@@ -57,7 +57,7 @@
   <GD_ScopeAll>Non-player</GD_ScopeAll>
   <GD_ModeButton>Fire · {0}</GD_ModeButton>
   <GD_ScopeButton>Policy · {0}</GD_ScopeButton>
-  <GD_ModeDesc>{0} · Scan every 10 ticks, aim for 30 ticks. Each member fires at most once per 60 ticks.\nChanging mode releases locks without refunding shots. Standby enables manual missile defense.</GD_ModeDesc>
+  <GD_ModeDesc>{0} · Scan every 10 ticks, aim for 30 ticks. Automatic fire has a 60-tick interval per member.\nChanging mode releases locks without refunding shots. Standby enables manual missile defense.</GD_ModeDesc>
   <GD_ScopeDesc>{0} · Auto-fire only on detected missiles in range.\nChoose Hostile to defend allies. Non-player includes friendly and neutral interceptors.</GD_ScopeDesc>
   <GD_ModeStandbyOption>Standby · Stop automatic fire and release locks</GD_ModeStandbyOption>
   <GD_ModeSpreadOption>Distributed fire · One channel per target</GD_ModeSpreadOption>
@@ -75,11 +75,11 @@
   <GD_SettingsTitle>Rim Dome Project</GD_SettingsTitle>
   <GD_RulesIntro>Dome strike group magazines\nApplies to all saves. Shiyan-33 is unaffected.</GD_RulesIntro>
   <GD_Justice>Justice</GD_Justice>
-  <GD_JusticeInfo>Up to 6 ready shots. Each surviving member recovers its shot in 60 ticks. No extra reload.</GD_JusticeInfo>
+  <GD_JusticeInfo>Up to 6 ready shots. Each surviving member recovers its shot in 60 ticks after automatic fire or 30 after manual fire. No extra reload.</GD_JusticeInfo>
   <GD_Balanced>Slightly balanced</GD_Balanced>
   <GD_BalancedInfo>36 shots in six packs at full strength. Each empty pack of six reloads independently in 12 game hours. Each member lost removes one pack.</GD_BalancedInfo>
-  <GD_RulesShared>Laser, kinetic, manual and automatic shots share ammunition. Automatic fire is spaced 60 ticks per member. Manual orders are spaced 60 ticks per group. Switching rules preserves balanced magazine progress.</GD_RulesShared>
-  <GD_WeaponButton>Weapon · {0}</GD_WeaponButton>
+  <GD_RulesShared>Interceptors share ammunition. Ground strikes have a separate cooldown. Automatic fire is spaced 60 ticks per member. Manual interceptions are spaced 30 ticks per group. Switching rules preserves balanced magazine progress.</GD_RulesShared>
+  <GD_WeaponButton>Intercept · {0}</GD_WeaponButton>
   <GD_Kinetic>Kinetic</GD_Kinetic>
   <GD_Laser>Laser</GD_Laser>
   <GD_SwitchInfo>{0} · Click to switch weapons and release pending locks.\nLaser resolves instantly at 85% against missiles and 90% against satellites. Kinetic shots must make contact. Switching does not refill ammunition.</GD_SwitchInfo>
@@ -92,4 +92,17 @@
   <GD_DomeBusy>Cannot fire. Check mode, ammunition and firing interval.</GD_DomeBusy>
   <GD_LaserHit>{0} destroyed {1} with a laser.</GD_LaserHit>
   <GD_LaserMiss>{0} missed {1} with a laser.</GD_LaserMiss>
+  <GD_GroundStrike>Ground strike</GD_GroundStrike>
+  <GD_GroundMode>Ground · {0}</GD_GroundMode>
+  <GD_GroundKinetic>Kinetic</GD_GroundKinetic>
+  <GD_GroundBeam>Orbital beam</GD_GroundBeam>
+  <GD_GroundSwitch>Click to switch ground weapons without changing interception settings.\nKinetic impact covers a 64-cell diameter circle. Base damage falls from {0} at the center and ignores cover from walls.\nThe orbital power beam has a 15-cell radius, lasts {1} ticks and can start fires.</GD_GroundSwitch>
+  <GD_GroundDesc>{0} · {1} · Radius {2} cells\nChoose a loaded map, aim and confirm. Both strikes bypass interception and share a one-day cooldown. No interceptor ammunition is spent. Friendly fire is possible.</GD_GroundDesc>
+  <GD_GroundStatus>Ground · {0} · {1}</GD_GroundStatus>
+  <GD_GroundChoose>{0} · Select a loaded map</GD_GroundChoose>
+  <GD_GroundMap>{0} · Tile {1} · Map #{2}</GD_GroundMap>
+  <GD_GroundNoMap>No eligible map is loaded. Pocket maps cannot be targeted.</GD_GroundNoMap>
+  <GD_GroundAim>{0} · Radius {1} cells\nLeft-click to aim, right-click to cancel</GD_GroundAim>
+  <GD_GroundConfirm>Launch ground strike ({0})?\n\n{1}\nTarget {2} · Radius {3} cells\n\nFriendly units and buildings can be hit. Both ground weapons in this group will be unavailable for one day.</GD_GroundConfirm>
+  <GD_GroundInvalid>The group, weapon or map changed. Ground strike canceled.</GD_GroundInvalid>
 </LanguageData>

@@ -33,6 +33,8 @@ public sealed partial class CombatGroup
         Scribe_Values.Look(ref Control.Scope, "gdDefenseScope", DefenseScope.Sites);
         Scribe_Values.Look(ref Control.Weapon, "gdWeapon", DomeWeapon.Laser);
         Scribe_Values.Look(ref Control.ManualAt, "gdManualAt", 0);
+        Scribe_Values.Look(ref Control.StrikeMode, "gdStrikeMode", GroundWeapon.Kinetic);
+        Scribe_Values.Look(ref Control.StrikeReadyAt, "gdStrikeReadyAt", 0);
         Scribe_Values.Look(ref ammoVersion, "gdAmmoVersion", 0);
         for (int i = 0; i < Control.Slots.Length; i++)
         {
