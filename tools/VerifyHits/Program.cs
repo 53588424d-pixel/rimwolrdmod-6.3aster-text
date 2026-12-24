@@ -23,6 +23,7 @@ class VerifyHits
             // Legacy type forwarders are provided by the test project only.
             return file == null ? null : context.LoadFromAssemblyPath(Path.GetFullPath(file));
         };
+        DefenseChecks.Run();
         Check(mods);
     }
 

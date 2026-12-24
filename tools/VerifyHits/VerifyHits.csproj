@@ -9,6 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Forwarders/**/*.cs" />
+    <Compile Include="../../Source/GoldenDome/FireControl.cs" Link="FireControl.cs" />
+    <Compile Include="../../Source/GoldenDome/GroupIntegrity.cs" Link="GroupIntegrity.cs" />
     <Reference Include="UnityStubs" HintPath="$(GameDir)\UnityStubs.dll" Private="false" />
     <ProjectReference Include="Forwarders/Forwarders.csproj" />
     <Reference Include="0Harmony" HintPath="$(WorkshopDir)\2009463077\1.7\Assemblies\0Harmony.dll" Private="false" />

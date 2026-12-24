@@ -9,7 +9,7 @@
   <GD_Retire>主动退役</GD_Retire>
   <GD_RetireDesc>永久移除该编组的所有在轨卫星。</GD_RetireDesc>
   <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。</GD_Confirm>
-  <GD_Details>所属派系　{0}\n轨道状态　沿 IRBM 轨道运行\n\n入轨测试版 0.0.5\n每次有效命中损失一颗卫星，最后一颗损失后编组消失。预警需独立发射预警卫星。打击和自动拦截尚未启用。</GD_Details>
+  <GD_Details>所属派系　{0}\n每颗存活卫星提供一个通道，依赖雷达或预警卫星探测，同层全域覆盖。\n锁定 30 Tick，单次成功率 85%，独立冷却 1 小时。暂未开放对地打击。</GD_Details>
   <GD_Hit>{0} 损失一颗卫星，剩余 {1} / {2} 颗。</GD_Hit>
   <GD_TestHit>开发：模拟受击</GD_TestHit>
   <GD_TestHint>扣除一颗在轨卫星，最后一次会摧毁整群。仅测试计数，不模拟攻击来源。</GD_TestHint>
@@ -42,11 +42,34 @@
   <GD_Unavailable>试验-33号已离线或武器正在冷却。</GD_Unavailable>
   <GD_OutOfRange>超出当前拦截范围</GD_OutOfRange>
   <GD_InRange>范围内 · 点击拦截 {0}</GD_InRange>
-  <GD_AlreadyEngaged>已有试验-33号拦截弹正在追击该目标。</GD_AlreadyEngaged>
+  <GD_AlreadyEngaged>该目标已有天基拦截任务。</GD_AlreadyEngaged>
   <GD_Launched>{0} 已发射动能拦截弹，目标为 {1}。</GD_Launched>
   <GD_Pursuit>正在追击　{0}</GD_Pursuit>
   <GD_KineticHit>动能拦截弹已摧毁 {0}。</GD_KineticHit>
   <GD_LostContact>拦截目标已失效或追击超时。</GD_LostContact>
   <GD_SatHit>{0} 已摧毁卫星 {1}。</GD_SatHit>
   <GD_SatMiss>{0} 未能命中卫星 {1}。</GD_SatMiss>
+  <GD_ModeStandby>待命</GD_ModeStandby>
+  <GD_ModeSpread>分散</GD_ModeSpread>
+  <GD_ModeSalvo>饱和</GD_ModeSalvo>
+  <GD_ScopeSites>我方设施</GD_ScopeSites>
+  <GD_ScopeHostile>敌方导弹</GD_ScopeHostile>
+  <GD_ScopeAll>非玩家导弹</GD_ScopeAll>
+  <GD_ModeButton>拦截 · {0}</GD_ModeButton>
+  <GD_ScopeButton>保护 · {0}</GD_ScopeButton>
+  <GD_ModeDesc>{0}　选择自动拦截方式。每颗存活卫星提供一个独立通道。\n每 10 Tick 扫描一次，锁定 30 Tick 后开火，单次成功率 85%，冷却 1 游戏小时。\n切换设置会解除锁定，保留冷却。</GD_ModeDesc>
+  <GD_ScopeDesc>{0}　选择要拦截的导弹。同层全域覆盖，只处理已探测目标。\n保护盟友时选「敌方导弹」。选择「非玩家导弹」也会拦截盟友、中立派系的导弹和防空弹。</GD_ScopeDesc>
+  <GD_ModeStandbyOption>待命　停止自动拦截，解除锁定</GD_ModeStandbyOption>
+  <GD_ModeSpreadOption>分散拦截　每个目标分配一个通道</GD_ModeSpreadOption>
+  <GD_ModeSalvoOption>饱和拦截　优先为同一目标分配两个通道</GD_ModeSalvoOption>
+  <GD_ScopeSitesOption>保护我方设施　只拦截威胁我方基地、据点或卫星的导弹</GD_ScopeSitesOption>
+  <GD_ScopeHostileOption>拦截所有敌方派系导弹　包括飞向盟友的导弹</GD_ScopeHostileOption>
+  <GD_ScopeAllOption>拦截所有非玩家导弹　包括盟友、中立派系和防空弹</GD_ScopeAllOption>
+  <GD_DefenseStatus>自动拦截　{0} · {1}</GD_DefenseStatus>
+  <GD_ChannelStatus>通道　就绪 {0}　锁定 {1}　冷却 {2}</GD_ChannelStatus>
+  <GD_Locked>已锁定导弹 #{0}</GD_Locked>
+  <GD_ScanResult>穹顶拦截　已摧毁 {0} 枚，未命中 {1} 枚。</GD_ScanResult>
+  <GD_SensorOrbit>探测　预警卫星全域在线</GD_SensorOrbit>
+  <GD_SensorGround>探测　限地面雷达可见目标</GD_SensorGround>
+  <GD_SensorNone>探测　无可用雷达或预警卫星</GD_SensorNone>
 </LanguageData>

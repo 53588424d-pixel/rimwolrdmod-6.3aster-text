@@ -9,7 +9,7 @@
   <GD_Retire>Retire group</GD_Retire>
   <GD_RetireDesc>Permanently remove this entire satellite group.</GD_RetireDesc>
   <GD_Confirm>Retire {0}? All {1} remaining satellites will be lost.</GD_Confirm>
-  <GD_Details>Operator  ·  {0}\nOrbit  ·  IRBM orbital track\n\nFlight test 0.0.5\nOne confirmed hit removes one member. The last loss ends the mission. Early warning requires a separate satellite. Strike and automatic interception are inactive.</GD_Details>
+  <GD_Details>Operator · {0}\nOne channel per survivor. Radar or early warning satellite required. Same-layer global coverage.\n30-tick lock · 85% per shot · Independent 1-hour cooldown. No ground strikes.</GD_Details>
   <GD_Hit>{0} lost one satellite. {1}/{2} remain in orbit.</GD_Hit>
   <GD_TestHit>DEV: Simulate hit</GD_TestHit>
   <GD_TestHint>Remove one satellite. The final hit destroys the group. This tests the counter only.</GD_TestHint>
@@ -42,11 +42,34 @@
   <GD_Unavailable>Shiyan-33 is offline or the weapon is recharging.</GD_Unavailable>
   <GD_OutOfRange>Outside current coverage</GD_OutOfRange>
   <GD_InRange>In range · Click to intercept {0}</GD_InRange>
-  <GD_AlreadyEngaged>A Shiyan-33 interceptor is already tracking this missile.</GD_AlreadyEngaged>
+  <GD_AlreadyEngaged>An orbital interceptor is already assigned to this missile.</GD_AlreadyEngaged>
   <GD_Launched>{0} launched a kinetic interceptor at {1}.</GD_Launched>
   <GD_Pursuit>Tracking · {0}</GD_Pursuit>
   <GD_KineticHit>Kinetic interceptor destroyed {0}.</GD_KineticHit>
   <GD_LostContact>Target lost or interception timed out.</GD_LostContact>
   <GD_SatHit>{0} destroyed satellite {1}.</GD_SatHit>
   <GD_SatMiss>{0} missed satellite {1}.</GD_SatMiss>
+  <GD_ModeStandby>Standby</GD_ModeStandby>
+  <GD_ModeSpread>Spread</GD_ModeSpread>
+  <GD_ModeSalvo>Salvo</GD_ModeSalvo>
+  <GD_ScopeSites>Our sites</GD_ScopeSites>
+  <GD_ScopeHostile>Hostile</GD_ScopeHostile>
+  <GD_ScopeAll>Non-player</GD_ScopeAll>
+  <GD_ModeButton>Fire · {0}</GD_ModeButton>
+  <GD_ScopeButton>Policy · {0}</GD_ScopeButton>
+  <GD_ModeDesc>{0} · Choose automatic fire mode. One channel per surviving satellite.\nScan every 10 ticks, aim for 30 ticks. Each shot has an 85% chance and a 1-hour cooldown.\nChanging settings clears locks but keeps cooldowns.</GD_ModeDesc>
+  <GD_ScopeDesc>{0} · Select which detected missiles to intercept anywhere on this layer.\nChoose Hostile to defend allies. Non-player also intercepts allied and neutral missiles, including air defense missiles.</GD_ScopeDesc>
+  <GD_ModeStandbyOption>Standby · Stop automatic fire and release locks</GD_ModeStandbyOption>
+  <GD_ModeSpreadOption>Distributed fire · One channel per target</GD_ModeSpreadOption>
+  <GD_ModeSalvoOption>Salvo fire · Up to two channels per target</GD_ModeSalvoOption>
+  <GD_ScopeSitesOption>Protect our sites · Threats to our bases, settlements or satellites</GD_ScopeSitesOption>
+  <GD_ScopeHostileOption>All hostile factions’ missiles · Including attacks on allies</GD_ScopeHostileOption>
+  <GD_ScopeAllOption>All non-player missiles · Includes allies, neutrals and air defense</GD_ScopeAllOption>
+  <GD_DefenseStatus>Automatic defense · {0} · {1}</GD_DefenseStatus>
+  <GD_ChannelStatus>Channels · {0} ready · {1} locked · {2} cooling</GD_ChannelStatus>
+  <GD_Locked>Locked on missile #{0}</GD_Locked>
+  <GD_ScanResult>Dome defense · {0} missiles destroyed, {1} missed.</GD_ScanResult>
+  <GD_SensorOrbit>Sensors · Global satellite coverage</GD_SensorOrbit>
+  <GD_SensorGround>Sensors · Ground radar coverage only</GD_SensorGround>
+  <GD_SensorNone>Sensors · No active radar or early warning satellite</GD_SensorNone>
 </LanguageData>

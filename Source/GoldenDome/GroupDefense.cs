@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using IRBM;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace GoldenDome;
+
+public sealed partial class CombatGroup
+{
+    internal readonly FireControl Control = new();
+    internal int Members => remaining;
+
+    public override void PostAdd()
+    {
+        base.PostAdd();
+        Find.World?.GetComponent<InterceptorIndex>()?.RegisterGroup(this);
+    }
+
+    public override void PostRemove()
+    {
+        Control.Cancel();
+        Find.World?.GetComponent<InterceptorIndex>()?.RemoveGroup(this);
+        base.PostRemove();
+    }
+
+    private void SaveDefense()
+    {
+        Scribe_Values.Look(ref Control.Mode, "gdFireMode", FireMode.Standby);
+        Scribe_Values.Look(ref Control.Scope, "gdDefenseScope", DefenseScope.Sites);
+        for (int i = 0; i < Control.Slots.Length; i++)
+        {
+            var slot = Control.Slots[i];
+            Scribe_Values.Look(ref slot.Target, "gdLock" + i, -1);
+            Scribe_Values.Look(ref slot.Until, "gdUntil" + i, 0);
+        }
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            if (!Enum.IsDefined(Control.Mode)) Control.Mode = FireMode.Standby;
+            if (!Enum.IsDefined(Control.Scope)) Control.Scope = DefenseScope.Sites;
+            Control.Trim(Control.Mode == FireMode.Standby ? 0 : Math.Clamp(remaining, 1, Control.Slots.Length));
+        }
+    }
+
+    private string ModeLabel => ("GD_Mode" + Control.Mode).Translate().ToString();
+    private string ScopeLabel => ("GD_Scope" + Control.Scope).Translate().ToString();
+
+    private string DefenseStatus()
+    {
+        int ready = 0, locked = 0;
+        for (int i = 0; i < remaining; i++)
+        {
+            var slot = Control.Slots[i];
+            if (slot.Target >= 0) locked++;
+            else if (slot.Until <= Find.TickManager.TicksGame) ready++;
+        }
+        return "\n" + "GD_DefenseStatus".Translate(ModeLabel, ScopeLabel).ToString() +
+            "\n" + "GD_ChannelStatus".Translate(ready, locked, remaining - ready - locked).ToString() +
+            "\n" + SensorLabel();
+    }
+
+    private static string SensorLabel()
+    {
+        if (WarningPatch.Ready && Find.World?.GetComponent<WarningNetwork>()?.Online(Faction.OfPlayer) == true)
+            return "GD_SensorOrbit".Translate().ToString();
+        return (RadarUtility.GetActiveRadars().Count > 0 ? "GD_SensorGround" : "GD_SensorNone").Translate().ToString();
+    }
+
+    private string ChannelDetails()
+    {
+        var lines = new StringBuilder();
+        int now = Find.TickManager.TicksGame;
+        for (int i = 0; i < remaining; i++)
+        {
+            var slot = Control.Slots[i];
+            string state = slot.Target >= 0 ? "GD_Locked".Translate(slot.Target).ToString() :
+                slot.Until > now ? "GD_Reloading".Translate((slot.Until - now).ToStringTicksToPeriod()).ToString() :
+                "GD_Ready".Translate().ToString();
+            lines.Append("\n").Append(i + 1).Append("  ·  ").Append(state);
+        }
+        return lines.ToString();
+    }
+
+    private Command_Action DefenseCommand(bool mode)
+    {
+        return new Command_Action
+        {
+            groupable = false,
+            defaultLabel = mode ? "GD_ModeButton".Translate(ModeLabel) : "GD_ScopeButton".Translate(ScopeLabel),
+            defaultDesc = (mode ? "GD_ModeDesc" : "GD_ScopeDesc").Translate(Label),
+            icon = ContentFinder<Texture2D>.Get(mode ? def.texture : "UI/Icons/GD_WarningSat"),
+            action = () => OpenDefenseMenu(mode)
+        };
+    }
+
+    private void OpenDefenseMenu(bool mode)
+    {
+        var options = new List<FloatMenuOption>();
+        if (mode)
+        {
+            foreach (var value in Enum.GetValues<FireMode>())
+                options.Add(new FloatMenuOption(("GD_Mode" + value + "Option").Translate(),
+                    () => Configure(value, Control.Scope)));
+        }
+        else
+        {
+            foreach (var value in Enum.GetValues<DefenseScope>())
+                options.Add(new FloatMenuOption(("GD_Scope" + value + "Option").Translate(),
+                    () => Configure(Control.Mode, value)));
+        }
+        Find.WindowStack.Add(new FloatMenu(options, Label));
+    }
+
+    private void Configure(FireMode mode, DefenseScope scope)
+    {
+        if (Destroyed || !Spawned || Faction != Faction.OfPlayer ||
+            (mode == Control.Mode && scope == Control.Scope)) return;
+        Control.Cancel();
+        Control.Mode = mode;
+        Control.Scope = scope;
+    }
+}

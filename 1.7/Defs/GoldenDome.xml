@@ -3,7 +3,7 @@
   <WorldObjectDef>
     <defName>GD_CombatGroup_Object</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Six satellites share one orbital marker. Each confirmed hit removes one member. This prototype has no combat actions.</description>
+    <description>Six satellites share one orbital marker. Each surviving member can independently intercept a detected missile. Select a firing mode and protection policy to activate automatic defense. Starts on standby.</description>
     <worldObjectClass>GoldenDome.CombatGroup</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -16,7 +16,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_CombatGroup</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Deploy one orbital group with six members. This flight test supports status checks, damage and retirement only.</description>
+    <description>Deploy six satellites as one group. Choose distributed or paired fire to defend your facilities, engage hostile factions' missiles or intercept all non-player missiles. Requires radar or satellite detection.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <GD_CombatGroup_Object.label>穹顶卫星打击群</GD_CombatGroup_Object.label>
-  <GD_CombatGroup_Object.description>由六颗卫星组成，在世界地图上显示为一个单位。每次有效命中损失一颗。</GD_CombatGroup_Object.description>
+  <GD_CombatGroup_Object.description>六颗卫星共用一个在轨编组，每颗提供一个独立火力通道。依靠地面雷达或预警卫星发现导弹。默认待命，选中编组后可设置拦截模式和保护范围。</GD_CombatGroup_Object.description>
   <GD_Shiyan33_Object.label>试验-33号</GD_Shiyan33_Object.label>
   <GD_Shiyan33_Object.description>中国试验卫星，单星入轨。手动拦截敌方导弹（覆盖全球面积 35%，冷却 12 小时）或卫星（覆盖 60%，成功率 90%，冷却 3 天）。两种武器独立冷却，无对地打击能力。</GD_Shiyan33_Object.description>
   <GD_WarningSat_Object.label>预警卫星</GD_WarningSat_Object.label>

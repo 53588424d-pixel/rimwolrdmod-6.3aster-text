@@ -7,7 +7,7 @@ using Verse;
 
 namespace GoldenDome;
 
-public sealed class CombatGroup : WorldObject_Satellite
+public sealed partial class CombatGroup : WorldObject_Satellite
 {
     private int remaining = GroupIntegrity.Capacity;
 
@@ -17,6 +17,7 @@ public sealed class CombatGroup : WorldObject_Satellite
     {
         base.ExposeData();
         Scribe_Values.Look(ref remaining, "gdRemainingMembers", GroupIntegrity.Capacity, true);
+        SaveDefense();
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
             remaining = Math.Clamp(remaining, 1, GroupIntegrity.Capacity);
     }
@@ -27,7 +28,7 @@ public sealed class CombatGroup : WorldObject_Satellite
         string status = "GD_Status".Translate(state.Translate().ToString(), remaining, GroupIntegrity.Capacity,
             (int)Math.Round(100.0 * remaining / GroupIntegrity.Capacity));
         if (!DamagePatches.Ready) status += "\n" + "GD_Incompatible".Translate();
-        return status;
+        return Faction == Faction.OfPlayer ? status + DefenseStatus() : status;
     }
 
     public override string GetInspectString()
@@ -40,13 +41,15 @@ public sealed class CombatGroup : WorldObject_Satellite
     {
         // Base satellite gizmos include an unconfirmed self-destruct action.
         if (Faction != Faction.OfPlayer || Destroyed) yield break;
+        yield return DefenseCommand(true);
+        yield return DefenseCommand(false);
         yield return new Command_Action
         {
             defaultLabel = "GD_View".Translate(),
             defaultDesc = "GD_ViewDesc".Translate(),
             icon = ContentFinder<Texture2D>.Get("UI/Icons/GD_CombatGroup"),
             action = () => Find.WindowStack.Add(new Dialog_MessageBox(
-                Status() + "\n\n" + "GD_Details".Translate(Faction.Name), title: Label))
+                Status() + ChannelDetails() + "\n\n" + "GD_Details".Translate(Faction.Name), title: Label))
         };
         yield return new Command_Action
         {
@@ -81,7 +84,9 @@ public sealed class CombatGroup : WorldObject_Satellite
     internal bool AbsorbHit()
     {
         if (Destroyed || remaining <= 0) return true;
-        if (GroupIntegrity.ApplyHit(ref remaining) == HitResult.Depleted) return false;
+        var result = GroupIntegrity.ApplyHit(ref remaining);
+        Control.Trim(remaining);
+        if (result == HitResult.Depleted) return false;
         Messages.Message("GD_Hit".Translate(Label, remaining, GroupIntegrity.Capacity),
             this, Faction == Faction.OfPlayer ? MessageTypeDefOf.NegativeEvent : MessageTypeDefOf.NeutralEvent);
         return true;

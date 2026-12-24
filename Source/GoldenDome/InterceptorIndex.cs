@@ -7,7 +7,7 @@ using Verse;
 
 namespace GoldenDome;
 
-public sealed class InterceptorIndex : WorldComponent
+public sealed partial class InterceptorIndex : WorldComponent
 {
     private readonly List<KineticInterceptor> shots = new();
     public InterceptorIndex(World world) : base(world) { }
@@ -16,8 +16,10 @@ public sealed class InterceptorIndex : WorldComponent
     {
         base.FinalizeInit(fromLoad);
         shots.Clear();
+        groups.Clear();
         foreach (var obj in world.worldObjects.AllWorldObjects)
             if (obj is KineticInterceptor shot) Register(shot);
+            else if (obj is CombatGroup group) RegisterGroup(group);
     }
 
     internal void Register(KineticInterceptor shot)
@@ -33,6 +35,13 @@ public sealed class InterceptorIndex : WorldComponent
         int count = 0;
         foreach (var shot in shots)
             if (!shot.Destroyed && shot.Target == target && world.worldObjects.Contains(shot)) count++;
+        foreach (var group in groups)
+        {
+            if (group.Destroyed || group.Control == null) continue;
+            int locks = group.Control.Locks(target.ID);
+            if (locks > 0 && group.Faction == RimWorld.Faction.OfPlayer && world.worldObjects.Contains(group))
+                count += locks;
+        }
         return count;
     }
 
@@ -55,7 +64,7 @@ internal static class InterceptorCountPatch
         }
         catch (Exception ex)
         {
-            Log.WarningOnce("[GoldenDome] Ground silos cannot count Shiyan interceptors. " + ex, 7130063);
+            Log.WarningOnce("[GoldenDome] Ground silos cannot count orbital interceptors. " + ex, 7130063);
         }
     }
 }

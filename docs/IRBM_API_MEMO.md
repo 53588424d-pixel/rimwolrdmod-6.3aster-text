@@ -3,6 +3,12 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.6 · M4 自动拦截
+
+2026-12-24 以 ilspycmd 核对本机 IRBM.dll。RadarUtility.CalculateIsMissileIncoming 涵盖所有玩家世界对象和有殖民者的地图，WorldObjectComp_Missile.IsIncoming 有缓存。设施策略需单独核对 targetMapParent、destinationTile、战略载荷 tileRadius 和 targetSatellite，防空弹不能用发射地块猜测目标。按发射方选择的两档均纳入防空弹。探测复用 RadarUtility.IsMissileDetected。
+
+Building_MissileSilo.activeLaunches 和 siloCovers 是公共列表，读取 ActiveLaunch.targetMissile、SiloCoverStatus.targetOpen 与 intendedTarget 可在一次扫描中合并地面锁定。原版分散模式调用 CountActiveInterceptorsFor，既有后置补丁可同时计入穹顶锁定。WorldComponent.WorldComponentTick() 每 10 Tick 统一处理，不修改原生 CompTick。
+
 ## V0.0.5 · M4-5 试验-33号
 
 本机 1.7 定向检查 IRBM.dll、Assembly-CSharp.dll 和 MissileDefs/MissileBody.xml。RimWorld.WorldTargeter.BeginTargeting 的 canTargetTiles 设为 false，可用 onUpdate 画圈和 extraLabelGetter 提示，点击回调返回 true 结束。GenDraw.DrawWorldLineBetween 用三参白线重载。WorldObject.DoTick 调用 protected virtual Tick()，WorldObjectsHolder 按对象副本遍历。WorldObject.ExposeData 用于保存飞行物和卫星状态。

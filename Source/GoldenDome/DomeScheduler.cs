@@ -1,0 +1,160 @@
+using System.Collections.Generic;
+using IRBM;
+using RimWorld;
+using RimWorld.Planet;
+using UnityEngine;
+using Verse;
+
+namespace GoldenDome;
+
+public sealed partial class InterceptorIndex
+{
+    private readonly List<CombatGroup> groups = new();
+    private readonly List<CombatGroup> active = new();
+    private readonly List<MapParent> sites = new();
+    private readonly List<WorldObject_Missile> missiles = new();
+    private readonly Dictionary<int, WorldObject_Missile> targets = new();
+    private readonly Dictionary<int, Track> detected = new();
+    private readonly List<Track> ordered = new();
+
+    internal void RegisterGroup(CombatGroup group)
+    {
+        if (!groups.Contains(group)) groups.Add(group);
+    }
+
+    internal void RemoveGroup(CombatGroup group) => groups.Remove(group);
+
+    public override void WorldComponentTick()
+    {
+        base.WorldComponentTick();
+        int now = Find.TickManager.TicksGame;
+        if (groups.Count == 0 || now % FireControl.Interval != 0) return;
+        var player = Faction.OfPlayer;
+        if (player == null) return;
+        active.Clear();
+        foreach (var group in groups)
+        {
+            if (group.Destroyed || !world.worldObjects.Contains(group) ||
+                group.Faction != player || !group.Tile.Valid || group.Control.Mode == FireMode.Standby)
+            {
+                group.Control.Cancel();
+                continue;
+            }
+            if (group.Control.NeedsScan(group.Members, now)) active.Add(group);
+        }
+        if (active.Count == 0) return;
+
+        Collect(player);
+        foreach (var group in active)
+            group.Control.Refresh(detected, group.Tile.Layer.LayerID, group.Members, now);
+        if (ordered.Count > 0)
+        {
+            CountGroundAssignments(player);
+            ordered.Sort(Track.Priority);
+            foreach (var group in active)
+                group.Control.Assign(ordered, group.Tile.Layer.LayerID, group.Members, now);
+            Resolve(player);
+        }
+        // No stale world object references retained after the last group goes offline.
+        active.Clear();
+        sites.Clear();
+        missiles.Clear();
+        targets.Clear();
+        detected.Clear();
+        ordered.Clear();
+    }
+
+    private void Collect(Faction player)
+    {
+        foreach (var map in Find.Maps)
+            if (map.IsPlayerHome && map.Parent is { Destroyed: false } home && home.Faction != player && home.Tile.Valid)
+                sites.Add(home);
+        foreach (var obj in world.worldObjects.AllWorldObjects)
+        {
+            if (obj.Destroyed || !obj.Tile.Valid) continue;
+            if (obj is MapParent site && site.Faction == player)
+                sites.Add(site);
+            if (obj is WorldObject_Missile missile) missiles.Add(missile);
+        }
+        foreach (var missile in missiles)
+        {
+            if (missile.Faction == player || !RadarUtility.IsMissileDetected(missile, out _)) continue;
+            var track = new Track(missile.ID, missile.Tile.Layer.LayerID,
+                missile.Faction?.HostileTo(player) == true, ThreatensSite(missile, player),
+                false, missile.MissileComp?.progress ?? 0f);
+            targets.Add(track.Id, missile);
+            detected.Add(track.Id, track);
+            ordered.Add(track);
+        }
+    }
+
+    private bool ThreatensSite(WorldObject_Missile missile, Faction player)
+    {
+        if (missile.isAntiAir)
+            return missile.targetSatellite is { Destroyed: false, Spawned: true } sat && sat.Faction == player;
+
+        var destination = missile.destinationTile;
+        if (missile.targetMapParent != null && sites.Contains(missile.targetMapParent)) return true;
+        if (!destination.Valid) return false;
+        // Match IRBM's strategic footprint, restricted to player facilities.
+        float radius = 0f;
+        var payloads = missile.MissileComp?.warheadDef?.payloadComps;
+        if (payloads != null)
+            foreach (var payload in payloads)
+                if (payload is WorldObjectCompProperties_StrategicPayload strategic)
+                    radius = Mathf.Max(radius, strategic.tileRadius * 0.5f * destination.Layer.AverageTileSize);
+        var endpoint = missile.targetMapParent is { Destroyed: false } parent ? parent.DrawPos :
+            Find.WorldGrid.GetTileCenter(destination);
+        foreach (var site in sites)
+        {
+            if (site.Tile.Layer != destination.Layer) continue;
+            if (site.Tile == destination || (radius > 0f && (site.DrawPos - endpoint).sqrMagnitude <= radius * radius))
+                return true;
+        }
+        return false;
+    }
+
+    private void Reserve(WorldObject_Missile target)
+    {
+        if (target != null && detected.TryGetValue(target.ID, out var track)) track.Committed++;
+    }
+
+    private void CountGroundAssignments(Faction player)
+    {
+        foreach (var missile in missiles)
+            if (missile.Faction == player && missile.isAntiAir) Reserve(missile.targetMissile);
+        foreach (var shot in shots)
+            if (!shot.Destroyed && shot.Faction == player && world.worldObjects.Contains(shot)) Reserve(shot.Target);
+        foreach (var map in Find.Maps)
+            foreach (var building in map.listerBuildings.allBuildingsColonist)
+                if (building is Building_MissileSilo silo)
+                {
+                    foreach (var launch in silo.activeLaunches) Reserve(launch.targetMissile);
+                    foreach (var cover in silo.siloCovers)
+                        if (cover.targetOpen) Reserve(cover.intendedTarget);
+                }
+    }
+
+    // Both members of a simultaneous salvo spend their charge. Destroy a target at most once.
+    private void Resolve(Faction player)
+    {
+        int hit = 0, missed = 0;
+        foreach (var track in ordered)
+        {
+            if (track.Attempts == 0) continue;
+            var missile = targets[track.Id];
+            if (missile.Destroyed || missile.Faction == player || !world.worldObjects.Contains(missile)) continue;
+            bool success = false;
+            for (int i = 0; i < track.Attempts; i++) success |= FireControl.Hit(Rand.Value);
+            if (success)
+            {
+                missile.Destroy();
+                hit++;
+            }
+            else missed++;
+        }
+        if (hit + missed > 0)
+            Messages.Message("GD_ScanResult".Translate(hit, missed),
+                missed > 0 ? MessageTypeDefOf.NeutralEvent : MessageTypeDefOf.PositiveEvent, false);
+    }
+}
