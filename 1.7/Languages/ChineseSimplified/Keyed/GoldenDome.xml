@@ -9,7 +9,7 @@
   <GD_Retire>主动退役</GD_Retire>
   <GD_RetireDesc>永久移除该编组的所有在轨卫星。</GD_RetireDesc>
   <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。</GD_Confirm>
-  <GD_Details>所属派系　{0}\n轨道状态　沿 IRBM 轨道运行\n\n入轨测试版 0.0.4\n每次有效命中损失一颗卫星，最后一颗损失后编组消失。预警需独立发射预警卫星。打击和自动拦截尚未启用。</GD_Details>
+  <GD_Details>所属派系　{0}\n轨道状态　沿 IRBM 轨道运行\n\n入轨测试版 0.0.5\n每次有效命中损失一颗卫星，最后一颗损失后编组消失。预警需独立发射预警卫星。打击和自动拦截尚未启用。</GD_Details>
   <GD_Hit>{0} 损失一颗卫星，剩余 {1} / {2} 颗。</GD_Hit>
   <GD_TestHit>开发：模拟受击</GD_TestHit>
   <GD_TestHint>扣除一颗在轨卫星，最后一次会摧毁整群。仅测试计数，不模拟攻击来源。</GD_TestHint>
@@ -29,4 +29,24 @@
   <GD_TrackMissile>导弹　{0}</GD_TrackMissile>
   <GD_TrackSatellite>卫星　{0}</GD_TrackSatellite>
   <GD_TrackLost>目标已消失或预警信号已中断。</GD_TrackLost>
+  <GD_InterceptMissile>拦截导弹</GD_InterceptMissile>
+  <GD_InterceptSatellite>拦截卫星</GD_InterceptSatellite>
+  <GD_InterceptMissileDesc>{0}　手动指定一枚敌方在途导弹。发射高速动能拦截弹，接触即摧毁。\n覆盖星球面积 35% · 独立冷却 12 小时</GD_InterceptMissileDesc>
+  <GD_InterceptSatelliteDesc>{0}　手动指定一颗敌方卫星，立即判定一次，成功率 90%。落空也进入冷却。\n覆盖星球面积 60% · 独立冷却 3 天</GD_InterceptSatelliteDesc>
+  <GD_WeaponStatus>反导　{0}\n反卫星　{1}</GD_WeaponStatus>
+  <GD_Ready>就绪</GD_Ready>
+  <GD_Reloading>冷却剩余 {0}</GD_Reloading>
+  <GD_PickMissile>请选择敌方在途导弹</GD_PickMissile>
+  <GD_PickSatellite>请选择敌方在轨卫星</GD_PickSatellite>
+  <GD_NotHostile>只能拦截敌对派系的目标。</GD_NotHostile>
+  <GD_Unavailable>试验-33号已离线或武器正在冷却。</GD_Unavailable>
+  <GD_OutOfRange>超出当前拦截范围</GD_OutOfRange>
+  <GD_InRange>范围内 · 点击拦截 {0}</GD_InRange>
+  <GD_AlreadyEngaged>已有试验-33号拦截弹正在追击该目标。</GD_AlreadyEngaged>
+  <GD_Launched>{0} 已发射动能拦截弹，目标为 {1}。</GD_Launched>
+  <GD_Pursuit>正在追击　{0}</GD_Pursuit>
+  <GD_KineticHit>动能拦截弹已摧毁 {0}。</GD_KineticHit>
+  <GD_LostContact>拦截目标已失效或追击超时。</GD_LostContact>
+  <GD_SatHit>{0} 已摧毁卫星 {1}。</GD_SatHit>
+  <GD_SatMiss>{0} 未能命中卫星 {1}。</GD_SatMiss>
 </LanguageData>

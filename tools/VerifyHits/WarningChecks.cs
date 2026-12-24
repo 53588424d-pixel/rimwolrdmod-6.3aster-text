@@ -86,6 +86,23 @@ static class WarningChecks
         Check(foe, 0, 2);
         var tracks = ((IEnumerable)Call("Targets")).Cast<object>().ToList();
         Require(tracks.SequenceEqual(new[] { foe, own, test, foreign, group, second }), "snapshot");
+        var index = Activator.CreateInstance(mod.GetType("GoldenDome.InterceptorIndex", true), world);
+        var count = AccessTools.Method(index.GetType(), "Count");
+        int Count(object obj) => (int)count.Invoke(index, new[] { obj });
+        var shot = Add(mod.GetType("GoldenDome.KineticInterceptor", true), player, "GD_KineticInterceptor");
+        Set(shot, "target", foe);
+        AccessTools.Method(index.GetType(), "FinalizeInit").Invoke(index, new object[] { true });
+        AccessTools.Method(index.GetType(), "Register").Invoke(index, new[] { shot });
+        Require(Count(foe) == 1 && Count(own) == 0, "count after reload");
+        Require(((IEnumerable)Call("Targets")).Cast<object>().Contains(shot), "track kinetic interceptor");
+        var match = AccessTools.Method(single, "Matches");
+        bool Match(object obj, bool sat) => (bool)match.Invoke(null, new object[] { obj, sat });
+        Require(Match(foe, false) && !Match(foe, true) && !Match(group, false) && Match(group, true)
+            && !Match(null, false) && !Match(null, true) && !Match(shot, true) && !Match(shot, false),
+            "target class filters");
+        AccessTools.Method(index.GetType(), "Unregister").Invoke(index, new[] { shot });
+        Require(Count(foe) == 0, "release interceptor reservation");
+        Console.WriteLine("PASS target class, track, interceptor count rebuild and release");
         set.GetType().GetMethod("Remove").Invoke(set, new[] { foe });
         Check(foe, 0, 0);
         set.GetType().GetMethod("Add").Invoke(set, new[] { foe });

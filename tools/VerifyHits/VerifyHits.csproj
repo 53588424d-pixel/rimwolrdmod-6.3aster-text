@@ -4,10 +4,12 @@
     <OutputType>Exe</OutputType>
     <NuGetAudit>false</NuGetAudit>
     <SteamApps Condition="'$(SteamApps)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps</SteamApps>
+    <GameDir Condition="'$(GameDir)' == ''">$(SteamApps)\common\RimWorld</GameDir>
     <WorkshopDir Condition="'$(WorkshopDir)' == ''">$(SteamApps)\workshop\content\294100</WorkshopDir>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Forwarders/**/*.cs" />
+    <Reference Include="UnityStubs" HintPath="$(GameDir)\UnityStubs.dll" Private="false" />
     <ProjectReference Include="Forwarders/Forwarders.csproj" />
     <Reference Include="0Harmony" HintPath="$(WorkshopDir)\2009463077\1.7\Assemblies\0Harmony.dll" Private="false" />
   </ItemGroup>

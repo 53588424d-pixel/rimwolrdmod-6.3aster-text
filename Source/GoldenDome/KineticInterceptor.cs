@@ -1,0 +1,98 @@
+using IRBM;
+using RimWorld;
+using RimWorld.Planet;
+using UnityEngine;
+using Verse;
+
+namespace GoldenDome;
+
+// A separate world object, never a warhead capable of striking a map.
+public sealed class KineticInterceptor : WorldObject
+{
+    private WorldObject_Missile target;
+    private Vector3 position, previousTarget;
+    private int expiresAt;
+    private Vector3 trailStart; // Visual only, rebuilt on the first tick after loading.
+
+    public override Vector3 DrawPos => position;
+    public override bool VisibleInBackground => true;
+    internal WorldObject_Missile Target => target;
+    public override string Label => $"{base.Label} #{ID:D2}";
+
+    public override string GetInspectString()
+    {
+        string original = base.GetInspectString();
+        if (target == null || target.Destroyed || !target.Spawned) return original;
+        return (string.IsNullOrWhiteSpace(original) ? "" : original.TrimEnd() + "\n")
+            + "GD_Pursuit".Translate(target.Label).ToString();
+    }
+
+    public override void Draw()
+    {
+        base.Draw();
+        if (trailStart != Vector3.zero)
+            GenDraw.DrawWorldLineBetween(trailStart, position, 1.4f);
+    }
+
+    internal static void Launch(OrbitalSatellite source, WorldObject_Missile missile)
+    {
+        var def = DefDatabase<WorldObjectDef>.GetNamed("GD_KineticInterceptor");
+        var shot = (KineticInterceptor)WorldObjectMaker.MakeWorldObject(def);
+        shot.Tile = source.Tile;
+        shot.SetFaction(source.Faction);
+        shot.target = missile;
+        shot.position = ((WorldObject)source).DrawPos;
+        shot.previousTarget = ((WorldObject)missile).DrawPos;
+        shot.expiresAt = Find.TickManager.TicksGame + 1200;
+        Find.WorldObjects.Add(shot);
+    }
+
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        Scribe_References.Look(ref target, "gdTarget");
+        Scribe_Values.Look(ref position, "gdPosition");
+        Scribe_Values.Look(ref previousTarget, "gdPreviousTarget");
+        Scribe_Values.Look(ref expiresAt, "gdExpiresAt");
+    }
+
+    public override void PostAdd()
+    {
+        base.PostAdd();
+        Find.World.GetComponent<InterceptorIndex>().Register(this);
+    }
+
+    public override void PostRemove()
+    {
+        Find.World?.GetComponent<InterceptorIndex>()?.Unregister(this);
+        base.PostRemove();
+    }
+
+    protected override void Tick()
+    {
+        base.Tick();
+        if (Destroyed || !Spawned) return;
+        if (target == null || target.Destroyed || !target.Spawned || !target.Tile.Valid ||
+            !Tile.Valid || Tile.Layer != target.Tile.Layer || Faction != Faction.OfPlayer ||
+            target.Faction == null || !target.Faction.HostileTo(Faction) ||
+            Find.TickManager.TicksGame >= expiresAt)
+        {
+            Destroy();
+            Messages.Message("GD_LostContact".Translate(), MessageTypeDefOf.NeutralEvent, false);
+            return;
+        }
+
+        var layer = Tile.Layer;
+        Vector3 to = ((WorldObject)target).DrawPos;
+        Vector3 start = position;
+        position = layer.Origin + OrbitMath.Advance(start - layer.Origin, to - layer.Origin, layer.Radius);
+        trailStart = start;
+        bool hit = OrbitMath.Contact(start - previousTarget, position - to, layer.AverageTileSize * 0.5f);
+        previousTarget = to;
+        if (!hit) return;
+        string name = target.Label;
+        target.Destroy();
+        Destroy();
+        Messages.Message("GD_KineticHit".Translate(name), MessageTypeDefOf.PositiveEvent);
+    }
+}

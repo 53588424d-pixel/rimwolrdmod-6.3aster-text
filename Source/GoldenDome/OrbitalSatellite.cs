@@ -6,9 +6,9 @@ using Verse;
 
 namespace GoldenDome;
 
-// Both test satellites use native single-object damage, orbit and serialization.
+// Both satellites use native single-object damage, orbit and base serialization.
 // Only GD_WarningSat_Object contributes detection.
-public sealed class OrbitalSatellite : WorldObject_Satellite
+public sealed partial class OrbitalSatellite : WorldObject_Satellite
 {
     public override string Label => $"{base.Label} #{ID:D2}";
     internal bool IsWarning => def?.defName == "GD_WarningSat_Object";
@@ -25,8 +25,9 @@ public sealed class OrbitalSatellite : WorldObject_Satellite
         base.PostRemove();
     }
 
-    private string WarningStatus()
+    private string MissionStatus()
     {
+        if (IsShiyan && Faction == Faction.OfPlayer) return WeaponStatus();
         if (!IsWarning || Faction != Faction.OfPlayer) return "";
         bool online = WarningPatch.Ready && Find.World?.GetComponent<WarningNetwork>()?.Online(Faction) == true;
         return "\n" + (online ? "GD_GlobalOnline" : "GD_GlobalOffline").Translate().ToString();
@@ -36,12 +37,17 @@ public sealed class OrbitalSatellite : WorldObject_Satellite
     {
         string original = base.GetInspectString();
         return (string.IsNullOrWhiteSpace(original) ? "" : original.TrimEnd() + "\n")
-            + "GD_SingleStatus".Translate().ToString() + WarningStatus();
+            + "GD_SingleStatus".Translate().ToString() + MissionStatus();
     }
 
     public override IEnumerable<Gizmo> GetGizmos()
     {
         if (Faction != Faction.OfPlayer || Destroyed) yield break;
+        if (IsShiyan)
+        {
+            yield return WeaponCommand(false);
+            yield return WeaponCommand(true);
+        }
         if (IsWarning && WarningPatch.Ready && Find.World?.GetComponent<WarningNetwork>() is { } network
             && network.Online(Faction))
         {
@@ -59,7 +65,7 @@ public sealed class OrbitalSatellite : WorldObject_Satellite
             defaultDesc = "GD_SingleViewDesc".Translate(),
             icon = ContentFinder<Texture2D>.Get(def.texture),
             action = () => Find.WindowStack.Add(new Dialog_MessageBox(
-                "GD_SingleDetails".Translate(Faction.Name, def.description + WarningStatus()), title: Label))
+                "GD_SingleDetails".Translate(Faction.Name, def.description + MissionStatus()), title: Label))
         };
         yield return new Command_Action
         {

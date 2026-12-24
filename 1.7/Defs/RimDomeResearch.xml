@@ -3,7 +3,7 @@
   <ResearchProjectDef>
     <defName>GD_OrbitalInterceptionPrep</defName>
     <label>Orbital interception preparations</label>
-    <description>Unlock separate Shiyan-33 and early warning satellite payloads. Launching either satellite is optional. The early warning satellite provides global missile identification. Shiyan-33 interception is inactive.</description>
+    <description>Unlock separate Shiyan-33 and early warning satellite payloads. Launching either satellite is optional. The early warning satellite provides global missile identification. Shiyan-33 manually engages hostile missiles and satellites.</description>
     <baseCost>3000</baseCost>
     <techLevel>Archotech</techLevel>
     <prerequisites><li>IRBM_OrbitalStrike</li></prerequisites>

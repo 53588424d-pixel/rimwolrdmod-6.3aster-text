@@ -3,6 +3,12 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.5 · M4-5 试验-33号
+
+本机 1.7 定向检查 IRBM.dll、Assembly-CSharp.dll 和 MissileDefs/MissileBody.xml。RimWorld.WorldTargeter.BeginTargeting 的 canTargetTiles 设为 false，可用 onUpdate 画圈和 extraLabelGetter 提示，点击回调返回 true 结束。GenDraw.DrawWorldLineBetween 用三参白线重载。WorldObject.DoTick 调用 protected virtual Tick()，WorldObjectsHolder 按对象副本遍历。WorldObject.ExposeData 用于保存飞行物和卫星状态。
+
+原生 TickAntiAirMissile 在接触后按速度与目标属性再随机判定。六种本体 aaStages 累计加速项最高 0.00168 × R，初始化速度 0.001 世界单位每 Tick。该项是定义对照值，不能直接当作所有情况下的实测极速。独立世界对象可避开原生命中抽签和 CompTick 修改，需向 Building_MissileSilo.CountActiveInterceptorsFor(WorldObject_Missile) 的结果补入仍有效的自有拦截弹。本体已经统计原有防空弹、活动发射与井盖。
+
 ## 2026-12-24 · V0.0.4 全域预警（优先于旧模板）
 
 用 ilspycmd 定向核对本机 1.7 IRBM.dll 和 Assembly-CSharp.dll。WorldObject_Missile 与 WorldObject_Satellite 的绘制不依赖雷达。非开发模式下 AI 导弹 Label 识别门槛为 2，FullDisplayName 可供已识别列表读弹体和载荷。RadarUtility.IsMissileDetected(WorldObject_Missile, out int) 排除己方，地面探测用三维距离。见 [覆盖计算](COVERAGE.md)。来袭警报约 20 Tick 刷新，导弹检查文本约 30 Tick 刷新，过境提醒额外要求活跃雷达开启过境显示。发射井和近防也消费探测结果。

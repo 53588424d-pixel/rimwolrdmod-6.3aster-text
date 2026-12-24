@@ -35,7 +35,7 @@
   <WorldObjectDef>
     <defName>GD_Shiyan33_Object</defName>
     <label>Shiyan-33</label>
-    <description>Chinese experimental satellite. Status and retirement only. Missile and satellite interception are inactive. No ground strikes.</description>
+    <description>Manually engage enemy missiles with a kinetic interceptor (35% coverage, 12h cooldown) or attack enemy satellites directly (60% coverage, 90% success, 3-day cooldown). Separate cooldowns. No ground strikes.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -48,7 +48,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_Shiyan33</defName>
     <label>Shiyan-33</label>
-    <description>Chinese experimental satellite. Status and retirement only. Missile and satellite interception are inactive. No ground strikes.</description>
+    <description>Manually engage enemy missiles with a kinetic interceptor (35% coverage, 12h cooldown) or attack enemy satellites directly (60% coverage, 90% success, 3-day cooldown). Separate cooldowns. No ground strikes.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>

@@ -9,7 +9,7 @@
   <GD_Retire>Retire group</GD_Retire>
   <GD_RetireDesc>Permanently remove this entire satellite group.</GD_RetireDesc>
   <GD_Confirm>Retire {0}? All {1} remaining satellites will be lost.</GD_Confirm>
-  <GD_Details>Operator  ·  {0}\nOrbit  ·  IRBM orbital track\n\nFlight test 0.0.4\nOne confirmed hit removes one member. The last loss ends the mission. Early warning requires a separate satellite. Strike and automatic interception are inactive.</GD_Details>
+  <GD_Details>Operator  ·  {0}\nOrbit  ·  IRBM orbital track\n\nFlight test 0.0.5\nOne confirmed hit removes one member. The last loss ends the mission. Early warning requires a separate satellite. Strike and automatic interception are inactive.</GD_Details>
   <GD_Hit>{0} lost one satellite. {1}/{2} remain in orbit.</GD_Hit>
   <GD_TestHit>DEV: Simulate hit</GD_TestHit>
   <GD_TestHint>Remove one satellite. The final hit destroys the group. This tests the counter only.</GD_TestHint>
@@ -29,4 +29,24 @@
   <GD_TrackMissile>Missile · {0}</GD_TrackMissile>
   <GD_TrackSatellite>Satellite · {0}</GD_TrackSatellite>
   <GD_TrackLost>Target lost or early warning offline.</GD_TrackLost>
+  <GD_InterceptMissile>Intercept missile</GD_InterceptMissile>
+  <GD_InterceptSatellite>Intercept satellite</GD_InterceptSatellite>
+  <GD_InterceptMissileDesc>{0} · Select a hostile missile. Launch a fast kinetic interceptor that destroys it on contact.\n35% surface coverage · Independent 12-hour cooldown</GD_InterceptMissileDesc>
+  <GD_InterceptSatelliteDesc>{0} · Select a hostile satellite. Instant strike with a 90% success chance. A miss also consumes the charge.\n60% surface coverage · Independent 3-day cooldown</GD_InterceptSatelliteDesc>
+  <GD_WeaponStatus>Missile defense · {0}\nAnti-satellite · {1}</GD_WeaponStatus>
+  <GD_Ready>Ready</GD_Ready>
+  <GD_Reloading>Ready in {0}</GD_Reloading>
+  <GD_PickMissile>Select a hostile missile in flight</GD_PickMissile>
+  <GD_PickSatellite>Select a hostile satellite</GD_PickSatellite>
+  <GD_NotHostile>Only hostile targets can be engaged.</GD_NotHostile>
+  <GD_Unavailable>Shiyan-33 is offline or the weapon is recharging.</GD_Unavailable>
+  <GD_OutOfRange>Outside current coverage</GD_OutOfRange>
+  <GD_InRange>In range · Click to intercept {0}</GD_InRange>
+  <GD_AlreadyEngaged>A Shiyan-33 interceptor is already tracking this missile.</GD_AlreadyEngaged>
+  <GD_Launched>{0} launched a kinetic interceptor at {1}.</GD_Launched>
+  <GD_Pursuit>Tracking · {0}</GD_Pursuit>
+  <GD_KineticHit>Kinetic interceptor destroyed {0}.</GD_KineticHit>
+  <GD_LostContact>Target lost or interception timed out.</GD_LostContact>
+  <GD_SatHit>{0} destroyed satellite {1}.</GD_SatHit>
+  <GD_SatMiss>{0} missed satellite {1}.</GD_SatMiss>
 </LanguageData>

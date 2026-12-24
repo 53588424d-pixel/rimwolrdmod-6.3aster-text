@@ -83,7 +83,7 @@ public sealed class WarningNetwork : WorldComponent
     internal IEnumerable<WorldObject> Targets()
     {
         foreach (var obj in world.worldObjects.AllWorldObjects)
-            if (!obj.Destroyed && obj is WorldObject_Missile or WorldObject_Satellite)
+            if (!obj.Destroyed && obj is WorldObject_Missile or WorldObject_Satellite or KineticInterceptor)
                 yield return obj;
     }
 
@@ -96,7 +96,7 @@ public sealed class WarningNetwork : WorldComponent
         {
             var name = obj is WorldObject_Missile m ? $"{m.FullDisplayName} #{m.ID}" : obj.Label;
             if (obj.Faction != null) name += " · " + obj.Faction.Name;
-            bool missile = obj is WorldObject_Missile;
+            bool missile = obj is WorldObject_Missile or KineticInterceptor;
             var label = (missile ? "GD_TrackMissile" : "GD_TrackSatellite").Translate(name);
             (missile ? missiles : satellites).Add(new FloatMenuOption(label, () => Locate(obj)));
         }

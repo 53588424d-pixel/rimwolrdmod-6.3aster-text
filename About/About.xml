@@ -3,7 +3,7 @@
   <name>边缘穹顶计划 | Rim Dome Project</name>
   <author>53588424d-pixel</author>
   <packageId>bailong.irbm.goldendome</packageId>
-  <modVersion>0.0.4</modVersion>
+  <modVersion>0.0.5</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li>
@@ -24,6 +24,6 @@
     <li>yqy0317.irbmhe</li>
     <li>local.irbm.ciwsunlock</li>
   </loadAfter>
-  <description>完成「轨道打击」后研究「轨道拦截技术准备」，分别发射试验-33号和预警卫星。继续研究「边缘穹顶计划」解锁穹顶卫星打击群。可选兼容《末日天穹》。预警卫星在轨时提供全域导弹识别和卫星定位。试验-33号与打击群暂未启用作战。
-V0.0.4 · Research Orbital Interception Preparations to deploy Shiyan-33 and the early warning satellite. The Rim Dome Project unlocks the strike group. Optional support for yqy0317.irbmhe. Player early warning satellites identify missiles worldwide and locate satellites. Orbital combat is inactive.</description>
+  <description>完成「轨道打击」后研究「轨道拦截技术准备」，分别发射试验-33号和预警卫星。继续研究「边缘穹顶计划」解锁穹顶卫星打击群。可选兼容《末日天穹》。预警卫星在轨时提供全域导弹识别和卫星定位。试验-33号可手动拦截敌方导弹和卫星。打击群作战待开发。
+V0.0.5 · Research Orbital Interception Preparations to deploy Shiyan-33 and the early warning satellite. The Rim Dome Project unlocks the strike group. Optional support for yqy0317.irbmhe. Player early warning satellites identify missiles worldwide and locate satellites. Shiyan-33 can manually intercept hostile missiles and satellites. Strike group weapons remain inactive.</description>
 </ModMetaData>

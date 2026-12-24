@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorldObjectDef>
+    <defName>GD_KineticInterceptor</defName>
+    <label>Shiyan-33 kinetic interceptor</label>
+    <description>In flight to intercept one designated missile. Cannot strike the ground.</description>
+    <worldObjectClass>GoldenDome.KineticInterceptor</worldObjectClass>
+    <selectable>true</selectable>
+    <useDynamicDrawer>true</useDynamicDrawer>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>UI/Icons/GD_InterceptMissile</expandingIconTexture>
+    <texture>UI/Icons/GD_InterceptMissile</texture>
+    <expandingIconPriority>116</expandingIconPriority>
+  </WorldObjectDef>
+</Defs>

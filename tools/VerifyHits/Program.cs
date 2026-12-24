@@ -25,9 +25,6 @@ class VerifyHits
         };
         Check(mods);
     }
-    // Interceptor counting remains a read-only probe.
-
-    public static void ReadCount(int __result) { }
 
     // Read the actual game methods. Do not patch the game or call its simulation.
     static void Check(string mods)
@@ -69,8 +66,10 @@ class VerifyHits
         var network = assembly.GetType("GoldenDome.WarningNetwork", true);
         harmony.Patch(detect, postfix: new HarmonyMethod(network, "Detect"));
         WarningChecks.Run(assembly, irbm);
-        harmony.Patch(count, postfix: new HarmonyMethod(typeof(VerifyHits), nameof(ReadCount)));
-        Console.WriteLine("PASS detection and count postfix bindings (offline only)");
+        var index = assembly.GetType("GoldenDome.InterceptorIndex", true);
+        harmony.Patch(count, postfix: new HarmonyMethod(index, "AddCount"));
+        ShiyanChecks.Run(assembly, mods);
+        Console.WriteLine("PASS detection and interceptor count postfix bindings");
         int total = 0;
         foreach(var method in targets)
         {
