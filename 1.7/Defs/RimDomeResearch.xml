@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ResearchProjectDef>
+    <defName>GD_RimDomeProject</defName>
+    <label>Rim Dome Project</label>
+    <description>Coordinate six satellites as one orbital group. Unlocks the Dome Satellite Strike Group payload for the DF-61, LGM-25C Titan II, DF-5 and LGM-118 Peacekeeper. Each vehicle still requires its own research.</description>
+    <baseCost>5000</baseCost>
+    <techLevel>Archotech</techLevel>
+    <prerequisites>
+      <li>IRBM_OrbitalStrike</li>
+    </prerequisites>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <requiredResearchFacilities><li>MultiAnalyzer</li></requiredResearchFacilities>
+    <tab>IRBM</tab>
+    <researchViewX>9</researchViewX>
+    <researchViewY>1</researchViewY>
+  </ResearchProjectDef>
+</Defs>

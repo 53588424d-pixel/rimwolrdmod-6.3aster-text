@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <GD_Warhead_CombatGroup.label>金穹轨道作战卫星群</GD_Warhead_CombatGroup.label>
-  <GD_Warhead_CombatGroup.description>通过 DF-61 部署一个六星编组。测试版支持查看状态、受损和退役，尚无作战功能。</GD_Warhead_CombatGroup.description>
+  <GD_Warhead_CombatGroup.label>穹顶卫星打击群</GD_Warhead_CombatGroup.label>
+  <GD_Warhead_CombatGroup.description>一次部署六颗卫星，组成一个在轨编组。可由 DF-61、LGM-25C 大力神 II、DF-5 或 LGM-118 和平卫士搭载。本版支持查看状态、受损和退役，尚未启用作战功能。</GD_Warhead_CombatGroup.description>
 </LanguageData>

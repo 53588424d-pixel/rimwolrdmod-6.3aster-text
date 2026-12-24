@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <GD_CombatGroup_Object.label>金穹轨道作战卫星群</GD_CombatGroup_Object.label>
+  <GD_CombatGroup_Object.label>穹顶卫星打击群</GD_CombatGroup_Object.label>
   <GD_CombatGroup_Object.description>由六颗卫星组成，在世界地图上显示为一个单位。每次有效命中损失一颗。</GD_CombatGroup_Object.description>
 </LanguageData>

@@ -1,4 +1,4 @@
-# 金穹计划协作约定
+# 边缘穹顶计划协作约定
 
 依据项目提供的《AGENTS (1).md》整理。以任务和修改范围划分工作，工具可以替换。先读 [交接](HANDOFF.md) 和 [任务书](V0.1_TASK.md)，再打开 [接口备忘录](docs/IRBM_API_MEMO.md) 开头的实测勘误与对应章节。
 
@@ -7,7 +7,7 @@
 - 逻辑开发者（例如 DSH、6.3-Astar 或 Codex）负责玩法状态、存档契约、Harmony 补丁设计、逻辑与边界测试。没有本地环境时交付变更建议和待测项，不宣称实机通过。
 - 本地验证者（例如 Antigravity）负责环境、工程、XML、打包和运行核验。只读游戏及工坊目录。检查未知签名后先把最小结论、版本、验证方式写入接口备忘录，再依此实现。避免上传反编译文件、游戏资源或未脱敏日志。
 - 同一任务只设一个主编。开始前约定文件范围和依赖，跨范围改动先写明接口变化。只按当前任务推进，其他想法记录到 [提案](docs/EXTENSIONS.md)。
-- 仓库根目录即 Mod 工程根。拟建 About/About.xml、Source/GoldenDome/、1.7/{Assemblies,Defs,Patches,Languages,Textures}/。本地输出只放自有 DLL，发布包另建。简中与英文一起维护。
+- 仓库根目录即 Mod 工程根。现有 About/About.xml、Source/GoldenDome/、1.7/{Assemblies,Defs,Patches,Languages,Textures}/。本地输出只放自有 DLL，发布包另建。简中与英文一起维护。 显示名使用「边缘穹顶计划」和「穹顶卫星打击群」。保持已发布的包 ID、程序集、类型名、Def 名和存档键不变。
 
 ## 工程约定
 

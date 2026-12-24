@@ -5,6 +5,12 @@
 
 ## 2026-12-23 复核与勘误（优先于下方历史模板）
 
+### V0.0.2 载具与研究复核 · 2026-12-24
+
+本机 IRBM 1.7 的 MissileBody.xml 中，IRBM_DF_61、IRBM_LGM_25C、IRBM_DF_5、IRBM_LGM_118 均直接含 compatibleWarheads。弹体 size 依次为 2、2、3、3。装配菜单同时检查空井管、弹体科技、载荷科技及兼容表。为便于从 V0.0.1 覆盖升级，四项继续共用 Patches/DF61.xml。
+
+ResearchProjects_IRBM.xml 的 IRBM_OrbitalStrike 位于 IRBM 页 (8,1)，使用 HiTechResearchBench 和 MultiAnalyzer。新 GD_RimDomeProject 直接接在其后 (9,1)，其余科技关系保持原样。保留 GD_CombatGroup_Object、GD_Warhead_CombatGroup 和 gdRemainingMembers。以下为旧版本历史。
+
 ### V0.0.1 工程核查 · 1.7.5041 与 IRBM 2782A71F1051
 
 - 本体 RealLaunch 在遇到 WorldObjectCompProperties_SatellitePayload 时以 satelliteWorldObjectDef 创建 WorldObject_Satellite，赋发射井地块和阵营后加入世界。DF-61 自有 compatibleWarheads，所需科技 IRBM_UltimateDelivery。载荷沿用 IRBM_OrbitalStrike。核查目标仅限本体 DF-61。

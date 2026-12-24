@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>IRBM · Golden Dome | 金穹计划</name>
+  <name>边缘穹顶计划 | Rim Dome Project</name>
   <author>53588424d-pixel</author>
   <packageId>bailong.irbm.goldendome</packageId>
-  <modVersion>0.0.1</modVersion>
+  <modVersion>0.0.2</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li>
@@ -23,6 +23,6 @@
     <li>kazepsi.irbm</li>
     <li>local.irbm.ciwsunlock</li>
   </loadAfter>
-  <description>V0.0.1 · DF-61 可部署六星编组。支持在轨查看、受损、存档及退役。本版仅测试入轨和生存性，不提供预警、打击或自动拦截。
-Deploy a six-member orbital group with the DF-61. This test build covers deployment, losses, persistence and retirement only.</description>
+  <description>IRBM 1.7 扩展。完成「轨道打击」后研究「边缘穹顶计划」，解锁穹顶卫星打击群。支持 DF-61、LGM-25C 大力神 II、DF-5 和 LGM-118 和平卫士。
+Research the Rim Dome Project after Orbital Strike to deploy the Dome Satellite Strike Group. V0.0.2 covers launch, orbital status, damage and retirement. Combat actions are not yet enabled.</description>
 </ModMetaData>

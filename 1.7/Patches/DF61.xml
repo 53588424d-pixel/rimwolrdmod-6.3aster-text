@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
   <Operation Class="PatchOperationAdd">
-    <xpath>Defs/IRBM.MissileBodyDef[defName="IRBM_DF_61"]/compatibleWarheads[not(li="GD_Warhead_CombatGroup")]</xpath>
+    <xpath>Defs/IRBM.MissileBodyDef[defName="IRBM_DF_61" or defName="IRBM_LGM_25C" or defName="IRBM_DF_5" or defName="IRBM_LGM_118"]/compatibleWarheads[not(li="GD_Warhead_CombatGroup")]</xpath>
     <value><li>GD_Warhead_CombatGroup</li></value>
   </Operation>
 </Patch>
