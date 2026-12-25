@@ -4,6 +4,10 @@
 
 主线 `main`。先读 [V0.0.10 操作和存档](docs/V0.0.10.md)。OrbitalConsole.cs 负责窗口，OrbitalMagazine.cs 负责材料、订单和库存，OrbitalLauncher.cs 对接 IRBM 瞄准、生成在途弹并保存起点。DomeScheduler.cs 调度装配。GroundStrike.cs 负责选择地图、落点预览、二次确认与两种对地效果。拦截规则见 [V0.0.7](docs/V0.0.7.md)，手动间隔现为 30 Tick。DomeMod.cs 负责全局设置，FireControl.cs 统一扣弹、补充和发射间隔。GroupDefense.cs 保存编组和各单元状态，DomeWeapons.cs 负责手动瞄准、武器切换和激光显示。DomeScheduler.cs 只对导弹自动开火。KineticInterceptor.cs 兼容两种目标，OrbitMath.cs 共享射程圈，试验-33号原参数不变。
 
+## 兼容性调研 · GD-X04
+
+V0.0.10 玩家反馈测试正常，未提供 T34–38 分项。已完成[地球科技 2 与 IRBM 子模组调查](docs/IRBM_COMPATIBILITY.md)，只更新记录，不变更游戏或发布包。建议先验证轨道库类别和特殊弹药，再考虑预警星按需显示机群与轰炸机。对空动作与反卫星命令分开，保留可选依赖。具体功能尚待用户选定。
+
 ## 前十分钟
 
 1. 在 [GitHub 仓库](https://github.com/53588424d-pixel/rimwolrdmod-6.3aster-text) 对照分支。按 [AGENTS.md](AGENTS.md) 检查工作区和远端，勿混入上层工作区的其他项目。
