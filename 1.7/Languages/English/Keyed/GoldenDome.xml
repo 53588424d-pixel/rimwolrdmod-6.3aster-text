@@ -153,4 +153,11 @@
   <GD_FilterStrategic>Strategic</GD_FilterStrategic>
   <GD_Affordable>Affordable only</GD_Affordable>
   <GD_NoMatch>No matches. Change filters, reduce the batch size or check supplies near powered beacons.</GD_NoMatch>
+  <GD_SyncStatus>Fixed orbit · Tile {0} · Height {1}</GD_SyncStatus>
+  <GD_SyncFallback>Fixed orbit unavailable. Using a standard orbit.</GD_SyncFallback>
+  <GD_SyncAnchor>Reposition</GD_SyncAnchor>
+  <GD_SyncAnchorDesc>Choose a surface tile to move the satellite immediately. Right-click to cancel.</GD_SyncAnchorDesc>
+  <GD_SyncChoose>Choose a tile on the planet surface</GD_SyncChoose>
+  <GD_SyncPreview>Position above tile {0}</GD_SyncPreview>
+  <GD_SyncMoved>{0} is now above tile {1}.</GD_SyncMoved>
 </LanguageData>

@@ -47,6 +47,7 @@ internal static class ContentChecks
                 Prep => "轨道拦截技术准备", Dome => "边缘穹顶计划",
                 _ when id.Contains("Shiyan33") => "试验-33号",
                 _ when id.Contains("WarningSat") => "预警卫星",
+                _ when id.Contains("SyncProbe") => "高轨同步验证星",
                 _ => "穹顶卫星打击群"
             };
             Require(lang[id + ".label"] == expected && lang[id + ".description"].Length > 0, id);
@@ -54,16 +55,16 @@ internal static class ContentChecks
                 Require(File.Exists("1.7/Textures/" + icon.Value + ".png"), "Missing icon " + id);
         }
         var payloads = defs.Elements("IRBM.MissileWarheadDef").ToArray();
-        Require(payloads.Length == 3 && defs.Elements("WorldObjectDef").Count() == 3, "Expected three separate satellites");
-        foreach (var id in new[] { "CombatGroup", "Shiyan33", "WarningSat" })
+        Require(payloads.Length == 4 && defs.Elements("WorldObjectDef").Count() == 4, "Expected four separate satellites");
+        foreach (var id in new[] { "CombatGroup", "Shiyan33", "WarningSat", "SyncProbe" })
         {
             var d = payloads.Single(x => (string)x.Element("defName") == "GD_Warhead_" + id);
             Require(d.Element("category").Value == "Satellite" &&
                 d.Descendants("satelliteWorldObjectDef").Single().Value == "GD_" + id + "_Object" &&
-                d.Element("researchPrerequisites").Elements("li").Single().Value == (id == "CombatGroup" ? Dome : Prep),
+                d.Element("researchPrerequisites").Elements("li").Single().Value == (id is "CombatGroup" or "SyncProbe" ? Dome : Prep),
                 "Invalid payload " + id);
         }
-        Console.WriteLine("PASS Orbital Strike -> preparations (two singles) -> Rim Dome (one group)");
+        Console.WriteLine("PASS Orbital Strike -> preparations (two singles) -> Rim Dome (group and sync probe)");
         var baseFile = Path.Combine(root, "MissileDefs/MissileBody.xml");
         var extraFile = Path.Combine(extra, "MissileBody.xml");
         string[] ids = payloads.Select(d => d.Element("defName").Value).ToArray();
@@ -111,6 +112,6 @@ internal static class ContentChecks
                 Require(def.SelectNodes($"compatibleWarheads/li[.='{id}']").Count == (supported ? 1 : 0), name + " / " + id);
         }
         Require(allowed.Count == 0, "Missing carriers: " + string.Join(", ", allowed));
-        Console.WriteLine($"PASS game XML append: {(extraFile == null ? 4 : 8)} vehicles x 3 payloads, no unrelated matches");
+        Console.WriteLine($"PASS game XML append: {(extraFile == null ? 4 : 8)} vehicles x {payloads.Length} payloads, no unrelated matches");
     }
 }

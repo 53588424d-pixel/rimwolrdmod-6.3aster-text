@@ -16,7 +16,7 @@
   <ResearchProjectDef>
     <defName>GD_RimDomeProject</defName>
     <label>Rim Dome Project</label>
-    <description>Unlock the six-member Dome Satellite Strike Group. Each launch vehicle still requires its own research.</description>
+    <description>Unlock the six-member Dome Satellite Strike Group and the high-orbit synchronous test satellite. Each launch vehicle still requires its own research.</description>
     <baseCost>5000</baseCost>
     <techLevel>Archotech</techLevel>
     <prerequisites>

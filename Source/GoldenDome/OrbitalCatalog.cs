@@ -40,7 +40,7 @@ internal static class TerraCarriers
     {
         if (!ModsConfig.IsActive("nekotee.irbmldr2")) return;
         var payloads = new List<MissileWarheadDef>();
-        foreach (var id in new[] { "GD_Warhead_CombatGroup", "GD_Warhead_WarningSat", "GD_Warhead_Shiyan33" })
+        foreach (var id in new[] { "GD_Warhead_CombatGroup", "GD_Warhead_WarningSat", "GD_Warhead_Shiyan33", "GD_Warhead_SyncProbe" })
             payloads.Add(DefDatabase<MissileWarheadDef>.GetNamedSilentFail(id));
         foreach (var id in OrbitalCatalog.Carriers)
         {

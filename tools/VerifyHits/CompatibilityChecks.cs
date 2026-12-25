@@ -44,7 +44,7 @@ internal static class CompatibilityChecks
         }
         IList List() => (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(head));
         var payloads = List();
-        foreach (var id in new[] { "GD_Warhead_CombatGroup", "GD_Warhead_Shiyan33", "GD_Warhead_WarningSat" })
+        foreach (var id in new[] { "GD_Warhead_CombatGroup", "GD_Warhead_Shiyan33", "GD_Warhead_WarningSat", "GD_Warhead_SyncProbe" })
             payloads.Add(Def(head, id));
         var field = body.GetField("compatibleWarheads");
         bool Extend(object b) => (bool)AccessTools.Method(catalog, "Extend").Invoke(null, new object[] { b, payloads });
@@ -66,13 +66,13 @@ internal static class CompatibilityChecks
             field.SetValue(carrier, old);
             Require(Extend(carrier) && !Extend(carrier), "idempotence " + id);
             var updated = (IList)field.GetValue(carrier);
-            Require(originals > 0 && old.Count == originals && updated.Count == originals + 3 &&
+            Require(originals > 0 && old.Count == originals && updated.Count == originals + payloads.Count &&
                 payloads.Cast<object>().All(updated.Contains), "parent isolation " + id);
             var other = Def(body, "LDR_Skiller");
             field.SetValue(other, old);
             Require(!Extend(other), "unrelated carrier");
         }
-        Console.WriteLine($"PASS 10 Terra carriers x 3 payloads, {inherited} inherited, repeat and isolation");
+        Console.WriteLine($"PASS 10 Terra carriers x {payloads.Count} payloads, {inherited} inherited, repeat and isolation");
     }
 
     // Explicit opt-in offline check against the locally installed workshop DLLs.

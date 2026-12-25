@@ -3,6 +3,12 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.12 · GD-X01 定点验证
+
+2026-12-25，本机 1.7.5041，基线脚本匹配。用 ilspycmd 核对 IRBM.dll 和 Assembly-CSharp.dll。发射井按 satelliteWorldObjectDef 创建卫星，先赋发射地块再 Add。WorldObject.Tile 由基类以 tile 保存，修改时更新地块索引。WorldGrid.GetTileCenter(PlanetTile) 取层内坐标。WorldObject_Satellite.DrawPos 可覆写，Draw 还沿径向叠加 drawAltitudeOffset。Tick 递增原生轨道角。非虚实例方法 GetFuturePosition(float) 独立算位置，反卫星导弹会调用它。
+
+IRBM.AIFactionMissileUtility.IsSatelliteTargetable(WorldObject, WorldObject_Satellite) 是静态 bool。先检查发射点地平线，再按转轴和接近方向过滤。对定点星只保留同层及地平线判断。两处前缀须同时可用，普通卫星走原逻辑。定点复用原生 tile，不另存坐标。
+
 ## V0.0.11 · GD-X04 可选接口
 
 2026-12-25，在本机 1.7.5041 用随附源码和 ilspycmd 复核。LDR_Air.WorldObject_AircraftSwarm 有 kindDef 和 swarmCount，YQYIRBMpack.WorldObject_StrategicBomber 有 airVehicleDef。LDR_Air_IRBM.SwarmAntiAirRegistry.TryGetTarget(WorldObject_Missile, out WorldObject) 与 YQYIRBMpack.BomberAntiAirRegistry.TryGetTarget(WorldObject_Missile, out WorldObject_StrategicBomber) 都是静态 bool。IRBM_AA_LostLock.LostLockStates.TryGet(WorldObject) 可只读取得 LostLockState 的 lost 和 externalTarget。兼容大修 DecoyOverhaul.IsBoundToDecoy(WorldObject) 返回 bool。均为可选接口，不写入其目标表。

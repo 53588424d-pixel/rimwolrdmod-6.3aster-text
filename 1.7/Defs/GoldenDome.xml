@@ -96,4 +96,36 @@
       </li>
     </payloadComps>
   </IRBM.MissileWarheadDef>
+  <WorldObjectDef>
+    <defName>GD_SyncProbe_Object</defName>
+    <label>High-orbit synchronous test satellite</label>
+    <description>Stationary above the launch site. Select Reposition to choose a new surface tile. Unarmed and provides no early warning.</description>
+    <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
+    <selectable>true</selectable>
+    <useDynamicDrawer>true</useDynamicDrawer>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>UI/Icons/GD_WarningSat</expandingIconTexture>
+    <expandingIconPriority>114</expandingIconPriority>
+    <texture>UI/Icons/GD_WarningSat</texture>
+    <drawAltitudeOffset>0</drawAltitudeOffset>
+  </WorldObjectDef>
+  <IRBM.MissileWarheadDef>
+    <defName>GD_Warhead_SyncProbe</defName>
+    <label>High-orbit synchronous test satellite</label>
+    <description>Stationary above the launch site. Select Reposition to choose a new surface tile. Unarmed and provides no early warning.</description>
+    <category>Satellite</category>
+    <techLevel>Archotech</techLevel>
+    <aiCanUse>false</aiCanUse>
+    <researchPrerequisites><li>GD_RimDomeProject</li></researchPrerequisites>
+    <uiIconPath>UI/Icons/GD_WarningSat</uiIconPath>
+    <costList>
+      <Plasteel>40</Plasteel>
+      <ComponentSpacer>3</ComponentSpacer>
+    </costList>
+    <payloadComps>
+      <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
+        <satelliteWorldObjectDef>GD_SyncProbe_Object</satelliteWorldObjectDef>
+      </li>
+    </payloadComps>
+  </IRBM.MissileWarheadDef>
 </Defs>

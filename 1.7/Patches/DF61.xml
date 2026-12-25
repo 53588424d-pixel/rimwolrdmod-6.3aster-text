@@ -12,4 +12,8 @@
     <xpath>Defs/IRBM.MissileBodyDef[defName="IRBM_DF_61" or defName="IRBM_LGM_25C" or defName="IRBM_DF_5" or defName="IRBM_LGM_118" or defName="IRBM_Dnepr" or defName="IRBM_YQY_Starship" or defName="IRBM_R_36M2" or defName="IRBM_RS_28"]/compatibleWarheads[not(li="GD_Warhead_WarningSat")]</xpath>
     <value><li>GD_Warhead_WarningSat</li></value>
   </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/IRBM.MissileBodyDef[defName="IRBM_DF_61" or defName="IRBM_LGM_25C" or defName="IRBM_DF_5" or defName="IRBM_LGM_118" or defName="IRBM_Dnepr" or defName="IRBM_YQY_Starship" or defName="IRBM_R_36M2" or defName="IRBM_RS_28"]/compatibleWarheads[not(li="GD_Warhead_SyncProbe")]</xpath>
+    <value><li>GD_Warhead_SyncProbe</li></value>
+  </Operation>
 </Patch>

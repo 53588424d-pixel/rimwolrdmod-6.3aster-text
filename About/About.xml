@@ -3,7 +3,7 @@
   <name>边缘穹顶计划 | Rim Dome Project</name>
   <author>53588424d-pixel</author>
   <packageId>bailong.irbm.goldendome</packageId>
-  <modVersion>0.0.11</modVersion>
+  <modVersion>0.0.12</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li>
@@ -27,6 +27,6 @@
     <li>local.irbm.aaoverhaul</li>
     <li>local.irbm.ciwsunlock</li>
   </loadAfter>
-  <description>完成「轨道打击」后研究「轨道拦截技术准备」，分别发射试验-33号和预警卫星。继续研究「边缘穹顶计划」解锁穹顶卫星打击群。可选兼容《地球科技 2》和《末日天穹》，支持机群预警与护航。预警卫星在轨时提供全域导弹识别和卫星定位。试验-33号可手动拦截敌方导弹和卫星。穹顶卫星打击群可切换激光与动能，反卫星仅限手动。可在已加载地图上发动动能打击或轨道激光打击。可使用轨道交易信标供料，在卫星群内装配并发射 IRBM 导弹。在 Mod 设置里选择正义模式或稍微平衡模式。
-V0.0.11 · Research Orbital Interception Preparations to deploy Shiyan-33 and the early warning satellite. The Rim Dome Project unlocks the strike group. Optional air tracking and escort for Tech From Terra 2 and yqy0317.irbmhe. Player early warning satellites identify missiles worldwide and locate satellites. Shiyan-33 can manually intercept hostile missiles and satellites. Dome groups can switch between laser and kinetic interception. Satellite targets are always manual. Launch kinetic or orbital beam strikes on loaded maps. Supply orbital missile assembly through powered trade beacons and launch IRBM missiles. Choose a magazine rule in mod settings.</description>
+  <description>完成「轨道打击」后研究「轨道拦截技术准备」，分别发射试验-33号和预警卫星。继续研究「边缘穹顶计划」解锁穹顶卫星打击群和高轨同步验证星。可选兼容《地球科技 2》和《末日天穹》，支持机群预警与护航。预警卫星在轨时提供全域导弹识别和卫星定位。试验-33号可手动拦截敌方导弹和卫星。穹顶卫星打击群可切换激光与动能，反卫星仅限手动。可在已加载地图上发动动能打击或轨道激光打击。可使用轨道交易信标供料，在卫星群内装配并发射 IRBM 导弹。在 Mod 设置里选择正义模式或稍微平衡模式。
+V0.0.12 · Research Orbital Interception Preparations to deploy Shiyan-33 and the early warning satellite. The Rim Dome Project unlocks the strike group and the synchronous test satellite. Optional air tracking and escort for Tech From Terra 2 and yqy0317.irbmhe. Player early warning satellites identify missiles worldwide and locate satellites. Shiyan-33 can manually intercept hostile missiles and satellites. Dome groups can switch between laser and kinetic interception. Satellite targets are always manual. Launch kinetic or orbital beam strikes on loaded maps. Supply orbital missile assembly through powered trade beacons and launch IRBM missiles. Choose a magazine rule in mod settings.</description>
 </ModMetaData>

@@ -6,7 +6,7 @@ using Verse;
 
 namespace GoldenDome;
 
-// Both satellites use native single-object damage, orbit and base serialization.
+// Single satellites use native damage and base serialization.
 // Only GD_WarningSat_Object contributes detection.
 public sealed partial class OrbitalSatellite : WorldObject_Satellite
 {
@@ -27,6 +27,9 @@ public sealed partial class OrbitalSatellite : WorldObject_Satellite
 
     private string MissionStatus()
     {
+        if (IsSyncProbe) return "\n" + (Stationary
+            ? "GD_SyncStatus".Translate(Tile.tileId, SyncOrbit.Height)
+            : "GD_SyncFallback".Translate()).ToString();
         if (IsShiyan && Faction == Faction.OfPlayer) return WeaponStatus();
         if (!IsWarning || Faction != Faction.OfPlayer) return "";
         bool online = WarningPatch.Ready && Find.World?.GetComponent<WarningNetwork>()?.Online(Faction) == true;
@@ -43,6 +46,7 @@ public sealed partial class OrbitalSatellite : WorldObject_Satellite
     public override IEnumerable<Gizmo> GetGizmos()
     {
         if (Faction != Faction.OfPlayer || Destroyed) yield break;
+        if (Stationary) yield return AnchorCommand();
         if (IsShiyan)
         {
             yield return WeaponCommand(false);

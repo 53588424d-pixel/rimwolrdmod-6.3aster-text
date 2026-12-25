@@ -153,4 +153,11 @@
   <GD_FilterStrategic>战略弹头</GD_FilterStrategic>
   <GD_Affordable>仅材料充足</GD_Affordable>
   <GD_NoMatch>没有符合条件的组合。请更换筛选、减少数量或检查供料基地的信标物资。</GD_NoMatch>
+  <GD_SyncStatus>同步定点 · 地块 {0} · 高度 {1}</GD_SyncStatus>
+  <GD_SyncFallback>定点不可用，当前沿普通轨道运行。</GD_SyncFallback>
+  <GD_SyncAnchor>重新定点</GD_SyncAnchor>
+  <GD_SyncAnchorDesc>在星球表面选择地块，立即将验证星移到该地块上空。右键取消。</GD_SyncAnchorDesc>
+  <GD_SyncChoose>请选择主星球表面地块</GD_SyncChoose>
+  <GD_SyncPreview>定点至地块 {0} 上空</GD_SyncPreview>
+  <GD_SyncMoved>{0} 已定点至地块 {1} 上空。</GD_SyncMoved>
 </LanguageData>

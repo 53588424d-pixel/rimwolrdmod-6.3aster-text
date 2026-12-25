@@ -137,5 +137,6 @@ class VerifyHits
             total++;
         }
         if (total != 3) throw new Exception("Expected three methods");
+        SyncOrbitChecks.Run(assembly, irbm);
     }
 }
