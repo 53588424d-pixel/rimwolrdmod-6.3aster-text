@@ -57,7 +57,7 @@
   <GD_ScopeAll>非玩家导弹</GD_ScopeAll>
   <GD_ModeButton>拦截 · {0}</GD_ModeButton>
   <GD_ScopeButton>保护 · {0}</GD_ScopeButton>
-  <GD_ModeDesc>{0}　每 10 Tick 扫描，瞄准 30 Tick。自动发射每个单元至少间隔 60 Tick。\n切换模式解除锁定，不返还弹药。待命时可手动反导。</GD_ModeDesc>
+  <GD_ModeDesc>{0}　每 10 Tick 扫描，瞄准 30 Tick。自动发射每个单元至少间隔 60 Tick。\n切换模式解除锁定，不返还弹药。待命时可手动反导。 符合当前规则的目标中，已识别的核弹头优先。</GD_ModeDesc>
   <GD_ScopeDesc>{0}　仅对覆盖范围内已探测的导弹自动开火。\n保护盟友选「敌方导弹」。「非玩家导弹」也拦截盟友和中立派系的防空弹。</GD_ScopeDesc>
   <GD_ModeStandbyOption>待命　停止自动拦截，解除锁定</GD_ModeStandbyOption>
   <GD_ModeSpreadOption>分散拦截　每个目标分配一个通道</GD_ModeSpreadOption>
@@ -163,4 +163,34 @@
   <GD_SyncMoving>转移中 · 地块 {0} → {1} · 剩余 {2}</GD_SyncMoving>
   <GD_SyncCooldown>转移 · {0}</GD_SyncCooldown>
   <GD_SyncMoved>{0} 已定点至地块 {1} 上空。</GD_SyncMoved>
+  <GD_AirHit>{0} 损失 1 架，剩余 {1} 架。</GD_AirHit>
+  <GD_AirDefense>拦截敌机</GD_AirDefense>
+  <GD_AirDefenseDesc>自动模式下，导弹优先，其次攻击覆盖范围内《地球科技 2》的敌对机群。独立于导弹派系筛选，每命中一次击落一架，消耗共享弹药。</GD_AirDefenseDesc>
+  <GD_ManualAir>拦截导弹或飞机</GD_ManualAir>
+  <GD_ManualAirDesc>{0} · {1}\n待命时指定敌方导弹或机群，覆盖 95%。每次发射消耗 1 发，命中机群扣 1 架。</GD_ManualAirDesc>
+  <GD_PickAir>请选择敌方导弹或机群</GD_PickAir>
+  <GD_RecallFirst>机群仍在外执行任务，请先召回。</GD_RecallFirst>
+  <GD_AirBuilt>{0} 已完成装配，机库现有 {1} 架。</GD_AirBuilt>
+  <GD_NoAirMod>机库不可用，请检查《地球科技 2》的加载和版本。</GD_NoAirMod>
+  <GD_Away>在外执行任务 · {0} ×{1}</GD_Away>
+  <GD_AirBuilding>装配中 · {0} ×{1} · 剩余 {2}</GD_AirBuilding>
+  <GD_Aboard>机库 · {0} ×{1}</GD_Aboard>
+  <GD_HangarEmpty>空机库 · 可装配一支机群</GD_HangarEmpty>
+  <GD_FocusWing>定位机群</GD_FocusWing>
+  <GD_FocusWingDesc>在星球上选中这座空间站放飞的机群。</GD_FocusWingDesc>
+  <GD_RecallWing>召回机群</GD_RecallWing>
+  <GD_RecallWingDesc>命令机群返回母站，只回收幸存飞机。</GD_RecallWingDesc>
+  <GD_BuildWing>装配或补充</GD_BuildWing>
+  <GD_BuildWingDesc>从一座基地的通电交易信标范围内扣除物资。空机库可选战斗机或轰炸机，已有机群只补充损失。</GD_BuildWingDesc>
+  <GD_LaunchWing>放飞机群</GD_LaunchWing>
+  <GD_LaunchWingDesc>在空间站下方空域放飞并选中机群。用机群自带指令移动和打击，返航时回收幸存飞机。</GD_LaunchWingDesc>
+  <GD_NeedAnchor>须等空间站完成同步定点。</GD_NeedAnchor>
+  <GD_RetireStation>退役空间站</GD_RetireStation>
+  <GD_RetireStationDesc>永久移除空间站、机库和未完成的订单。</GD_RetireStationDesc>
+  <GD_ConfirmStation>确认退役「{0}」？机库内飞机与在建订单将一并丢失。</GD_ConfirmStation>
+  <GD_AirShort>{0}（信标物资不足）</GD_AirShort>
+  <GD_ConfirmWing>确认从通电交易信标扣料装配？\n{0}\n整队装配耗时 {1}。</GD_ConfirmWing>
+  <GD_AirInsufficient>供料条件已改变，未能装配机群。</GD_AirInsufficient>
+  <GD_WingHome>{0} 已回收 {1} 架幸存飞机。</GD_WingHome>
+  <GD_InBattle>空战中 · {0} ×{1} · 战斗结束后可召回</GD_InBattle>
 </LanguageData>

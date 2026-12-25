@@ -57,7 +57,7 @@
   <GD_ScopeAll>Non-player</GD_ScopeAll>
   <GD_ModeButton>Fire · {0}</GD_ModeButton>
   <GD_ScopeButton>Policy · {0}</GD_ScopeButton>
-  <GD_ModeDesc>{0} · Scan every 10 ticks, aim for 30 ticks. Automatic fire has a 60-tick interval per member.\nChanging mode releases locks without refunding shots. Standby enables manual missile defense.</GD_ModeDesc>
+  <GD_ModeDesc>{0} · Scan every 10 ticks, aim for 30 ticks. Automatic fire has a 60-tick interval per member.\nChanging mode releases locks without refunding shots. Standby enables manual missile defense. Known nuclear warheads take priority among eligible targets.</GD_ModeDesc>
   <GD_ScopeDesc>{0} · Auto-fire only on detected missiles in range.\nChoose Hostile to defend allies. Non-player includes friendly and neutral interceptors.</GD_ScopeDesc>
   <GD_ModeStandbyOption>Standby · Stop automatic fire and release locks</GD_ModeStandbyOption>
   <GD_ModeSpreadOption>Distributed fire · One channel per target</GD_ModeSpreadOption>
@@ -163,4 +163,34 @@
   <GD_SyncMoving>Transferring · Tile {0} → {1} · {2} remaining</GD_SyncMoving>
   <GD_SyncCooldown>Transfer · {0}</GD_SyncCooldown>
   <GD_SyncMoved>{0} is now above tile {1}.</GD_SyncMoved>
+  <GD_AirHit>{0} lost one aircraft. {1} remaining.</GD_AirHit>
+  <GD_AirDefense>Intercept aircraft</GD_AirDefense>
+  <GD_AirDefenseDesc>In automatic modes, engage hostile Tech From Terra 2 squadrons in range after missiles. Independent of missile faction filters. Each hit downs one aircraft and uses shared ammunition.</GD_AirDefenseDesc>
+  <GD_ManualAir>Missile or aircraft</GD_ManualAir>
+  <GD_ManualAirDesc>{0} · {1}\nOn standby, target an enemy missile or aircraft squadron. 95% coverage. Each shot uses one round. A hit downs one aircraft.</GD_ManualAirDesc>
+  <GD_PickAir>Select an enemy missile or aircraft squadron</GD_PickAir>
+  <GD_RecallFirst>Recall the deployed squadron first.</GD_RecallFirst>
+  <GD_AirBuilt>{0} has completed assembly. {1} aircraft aboard.</GD_AirBuilt>
+  <GD_NoAirMod>Hangar unavailable. Check the installation and version of Tech From Terra 2.</GD_NoAirMod>
+  <GD_Away>Deployed · {0} ×{1}</GD_Away>
+  <GD_AirBuilding>Assembling · {0} ×{1} · {2} remaining</GD_AirBuilding>
+  <GD_Aboard>Hangar · {0} ×{1}</GD_Aboard>
+  <GD_HangarEmpty>Empty hangar · Space for one squadron</GD_HangarEmpty>
+  <GD_FocusWing>Locate squadron</GD_FocusWing>
+  <GD_FocusWingDesc>Select this station’s deployed squadron on the world map.</GD_FocusWingDesc>
+  <GD_RecallWing>Recall squadron</GD_RecallWing>
+  <GD_RecallWingDesc>Order the squadron back to this station. Only survivors return.</GD_RecallWingDesc>
+  <GD_BuildWing>Assemble or reinforce</GD_BuildWing>
+  <GD_BuildWingDesc>Use materials near powered trade beacons at one base. An empty hangar can build fighters or bombers. A partial squadron can replace its losses.</GD_BuildWingDesc>
+  <GD_LaunchWing>Launch squadron</GD_LaunchWing>
+  <GD_LaunchWingDesc>Launch and select the squadron at the station’s tile. Use its own movement and attack commands. Survivors return to this hangar.</GD_LaunchWingDesc>
+  <GD_NeedAnchor>Wait for the station to reach a fixed orbit.</GD_NeedAnchor>
+  <GD_RetireStation>Retire station</GD_RetireStation>
+  <GD_RetireStationDesc>Permanently remove the station, hangar and unfinished orders.</GD_RetireStationDesc>
+  <GD_ConfirmStation>Retire {0}? All aircraft aboard and unfinished orders will be lost.</GD_ConfirmStation>
+  <GD_AirShort>{0} (insufficient beacon supplies)</GD_AirShort>
+  <GD_ConfirmWing>Use materials near powered beacons for this order?\n{0}\nBatch assembly time: {1}.</GD_ConfirmWing>
+  <GD_AirInsufficient>Supply conditions changed. The order was not placed.</GD_AirInsufficient>
+  <GD_WingHome>{0} recovered {1} surviving aircraft.</GD_WingHome>
+  <GD_InBattle>In combat · {0} ×{1} · Recall after combat</GD_InBattle>
 </LanguageData>

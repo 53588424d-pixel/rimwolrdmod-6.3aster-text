@@ -47,6 +47,7 @@ public sealed partial class CombatGroup : DomeSatellite
         yield return DefenseCommand(true);
         yield return DefenseCommand(false);
         if (AirContacts.CanEscort) yield return EscortCommand();
+        if (AirContacts.CanEngage) yield return EngageAircraftCommand();
         yield return WeaponSwitch();
         if (Control.Mode == FireMode.Standby) yield return ManualCommand(false);
         yield return ManualCommand(true);

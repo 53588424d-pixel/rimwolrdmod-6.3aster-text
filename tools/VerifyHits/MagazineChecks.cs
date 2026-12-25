@@ -32,6 +32,21 @@ internal static class MagazineChecks
         Set(fuel, "defName", "Chemfuel");
         var body = Blank(irbm, "IRBM.MissileBodyDef");
         var head = Blank(irbm, "IRBM.MissileWarheadDef");
+        var nuclear = AccessTools.Method(mod.GetType("GoldenDome.NuclearPayload", true), "IsNuclear");
+        bool IsNuclear(string id)
+        {
+            Set(head, "defName", id);
+            return (bool)nuclear.Invoke(null, new[] { head });
+        }
+        Check(IsNuclear("IRBM_Warhead_Tactical_MiniNuke") && IsNuclear("IRBM_Warhead_Strategic_Surgical")
+            && IsNuclear("IRBM_Warhead_Strategic_Standard_28MIRV") && IsNuclear("LDR_300WT_MIRV_Warhead")
+            && IsNuclear("YQY_Warhead_NuclearAntiAir") && !IsNuclear("LDR_AIR_Warhead_Neutron")
+            && !IsNuclear("IRBM_Warhead_Strategic_Thunderstorm") && !IsNuclear("IRBM_Warhead_Tactical_Thermobaric"),
+            "nuclear warhead classification");
+        Set(head, "drill", true);
+        Check(!IsNuclear("IRBM_Warhead_Strategic_Standard"), "drill exemption");
+        Set(head, "drill", false);
+        Set(head, "defName", "test");
         var missile = Blank(irbm, "IRBM.LoadedMissile");
         Set(missile, "bodyDef", body);
         Set(missile, "warheadDef", head);

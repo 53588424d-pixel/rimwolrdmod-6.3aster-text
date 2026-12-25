@@ -19,6 +19,9 @@ internal static class CompatibilityChecks
     {
         var air = mod.GetType("GoldenDome.AirContacts", true);
         Require(!(bool)AccessTools.Property(air, "CanEscort").GetValue(null), "absent air mods");
+        Require(!(bool)AccessTools.Property(air, "CanEngage").GetValue(null) &&
+            !(bool)AccessTools.Property(mod.GetType("GoldenDome.CarrierBridge", true), "Ready").GetValue(null),
+            "no Terra combat or hangar without air DLL");
         var catalog = mod.GetType("GoldenDome.OrbitalCatalog", true);
         bool Allowed(string which, string name) =>
             (bool)AccessTools.Method(catalog, "Allowed" + which).Invoke(null, new object[] { name });
@@ -45,7 +48,7 @@ internal static class CompatibilityChecks
         IList List() => (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(head));
         var payloads = List();
         var allowed = (string[])AccessTools.Field(catalog, "SatellitePayloads").GetValue(null);
-        Require(allowed.Length == 4 && allowed.ToHashSet().SetEquals(new[] { "GD_Warhead_CombatGroup",
+        Require(allowed.Length == 5 && allowed.ToHashSet().SetEquals(new[] { "GD_Warhead_CombatGroup", "GD_Warhead_AirCarrier",
             "GD_Warhead_Shiyan33", "GD_Warhead_WarningSat", "GD_Warhead_SyncShiyan33" }), "active Terra payloads");
         foreach (var id in allowed)
             payloads.Add(Def(head, id));
@@ -91,6 +94,8 @@ internal static class CompatibilityChecks
         var loaded = files.Select(f => Assembly.LoadFrom(Path.Combine(mods, f))).ToArray();
         var air = mod.GetType("GoldenDome.AirContacts", true);
         Require((bool)AccessTools.Property(air, "CanEscort").GetValue(null), "escort enabled");
+        var bridge = mod.GetType("GoldenDome.CarrierBridge", true);
+        Require((bool)AccessTools.Property(bridge, "Ready").GetValue(null), "carrier landing hooks");
         foreach (string name in new[] { "SwarmTarget", "BomberTarget", "LockState", "Decoy", "Kind", "Count", "Vehicle", "Lost", "External" })
             Require(AccessTools.Field(air, name).GetValue(null) != null, name);
         bool Visible(Assembly asm, string name)
@@ -109,6 +114,12 @@ internal static class CompatibilityChecks
         var second = RuntimeHelpers.GetUninitializedObject(missileType);
         object AirObject(int index, string name) => RuntimeHelpers.GetUninitializedObject(loaded[index].GetType(name, true));
         var swarm = AirObject(0, "LDR_Air.WorldObject_AircraftSwarm");
+        var count = AccessTools.Field(swarm.GetType(), "swarmCount");
+        count.SetValue(swarm, 2);
+        bool Loss() => (bool)AccessTools.Method(air, "TakeLoss").Invoke(null, new[] { swarm });
+        Require(!Loss() && (int)count.GetValue(swarm) == 1 && Loss() && (int)count.GetValue(swarm) == 0,
+            "one airframe per hit");
+        Console.WriteLine("PASS native aircraft loss and carrier hook installation");
         var bomber = AirObject(2, "YQYIRBMpack.WorldObject_StrategicBomber");
         var decoy = AirObject(4, "IRBM_AA_LostLock.WorldObject_AADecoy");
         object Target(object m) => AccessTools.Method(air, "CurrentAircraft").Invoke(null, new[] { m });
@@ -129,5 +140,6 @@ internal static class CompatibilityChecks
         external.SetValue(state, decoy);
         Require(Target(incoming) == null, "no escort on decoy");
         Console.WriteLine("PASS optional air types, registry delegates, lost lock, decoy, air battle and submerged exclusions");
+        CarrierChecks.Run(mods, mod, loaded[0]);
     }
 }

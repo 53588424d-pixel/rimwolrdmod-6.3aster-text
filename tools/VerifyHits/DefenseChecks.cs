@@ -12,6 +12,7 @@ internal static class DefenseChecks
 
     internal static void Run()
     {
+        CheckPriorities();
         CheckEscort();
         var traces = new List<Track>();
         for (int i = 0; i < 8; i++)
@@ -80,6 +81,47 @@ internal static class DefenseChecks
         CheckMagazines();
         Console.WriteLine("PASS dome scopes, six channels, damage, deconfliction, delay, cooldown, loss and salvo");
     }
+    private static void CheckPriorities()
+    {
+        var plane = new Track(801, 1, true, false, false, 0) { Aircraft = true };
+        var neutral = new Track(802, 1, false, false, false, 0) { Aircraft = true };
+        var regular = new Track(803, 1, true, true, false, .99f);
+        var nuclear = new Track(804, 1, true, false, false, .01f) { Nuclear = true };
+        var all = new List<Track> { plane, regular, nuclear, neutral };
+        all.Sort(Track.Priority);
+        Check(all[0] == nuclear && all[1] == regular, "nuclear, missile, aircraft");
+        var targets = all.ToDictionary(t => t.Id);
+        var c = new FireControl { Mode = FireMode.Spread, Scope = DefenseScope.Sites, Balanced = true };
+        c.Assign(all, 1, 1, 0);
+        Check(c.Locks(803) == 1, "nuclear cannot widen policy");
+        regular.Committed = 0;
+        c.Refresh(targets, 1, 1, 30, deferFire: true);
+        c.Scope = DefenseScope.Hostile;
+        c.PrioritizeNuclear(all, targets, 1, 1, 30, t => false);
+        Check(c.Locks(803) == 1, "range gate");
+        nuclear.Committed = 1;
+        c.PrioritizeNuclear(all, targets, 1, 1, 30);
+        Check(c.Locks(803) == 1, "reserve existing shots");
+        nuclear.Committed = 0;
+        c.PrioritizeNuclear(all, targets, 1, 1, 30);
+        c.FireLocked(targets, 1, 30, null);
+        Check(c.Locks(804) == 1 && regular.Committed == 0 && regular.Attempts == 0 && c.Stock(1, 30) == 6,
+            "preempt before firing without debit");
+        c.FireLocked(targets, 1, 60, null);
+        Check(nuclear.Attempts == 1 && c.Stock(1, 60) == 5, "new aim time and one debit");
+        var defense = new FireControl { Mode = FireMode.Salvo, Scope = DefenseScope.All };
+        var aircraft = new[] { neutral, plane };
+        defense.Assign(aircraft, 1, 6, 0);
+        Check(plane.Committed == 0 && neutral.Committed == 0, "air defense opt-in");
+        defense.EngageAircraft = true;
+        defense.Assign(aircraft, 1, 6, 0);
+        Check(plane.Committed == 2 && neutral.Committed == 0, "hostile aircraft only");
+        defense.EngageAircraft = false;
+        defense.Refresh(targets, 1, 6, 30);
+        Check(plane.Attempts == 0 && defense.Locks(801) == 0, "switch off during aim");
+        Console.WriteLine("PASS priority, preemption, timing, coverage, air policy, salvo and cancellation");
+    }
+
     private static void CheckMagazines()
     {
         var old = new FireControl { Mode = FireMode.Salvo, Scope = DefenseScope.All };

@@ -3,6 +3,14 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.15 · GD-X05 核弹识别、机群与空天航母
+
+2026-12-25，1.7.5041 基线匹配。ilspycmd 核对 IRBM.MissileWarheadDef 无统一核标签，category 和 doomsdayAdvanceMinutes 不能区分所有核载荷。按本体、末日天穹、地球科技 2 的 Def 与中英文翻译核对具体弹头 ID，读取在途 MissileComp.warheadDef，排除 drill。
+
+本机 LDR_Air.dll 及随附源码中 WorldObject_AircraftSwarm.TakeSwarmLoss(int) 返回是否还有幸存者。IRBM 适配器每次命中扣一架，全灭再 Destroy。InitSwarm(AircraftKindDef, int, PlanetTile, int, SecondaryMissileDef) 在入场前设置机型、数量、返航地、挂载与副武器。AircraftKindDef 提供 swarmWorldObjectDef、swarmSize、assemblyTicks 和 Costs。WorldObject.GetComponent(Type) 可取得 WorldObjectComp_AircraftSwarm。BeginReturn() 触发返航，私有 CompleteReturn() 通常调用 NestUtility.Refund 寻找地面机巢，再移除机群。仅对航母登记的在飞机群替换回收步骤。地球科技 2 研究为 LDR_AIR_CarrierDoctrine。
+
+空战特殊路径经随附源码和 ilspycmd 核对。WorldObjectComp_AirBattle.Begin 与 TryJoin 将机群加入 SideOf(faction).groups 后移除原世界对象。AirBattleSide.ExposeData 读档时滤除 count 为零的组，RestoreGroup 为每个幸存组创建一个新机群。保存时须记录幸存组序号，战后重绑，不能按同一地块或相同机型猜测所属。
+
 ## V0.0.14 · GD-X01 正式高轨载荷
 
 2026-12-25，1.7.5041 基线匹配。ilspycmd 复核 IRBM.Dialog_AssembleMissile。装配候选要求 researchPrerequisites 非空且全部完成，再按载体兼容列表取交集。因此保留 GD_Warhead_SyncProbe 和 GD_SyncProbe_Object 供读档，移除前者的研究前置和所有载体追加入口。地球科技 2 的补充列表也只使用四种正式载荷。核对本体、末日天穹、地球科技 2 本机研究 XML，IRBM 页第 1 行可放置 X=9、10、11 三个节点。

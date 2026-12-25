@@ -48,8 +48,8 @@ public sealed partial class CombatGroup
         var cmd = new Command_Action
         {
             groupable = false,
-            defaultLabel = key.Translate(),
-            defaultDesc = (satellite ? "GD_ManualSat" : "GD_ManualMissile").Translate(Label, WeaponLabel),
+            defaultLabel = (!satellite && AirContacts.CanEngage ? "GD_ManualAir" : key).Translate(),
+            defaultDesc = (satellite ? "GD_ManualSat" : AirContacts.CanEngage ? "GD_ManualAirDesc" : "GD_ManualMissile").Translate(Label, WeaponLabel),
             icon = ContentFinder<Texture2D>.Get("UI/Icons/" + key),
             action = () => SelectTarget(satellite)
         };
@@ -78,7 +78,8 @@ public sealed partial class CombatGroup
     private string InvalidTarget(WorldObject obj, bool satellite)
     {
         if (!CanOrder(satellite) || Delay() > 0) return "GD_DomeBusy";
-        if (!OrbitalSatellite.Matches(obj, satellite)) return satellite ? "GD_PickSatellite" : "GD_PickMissile";
+        if (!OrbitalSatellite.Matches(obj, satellite) && (satellite || !AirContacts.IsFlight(obj)))
+            return satellite ? "GD_PickSatellite" : AirContacts.CanEngage ? "GD_PickAir" : "GD_PickMissile";
         if (!obj.Spawned || obj.Destroyed) return "GD_LostContact";
         if (obj.Faction == null || !obj.Faction.HostileTo(Faction)) return "GD_NotHostile";
         if (!InRange(obj)) return "GD_OutOfRange";
@@ -105,6 +106,11 @@ public sealed partial class CombatGroup
         }
         Flash(obj);
         bool hit = satellite ? OrbitMath.SatelliteHit(Rand.Value) : FireControl.Hit(Rand.Value);
+        if (hit && AirContacts.IsFlight(obj))
+        {
+            AirContacts.HitFlight(obj);
+            return true;
+        }
         if (hit && obj is CombatGroup group && group.AbsorbHit()) return true;
         if (hit) obj.Destroy();
         Messages.Message((hit ? "GD_LaserHit" : "GD_LaserMiss").Translate(Label, name), this,
@@ -112,7 +118,7 @@ public sealed partial class CombatGroup
         return true;
     }
 
-    internal void AutomaticShot(WorldObject_Missile missile, Track track)
+    internal void AutomaticShot(WorldObject missile, Track track)
     {
         if (Control.Weapon == DomeWeapon.Kinetic)
             KineticInterceptor.Launch(this, missile, automatic: true);

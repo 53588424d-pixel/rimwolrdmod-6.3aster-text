@@ -9,7 +9,8 @@ internal static class OrbitalCatalog
 {
     internal static readonly string[] SatellitePayloads =
     {
-        "GD_Warhead_Shiyan33", "GD_Warhead_WarningSat", "GD_Warhead_SyncShiyan33", "GD_Warhead_CombatGroup"
+        "GD_Warhead_Shiyan33", "GD_Warhead_WarningSat", "GD_Warhead_SyncShiyan33", "GD_Warhead_CombatGroup",
+        "GD_Warhead_AirCarrier"
     };
 
     internal static bool AllowedBody(string id) =>

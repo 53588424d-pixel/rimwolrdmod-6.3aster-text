@@ -49,6 +49,7 @@ internal static class ContentChecks
                 _ when id.Contains("Shiyan33") => "试验-33号",
                 _ when id.Contains("WarningSat") => "预警卫星",
                 _ when id.Contains("SyncProbe") => "高轨同步验证星",
+                _ when id.Contains("AirCarrier") => "空天航母空间站",
                 _ => "穹顶卫星打击群"
             };
             Require(lang[id + ".label"] == expected && lang[id + ".description"].Length > 0, id);
@@ -56,7 +57,13 @@ internal static class ContentChecks
                 Require(File.Exists("1.7/Textures/" + icon.Value + ".png"), "Missing icon " + id);
         }
         var payloads = defs.Elements("IRBM.MissileWarheadDef").ToArray();
-        Require(payloads.Length == 5 && defs.Elements("WorldObjectDef").Count() == 5, "Four payloads plus legacy probe");
+        Require(payloads.Length == 6 && defs.Elements("WorldObjectDef").Count() == 6, "Four core, carrier and legacy probe");
+        var station = payloads.Single(d => (string)d.Element("defName") == "GD_Warhead_AirCarrier");
+        var prerequisites = station.Element("researchPrerequisites").Elements("li").ToList();
+        Require(prerequisites.All(x => (string)x.Attribute("MayRequire") == "nekotee.irbmldr2") &&
+            prerequisites.Select(x => x.Value).SequenceEqual(new[] { Dome, "LDR_AIR_CarrierDoctrine" }) &&
+            station.Descendants("satelliteWorldObjectDef").Single().Value == "GD_AirCarrier_Object",
+            "Carrier requires Terra and both projects");
         foreach (var id in new[] { "CombatGroup", "Shiyan33", "WarningSat", "SyncShiyan33", "SyncProbe" })
         {
             var d = payloads.Single(x => (string)x.Element("defName") == "GD_Warhead_" + id);
@@ -74,13 +81,14 @@ internal static class ContentChecks
         var extraFile = Path.Combine(extra, "MissileBody.xml");
         string[] ids = payloads.Where(d => d.Element("researchPrerequisites").HasElements)
             .Select(d => d.Element("defName").Value).ToArray();
-        VerifyCarriers(baseFile, null, ids);
-        if (File.Exists(extraFile)) VerifyCarriers(baseFile, extraFile, ids);
+        VerifyCarriers(baseFile, null, ids, false);
+        VerifyCarriers(baseFile, null, ids, true);
+        if (File.Exists(extraFile)) VerifyCarriers(baseFile, extraFile, ids, true);
         else Console.WriteLine("SKIP optional 3722200231 absent");
     }
 
     // Invoke RimWorld's own append operation on in-memory XML copies.
-    static void VerifyCarriers(string baseFile, string extraFile, string[] payloads)
+    static void VerifyCarriers(string baseFile, string extraFile, string[] payloads, bool terra)
     {
         var xml = new XmlDocument();
         xml.Load(baseFile);
@@ -110,15 +118,19 @@ internal static class ContentChecks
             Require((bool)apply.Invoke(operation, new object[]{xml}), "No matching carriers");
             Require(xml.SelectNodes(op["xpath"].InnerText).Count == 0, "Duplicate patch risk");
         }
+        if (!terra)
+            foreach (XmlNode node in xml.SelectNodes("//compatibleWarheads/li[@MayRequire='nekotee.irbmldr2']").Cast<XmlNode>().ToArray())
+                node.ParentNode.RemoveChild(node);
         foreach (XmlElement def in xml.SelectNodes("/Defs/IRBM.MissileBodyDef[defName]"))
         {
             string name = def["defName"].InnerText;
             Require(def.SelectSingleNode("compatibleWarheads/li[.='GD_Warhead_SyncProbe']") == null, "Legacy probe on " + name);
             bool supported = allowed.Remove(name);
             foreach (var id in payloads)
-                Require(def.SelectNodes($"compatibleWarheads/li[.='{id}']").Count == (supported ? 1 : 0), name + " / " + id);
+                Require(def.SelectNodes($"compatibleWarheads/li[.='{id}']").Count ==
+                    (supported && (terra || id != "GD_Warhead_AirCarrier") ? 1 : 0), name + " / " + id);
         }
         Require(allowed.Count == 0, "Missing carriers: " + string.Join(", ", allowed));
-        Console.WriteLine($"PASS game XML append: {(extraFile == null ? 4 : 8)} vehicles x {payloads.Length} payloads, no unrelated matches");
+        Console.WriteLine($"PASS game XML append: {(extraFile == null ? 4 : 8)} vehicles x {(terra ? 5 : 4)} payloads, no unrelated matches");
     }
 }

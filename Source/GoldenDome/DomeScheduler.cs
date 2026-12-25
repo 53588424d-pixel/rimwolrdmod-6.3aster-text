@@ -13,7 +13,7 @@ public sealed partial class InterceptorIndex
     private readonly List<CombatGroup> active = new();
     private readonly List<MapParent> sites = new();
     private readonly List<WorldObject_Missile> missiles = new();
-    private readonly Dictionary<int, WorldObject_Missile> targets = new();
+    private readonly Dictionary<int, WorldObject> targets = new();
     private readonly Dictionary<int, Track> detected = new();
     private readonly List<Track> ordered = new();
 
@@ -48,15 +48,22 @@ public sealed partial class InterceptorIndex
         }
         if (active.Count == 0) return;
 
-        Collect(player, active.Exists(group => group.Control.Escort));
+        Collect(player, active.Exists(group => group.Control.Escort),
+            AirContacts.CanEngage && active.Exists(group => group.Control.EngageAircraft));
         if (ordered.Count > 0) CountGroundAssignments(player);
         foreach (var group in active)
             group.Control.Refresh(detected, group.Tile.Layer.LayerID, group.Members, now,
-                track => group.InRange(targets[track.Id]),
-                track => group.AutomaticShot(targets[track.Id], track));
+                track => group.InRange(targets[track.Id]), deferFire: true);
         if (ordered.Count > 0)
         {
             ordered.Sort(Track.Priority);
+            if (ordered[0].Nuclear)
+                foreach (var group in active)
+                    group.Control.PrioritizeNuclear(ordered, detected, group.Tile.Layer.LayerID, group.Members, now,
+                        track => group.InRange(targets[track.Id]));
+            foreach (var group in active)
+                group.Control.FireLocked(detected, group.Members, now,
+                    track => group.AutomaticShot(targets[track.Id], track));
             foreach (var group in active)
                 group.Control.Assign(ordered, group.Tile.Layer.LayerID, group.Members, now,
                     track => group.InRange(targets[track.Id]));
@@ -71,7 +78,7 @@ public sealed partial class InterceptorIndex
         ordered.Clear();
     }
 
-    private void Collect(Faction player, bool escort)
+    private void Collect(Faction player, bool escort, bool airDefense)
     {
         foreach (var map in Find.Maps)
             if (map.IsPlayerHome && map.Parent is { Destroyed: false } home && home.Faction != player && home.Tile.Valid)
@@ -82,6 +89,13 @@ public sealed partial class InterceptorIndex
             if (obj is MapParent site && site.Faction == player)
                 sites.Add(site);
             if (obj is WorldObject_Missile missile) missiles.Add(missile);
+            else if (airDefense && AirContacts.HostileFlight(obj, player))
+            {
+                var flight = new Track(obj.ID, obj.Tile.Layer.LayerID, true, false, false, 0f) { Aircraft = true };
+                targets.Add(obj.ID, obj);
+                detected.Add(obj.ID, flight);
+                ordered.Add(flight);
+            }
         }
         foreach (var missile in missiles)
         {
@@ -89,6 +103,7 @@ public sealed partial class InterceptorIndex
             var track = new Track(missile.ID, missile.Tile.Layer.LayerID,
                 missile.Faction?.HostileTo(player) == true, ThreatensSite(missile, player),
                 false, missile.MissileComp?.progress ?? 0f);
+            track.Nuclear = NuclearPayload.IsNuclear(missile.MissileComp?.warheadDef);
             if (escort && missile.isAntiAir)
                 track.ThreatensAircraft = AirContacts.ThreatensPlayer(missile, player);
             targets.Add(track.Id, missile);
@@ -123,7 +138,7 @@ public sealed partial class InterceptorIndex
         return false;
     }
 
-    private void Reserve(WorldObject_Missile target)
+    private void Reserve(WorldObject target)
     {
         if (target != null && detected.TryGetValue(target.ID, out var track)) track.Committed++;
     }
@@ -133,7 +148,7 @@ public sealed partial class InterceptorIndex
         foreach (var missile in missiles)
             if (missile.Faction == player && missile.isAntiAir) Reserve(missile.targetMissile);
         foreach (var shot in shots)
-            if (!shot.Destroyed && shot.Faction == player && world.worldObjects.Contains(shot)) Reserve(shot.Target);
+            if (!shot.Destroyed && shot.Faction == player && world.worldObjects.Contains(shot)) Reserve(shot.Aim);
         foreach (var map in Find.Maps)
             foreach (var building in map.listerBuildings.allBuildingsColonist)
                 if (building is Building_MissileSilo silo)
@@ -153,6 +168,12 @@ public sealed partial class InterceptorIndex
             if (track.Lasers == 0) continue;
             var missile = targets[track.Id];
             if (missile.Destroyed || missile.Faction == player || !world.worldObjects.Contains(missile)) continue;
+            if (track.Aircraft)
+            {
+                for (int i = 0; i < track.Lasers && !missile.Destroyed; i++)
+                    if (FireControl.Hit(Rand.Value)) AirContacts.HitFlight(missile);
+                continue;
+            }
             bool success = false;
             for (int i = 0; i < track.Lasers; i++) success |= FireControl.Hit(Rand.Value);
             if (success)

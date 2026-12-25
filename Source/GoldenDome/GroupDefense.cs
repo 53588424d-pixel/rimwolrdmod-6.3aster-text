@@ -31,6 +31,7 @@ public sealed partial class CombatGroup
     private void SaveDefense()
     {
         Scribe_Values.Look(ref Control.Escort, "gdEscort", false);
+        Scribe_Values.Look(ref Control.EngageAircraft, "gdEngageAircraft", false);
         Scribe_Values.Look(ref Control.Mode, "gdFireMode", FireMode.Standby);
         Scribe_Values.Look(ref Control.Scope, "gdDefenseScope", DefenseScope.Sites);
         Scribe_Values.Look(ref Control.Weapon, "gdWeapon", DomeWeapon.Laser);
@@ -99,6 +100,16 @@ public sealed partial class CombatGroup
         }
         return lines.ToString();
     }
+
+    private Command_Toggle EngageAircraftCommand() => new()
+    {
+        groupable = false,
+        defaultLabel = "GD_AirDefense".Translate(),
+        defaultDesc = "GD_AirDefenseDesc".Translate(),
+        icon = ContentFinder<Texture2D>.Get("UI/Icons/GD_InterceptMissile"),
+        isActive = () => Control.EngageAircraft,
+        toggleAction = () => { if (Owned) Control.EngageAircraft = !Control.EngageAircraft; }
+    };
 
     private Command_Toggle EscortCommand() => new()
     {

@@ -11,8 +11,9 @@ public sealed class KineticInterceptor : WorldObject
 {
     private WorldObject_Missile target;
     private WorldObject_Satellite satellite;
+    private WorldObject aircraft;
     private bool automatic;
-    private WorldObject Aim => (WorldObject)target ?? satellite;
+    internal WorldObject Aim => (WorldObject)target ?? satellite ?? aircraft;
     private Vector3 position, previousTarget;
     private int expiresAt;
     private Vector3 trailStart; // Visual only, rebuilt on the first tick after loading.
@@ -45,6 +46,7 @@ public sealed class KineticInterceptor : WorldObject
         shot.SetFaction(source.Faction);
         shot.target = aim as WorldObject_Missile;
         shot.satellite = aim as WorldObject_Satellite;
+        if (AirContacts.IsFlight(aim)) shot.aircraft = aim;
         shot.automatic = automatic;
         shot.position = source.DrawPos;
         shot.previousTarget = aim.DrawPos;
@@ -57,6 +59,7 @@ public sealed class KineticInterceptor : WorldObject
         base.ExposeData();
         Scribe_References.Look(ref target, "gdTarget");
         Scribe_References.Look(ref satellite, "gdSatTarget");
+        Scribe_References.Look(ref aircraft, "gdAirTarget");
         Scribe_Values.Look(ref automatic, "gdAutoShot", false);
         Scribe_Values.Look(ref position, "gdPosition");
         Scribe_Values.Look(ref previousTarget, "gdPreviousTarget");
@@ -82,7 +85,8 @@ public sealed class KineticInterceptor : WorldObject
         var target = Aim;
         if (target == null || target.Destroyed || !target.Spawned || !target.Tile.Valid ||
             !Tile.Valid || Tile.Layer != target.Tile.Layer || Faction != Faction.OfPlayer ||
-            target.Faction == Faction || (!automatic && (target.Faction == null || !target.Faction.HostileTo(Faction))) ||
+            target.Faction == Faction || (aircraft != null && !AirContacts.HostileFlight(aircraft, Faction)) ||
+            (!automatic && (target.Faction == null || !target.Faction.HostileTo(Faction))) ||
             Find.TickManager.TicksGame >= expiresAt)
         {
             Destroy();
@@ -98,6 +102,12 @@ public sealed class KineticInterceptor : WorldObject
         bool hit = OrbitMath.Contact(start - previousTarget, position - to, layer.AverageTileSize * 0.5f);
         previousTarget = to;
         if (!hit) return;
+        if (aircraft != null)
+        {
+            AirContacts.HitFlight(aircraft);
+            Destroy();
+            return;
+        }
         string name = target.Label;
         bool absorbed = target is CombatGroup group && group.AbsorbHit();
         if (!absorbed) target.Destroy();

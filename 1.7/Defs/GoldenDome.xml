@@ -161,4 +161,39 @@
       </li>
     </payloadComps>
   </IRBM.MissileWarheadDef>
+  <WorldObjectDef>
+    <defName>GD_AirCarrier_Object</defName>
+    <label>Orbital carrier station</label>
+    <description>A synchronous station with one hangar. Assemble one fighter or bomber wing using powered trade beacons. Launch and command the wing on the world map, then recover survivors. Recall the wing before transferring the station.</description>
+    <worldObjectClass>GoldenDome.AirCarrier</worldObjectClass>
+    <selectable>true</selectable>
+    <useDynamicDrawer>true</useDynamicDrawer>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>UI/Icons/GD_CombatGroup</expandingIconTexture>
+    <expandingIconPriority>116</expandingIconPriority>
+    <texture>UI/Icons/GD_CombatGroup</texture>
+    <drawAltitudeOffset>0</drawAltitudeOffset>
+  </WorldObjectDef>
+  <IRBM.MissileWarheadDef>
+    <defName>GD_Warhead_AirCarrier</defName>
+    <label>Orbital carrier station</label>
+    <description>Deploy a synchronous station with one empty hangar. Assemble a Javelin fighter wing or an Antaeus bomber wing using resources covered by powered trade beacons.</description>
+    <category>Satellite</category>
+    <techLevel>Archotech</techLevel>
+    <aiCanUse>false</aiCanUse>
+    <researchPrerequisites>
+      <li MayRequire="nekotee.irbmldr2">GD_RimDomeProject</li>
+      <li MayRequire="nekotee.irbmldr2">LDR_AIR_CarrierDoctrine</li>
+    </researchPrerequisites>
+    <uiIconPath>UI/Icons/GD_CombatGroup</uiIconPath>
+    <costList>
+      <Plasteel>200</Plasteel>
+      <ComponentSpacer>16</ComponentSpacer>
+    </costList>
+    <payloadComps>
+      <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
+        <satelliteWorldObjectDef>GD_AirCarrier_Object</satelliteWorldObjectDef>
+      </li>
+    </payloadComps>
+  </IRBM.MissileWarheadDef>
 </Defs>

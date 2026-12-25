@@ -1,16 +1,18 @@
 # 接手边缘穹顶计划
 
-**交接点 V0.0.14 · GD-X01 / M4-19 正式高轨卫星 · 2026-12-25**
+**交接点 V0.0.15 · GD-X05 / M4-20 至 M4-22 · 2026-12-25**
 
-主线 `main`。先读 [V0.0.14 科技与存档](docs/V0.0.14.md)。SyncOrbit.cs 中的 DomeSatellite 共用定点、转移、投影和反卫星预测。OrbitalSatellite.cs、Shiyan33.cs 区分普通和高轨型号，CombatGroup.cs 仅用高轨。验证星保留旧定义与存档键，关闭新装配。玩家反馈 V0.0.13 测试正常，未逐项确认。
+主线 `main`。先读 [V0.0.15 玩法与存档](docs/V0.0.15.md)。玩家反馈 V0.0.14 测试正常，未逐项确认。V0.0.15 尚未进游戏。
 
-本机基线、Build-TestPackage.ps1、VerifyHits 的 --air、163 对语言键和解压后 17 项哈希均通过。包与 InstallTest-0.0.14 在 artifacts。未修改游戏和工坊。V0.0.11 玩家反馈适配正常，未逐项报告。
+NuclearPayload.cs 维护 15 个核弹头 ID。DomeScheduler.cs 先统计全部锁定，再由 FireControl.cs 腾出未发射通道。AirContacts.cs 对接减员。AirCarrier.cs 保存机库、机群或战斗引用，CarrierBridge.cs 处理可选接口、空战重建和返航。OrbitalMagazine.cs 内的 OrbitalSupply 共用信标扣料。
 
-既有功能参阅 [V0.0.11 操作和存档](docs/V0.0.11.md) 和 [V0.0.10 导弹库](docs/V0.0.10.md)。OrbitalConsole.cs 负责窗口，OrbitalMagazine.cs 负责材料、订单和库存，OrbitalLauncher.cs 对接 IRBM 瞄准、生成在途弹并保存起点。DomeScheduler.cs 调度装配。GroundStrike.cs 负责选择地图、落点预览、二次确认与两种对地效果。拦截规则见 [V0.0.7](docs/V0.0.7.md)，手动间隔现为 30 Tick。DomeMod.cs 负责全局设置，FireControl.cs 统一扣弹、补充和发射间隔。GroupDefense.cs 保存编组和各单元状态，DomeWeapons.cs 负责手动瞄准、武器切换和激光显示。DomeScheduler.cs 只对导弹自动开火。KineticInterceptor.cs 兼容两种目标，OrbitMath.cs 共享射程圈，试验-33号原参数不变。
+本机基线、Build-TestPackage.ps1、VerifyHits 的 --air、193 对语言键和解压后 17 项哈希均通过。包与 InstallTest-0.0.15 在 artifacts。未修改游戏和工坊。
+
+既有功能参阅 [V0.0.11 操作和存档](docs/V0.0.11.md) 和 [V0.0.10 导弹库](docs/V0.0.10.md)。OrbitalConsole.cs 负责窗口，OrbitalMagazine.cs 负责材料、订单和库存，OrbitalLauncher.cs 对接 IRBM 瞄准、生成在途弹并保存起点。DomeScheduler.cs 调度装配。GroundStrike.cs 负责选择地图、落点预览、二次确认与两种对地效果。拦截规则见 [V0.0.7](docs/V0.0.7.md)，手动间隔现为 30 Tick。DomeMod.cs 负责全局设置，FireControl.cs 统一扣弹、补充和发射间隔。GroupDefense.cs 保存编组和各单元状态，DomeWeapons.cs 负责手动瞄准、武器切换和激光显示。DomeScheduler.cs 对导弹及可选敌机自动开火。KineticInterceptor.cs 兼容导弹、卫星与敌机，OrbitMath.cs 共享射程圈，试验-33号原参数不变。
 
 ## GD-X04 · 已实现
 
-OrbitalCatalog.cs 为《地球科技 2》的 10 款具体运载体追加卫星。OrbitalConsole.cs 做名称、来源、类型与整批物资筛选，OrbitalMagazine.cs 禁止新装配两套专用近防弹药及冥王。AirContacts.cs 只读可选接口，WarningNetwork.cs 按需展示空中目标。DomeScheduler.cs 复用既有扫描，FireControl.cs 决定护航锁定，GroupDefense.cs 保存 gdEscort，默认关闭。未新增硬依赖或图标。原始依据见[调研记录](docs/IRBM_COMPATIBILITY.md)。
+OrbitalCatalog.cs 为《地球科技 2》的 10 款具体运载体追加卫星。OrbitalConsole.cs 做名称、来源、类型与整批物资筛选，OrbitalMagazine.cs 禁止新装配两套专用近防弹药及冥王。AirContacts.cs 按需绑定扩展接口，WarningNetwork.cs 按需展示空中目标。DomeScheduler.cs 复用既有扫描，FireControl.cs 决定护航锁定，GroupDefense.cs 保存 gdEscort，默认关闭。未新增硬依赖或图标。原始依据见[调研记录](docs/IRBM_COMPATIBILITY.md)。
 
 ## 前十分钟
 
@@ -35,15 +37,15 @@ dotnet --list-sdks
 
 ## 可以直接转交的任务
 
-### 给 Antigravity 或本地工程执行者 · 实机验收 V0.0.14
+### 给 Antigravity 或本地工程执行者 · 实机验收 V0.0.15
 
-> 优先跑 T50–53。留存升级前的副本，核查科技解锁顺序、旧穹顶剩余成员与库存、转移后覆盖与各项独立冷却。旧星重叠时从全域目标按编号选择。
+> 优先跑 T54–58，保留升级前副本。重点测试来袭核弹插队、同地块两站与地面机巢、空战中存读档、返航和母站被毁。记录各队架数、弹药、材料及脱敏错误栈。
 
 ### 给 DSH 或逻辑开发者 · 后续定点与航空站
 
-> tools/VerifyHits/SyncOrbitChecks.cs 在隔离进程模拟地表，调用本机 IRBM 预测及 AI 方法。后续如扩展到空间站，先看 [GD-X05](docs/EXTENSIONS.md)，母站 ID 与返航回收是关键。当前没有机库、武器或空间站实现。
+> tools/VerifyHits/CarrierChecks.cs 以模拟世界注册服务测试本机 LDR_Air 机型和归属。重点核对实机 Begin、TryJoin、RestoreGroup 与 CompleteReturn 的执行顺序。空战重建后须保持母站归属，不能重复回收。
 
-> 子模组更新后重跑 CompatibilityChecks 的 --air 验证。确认新旧注册表的当前目标优先级，不对空战事件或诱饵开火。冥王与特殊交叉火力不加入新订单，保留旧档库存。手动攻击飞机和穹顶动能弹改锁未列入本次实现。
+> 子模组更新后重跑 CompatibilityChecks 的 --air 验证。确认新旧注册表的当前目标优先级，不对空战事件或诱饵开火。冥王与特殊交叉火力不加入新订单，保留旧档库存。飞行中动能弹改锁仍未实现。
 
 ## 每次暂停时更新本页
 

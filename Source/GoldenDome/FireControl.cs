@@ -14,12 +14,14 @@ internal sealed class Track(int id, int layer, bool hostile, bool incoming, bool
     internal readonly int Id = id, Layer = layer;
     internal readonly bool Hostile = hostile, Incoming = incoming, Own = own;
     internal readonly float Progress = progress;
-    internal bool ThreatensAircraft;
+    internal bool ThreatensAircraft, Nuclear, Aircraft;
     internal int Committed, Attempts, Lasers;
 
     internal static int Priority(Track a, Track b)
     {
-        int order = b.Incoming.CompareTo(a.Incoming);
+        int order = b.Nuclear.CompareTo(a.Nuclear);
+        if (order == 0) order = a.Aircraft.CompareTo(b.Aircraft);
+        if (order == 0) order = b.Incoming.CompareTo(a.Incoming);
         if (order == 0) order = b.Progress.CompareTo(a.Progress);
         return order != 0 ? order : a.Id.CompareTo(b.Id);
     }
@@ -33,7 +35,7 @@ internal sealed class FireControl
     internal FireMode Mode;
     internal DefenseScope Scope;
     internal DomeWeapon Weapon;
-    internal bool Balanced, Escort;
+    internal bool Balanced, Escort, EngageAircraft;
     internal int ManualAt;
 
     // A separate, per-group clock shared by both ground weapons.
@@ -200,12 +202,13 @@ internal sealed class FireControl
     }
 
     private bool Accept(Track t, int layer) => !t.Own && t.Layer == layer &&
-        (Scope == DefenseScope.All || Scope == DefenseScope.Hostile && t.Hostile ||
+        (t.Aircraft ? EngageAircraft && t.Hostile :
+         Scope == DefenseScope.All || Scope == DefenseScope.Hostile && t.Hostile ||
          Scope == DefenseScope.Sites && t.Incoming || Escort && t.ThreatensAircraft);
 
     // Validate existing locks first. All groups finish this phase before any new assignment.
     internal void Refresh(Dictionary<int, Track> detected, int layer, int count, int now,
-        Func<Track, bool> covered = null, Action<Track> fire = null)
+        Func<Track, bool> covered = null, Action<Track> fire = null, bool deferFire = false)
     {
         Trim(count);
         for (int i = 0; i < count; i++)
@@ -219,7 +222,57 @@ internal sealed class FireControl
                 continue;
             }
             t.Committed++;
-            if (slot.FireAt > now || !Spend(slot, count, now, Period)) continue;
+        }
+        if (!deferFire) FireLocked(detected, count, now, fire);
+    }
+
+    // All groups have reserved their existing locks and in-flight shots.
+    // Replace only unlaunched lower-priority orders, never refund a shot.
+    internal void PrioritizeNuclear(IReadOnlyList<Track> sorted, Dictionary<int, Track> detected,
+        int layer, int count, int now, Func<Track, bool> covered = null)
+    {
+        if (Mode == FireMode.Standby || sorted.Count == 0 || !sorted[0].Nuclear) return;
+        int limit = Mode == FireMode.Salvo ? 2 : 1;
+        int free = Balanced ? Stock(count, now) : count;
+        for (int i = 0; i < count; i++) if (Slots[i].Target >= 0) free--;
+        foreach (var t in sorted)
+        {
+            if (!t.Nuclear) break;
+            if (t.Committed >= limit || !Accept(t, layer) || (covered != null && !covered(t))) continue;
+            while (t.Committed < limit)
+            {
+                Channel chosen = null;
+                for (int i = 0; i < count; i++)
+                {
+                    var slot = Slots[i];
+                    if (slot.Until > now + AimTicks) continue;
+                    if (slot.Target < 0)
+                    {
+                        if (free > 0) { chosen = slot; break; }
+                        continue;
+                    }
+                    var old = detected[slot.Target];
+                    if (!old.Nuclear && (chosen == null || Track.Priority(old, detected[chosen.Target]) > 0))
+                        chosen = slot;
+                }
+                if (chosen == null) return;
+                if (chosen.Target >= 0) detected[chosen.Target].Committed--;
+                else free--;
+                chosen.Target = t.Id;
+                chosen.FireAt = now + AimTicks;
+                t.Committed++;
+            }
+        }
+    }
+
+    internal void FireLocked(Dictionary<int, Track> detected, int count, int now, Action<Track> fire)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            var slot = Slots[i];
+            if (slot.Target < 0 || slot.FireAt > now) continue;
+            var t = detected[slot.Target];
+            if (!Spend(slot, count, now, Period)) continue;
             t.Attempts++;
             fire?.Invoke(t);
         }

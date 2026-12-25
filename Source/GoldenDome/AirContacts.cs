@@ -7,11 +7,11 @@ using Verse;
 
 namespace GoldenDome;
 
-// Read-only optional adapters. No dependency on a specific workshop assembly name.
+// Optional adapters. No dependency on a specific workshop assembly name.
 internal static class AirContacts
 {
     private const string LostLock = "IRBM_AA_LostLock.";
-    private static readonly Type Swarm = FindType("LDR_Air.WorldObject_AircraftSwarm");
+    internal static readonly Type Swarm = FindType("LDR_Air.WorldObject_AircraftSwarm");
     private static readonly Type Bomber = FindType("YQYIRBMpack.WorldObject_StrategicBomber");
     private static readonly Type Ordnance = FindType("LDR_Air.WorldObject_AirOrdnance");
     private static readonly FieldInfo Kind = Swarm?.GetField("kindDef"), Count = Swarm?.GetField("swarmCount");
@@ -28,6 +28,47 @@ internal static class AirContacts
     private delegate bool TypedLookup<T>(WorldObject_Missile missile, out T target) where T : WorldObject;
 
     internal static bool CanEscort => (Swarm != null && SwarmTarget != null) || (Bomber != null && BomberTarget != null);
+
+    private static readonly MethodInfo Loss = Swarm?.GetMethod("TakeSwarmLoss", new[] { typeof(int) });
+    private static readonly MethodInfo Gone = Swarm?.Assembly.GetType("LDR_Air.AirRaidDirectorUtility")
+        ?.GetMethod("NotifySquadronGone", new[] { Swarm, typeof(string) });
+    private static readonly PropertyInfo Ai = Swarm?.GetProperty("IsAi");
+    internal static bool CanEngage => Loss?.ReturnType == typeof(bool) && Count?.FieldType == typeof(int);
+    internal static int Size(WorldObject obj) => IsSwarm(obj) && Count?.GetValue(obj) is int size ? size : 0;
+    internal static bool IsFlight(WorldObject obj) => CanEngage && Size(obj) > 0;
+    internal static bool HostileFlight(WorldObject obj, Faction player) => IsFlight(obj) &&
+        obj.Faction != null && obj.Faction != player && obj.Faction.HostileTo(player);
+
+    internal static bool TakeLoss(WorldObject obj)
+    {
+        if (!IsFlight(obj)) return false;
+        bool alive = (bool)Loss.Invoke(obj, new object[] { 1 });
+        return !alive;
+    }
+
+    internal static void HitFlight(WorldObject obj)
+    {
+        if (!HostileFlight(obj, Faction.OfPlayer) || !obj.Spawned || obj.Destroyed) return;
+        try
+        {
+            string name = obj.Label;
+            bool gone = TakeLoss(obj);
+            if (gone)
+            {
+                try
+                {
+                    if (Ai?.GetValue(obj) is true)
+                        Gone?.Invoke(null, new object[] { obj, "LDR_AIR_AA_SquadronGoneReason".Translate().ToString() });
+                }
+                finally { if (!obj.Destroyed && obj.Spawned) obj.Destroy(); }
+            }
+            Messages.Message("GD_AirHit".Translate(name, Size(obj)), MessageTypeDefOf.PositiveEvent, false);
+        }
+        catch (Exception ex)
+        {
+            Log.WarningOnce("[GoldenDome] Aircraft loss handling failed: " + ex, 7130090);
+        }
+    }
 
     private static Type FindType(string name)
     {

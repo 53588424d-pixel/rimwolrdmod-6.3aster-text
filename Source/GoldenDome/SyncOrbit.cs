@@ -8,14 +8,15 @@ using Verse;
 
 namespace GoldenDome;
 
-// Keep the two concrete save types, sharing only the orbital mechanics.
+// Keep the concrete save types, sharing only the orbital mechanics.
 public abstract class DomeSatellite : WorldObject_Satellite
 {
     internal abstract bool UsesSyncOrbit { get; }
     internal bool HasSyncOrbit => UsesSyncOrbit && SyncOrbit.Ready && Tile.Valid && Tile.Layer == Find.WorldGrid.Surface;
     private PlanetTile transferTarget = PlanetTile.Invalid;
     private int transferArrival, transferReadyAt;
-    private bool Moving => transferArrival > 0 && transferTarget.Valid;
+    protected bool Moving => transferArrival > 0 && transferTarget.Valid;
+    protected virtual string TransferBlock => null;
     private int DepartedAt => transferReadyAt - GenDate.TicksPerDay;
 
     public override void ExposeData()
@@ -90,7 +91,8 @@ public abstract class DomeSatellite : WorldObject_Satellite
                 extraLabelGetter: Preview, showCancelButton: true)
         };
         int now = Find.TickManager.TicksGame;
-        if (Moving || now < transferReadyAt) command.Disable(TransferState(now));
+        if (TransferBlock is string reason) command.Disable(reason.Translate());
+        else if (Moving || now < transferReadyAt) command.Disable(TransferState(now));
         return command;
     }
 
@@ -109,7 +111,7 @@ public abstract class DomeSatellite : WorldObject_Satellite
 
     private bool SelectDestination(GlobalTargetInfo target)
     {
-        if (Destroyed || !Spawned || Faction != Faction.OfPlayer || !HasSyncOrbit) return true;
+        if (Destroyed || !Spawned || Faction != Faction.OfPlayer || !HasSyncOrbit || TransferBlock != null) return true;
         int now = Find.TickManager.TicksGame;
         if (Moving || now < transferReadyAt) return true;
         if (!target.IsValid || !BeginTransfer(target.Tile, now))
@@ -122,7 +124,7 @@ public abstract class DomeSatellite : WorldObject_Satellite
 
     private bool BeginTransfer(PlanetTile target, int now)
     {
-        if (Moving || now < transferReadyAt || !SurfaceTile(target) || target == Tile) return false;
+        if (Moving || now < transferReadyAt || TransferBlock != null || !SurfaceTile(target) || target == Tile) return false;
         transferArrival = now + FlightTime(target);
         transferTarget = target;
         transferReadyAt = now + GenDate.TicksPerDay;

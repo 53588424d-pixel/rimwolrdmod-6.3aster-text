@@ -138,7 +138,14 @@ internal static class OrbitalSupply
         MissileWarheadDef head, int count, int now)
     {
         if (!magazine.CanOrder(count) || !Home(map) || !BodySupported(body) || !Compatible(body, head)) return false;
-        var plan = Plan(Bill(body, head, count), Materials(map));
+        return Pay(map, Bill(body, head, count), () =>
+            magazine.Schedule(new LoadedMissile { bodyDef = body, warheadDef = head }, count, now));
+    }
+
+    internal static bool Pay(Map map, Dictionary<ThingDef, int> bill, Func<bool> commit)
+    {
+        if (!Home(map)) return false;
+        var plan = Plan(bill, Materials(map));
         if (plan == null) return false;
         var taken = new List<(Thing item, IntVec3 cell)>();
         bool committed = false;
@@ -150,7 +157,7 @@ internal static class OrbitalSupply
                 var cell = stack.Position;
                 taken.Add((stack.SplitOff(quantity), cell));
             }
-            committed = magazine.Schedule(new LoadedMissile { bodyDef = body, warheadDef = head }, count, now);
+            committed = commit();
             return committed;
         }
         finally
