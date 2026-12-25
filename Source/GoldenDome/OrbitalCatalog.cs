@@ -7,6 +7,11 @@ namespace GoldenDome;
 
 internal static class OrbitalCatalog
 {
+    internal static readonly string[] SatellitePayloads =
+    {
+        "GD_Warhead_Shiyan33", "GD_Warhead_WarningSat", "GD_Warhead_SyncShiyan33", "GD_Warhead_CombatGroup"
+    };
+
     internal static bool AllowedBody(string id) =>
         id is not ("IRBM_HADES" or "LDR_purse_laser_body" or "LDR_PZL60A_smartshell");
 
@@ -40,7 +45,7 @@ internal static class TerraCarriers
     {
         if (!ModsConfig.IsActive("nekotee.irbmldr2")) return;
         var payloads = new List<MissileWarheadDef>();
-        foreach (var id in new[] { "GD_Warhead_CombatGroup", "GD_Warhead_WarningSat", "GD_Warhead_Shiyan33", "GD_Warhead_SyncProbe" })
+        foreach (var id in OrbitalCatalog.SatellitePayloads)
             payloads.Add(DefDatabase<MissileWarheadDef>.GetNamedSilentFail(id));
         foreach (var id in OrbitalCatalog.Carriers)
         {

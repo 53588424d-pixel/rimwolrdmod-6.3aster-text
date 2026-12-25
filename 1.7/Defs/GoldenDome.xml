@@ -3,7 +3,7 @@
   <WorldObjectDef>
     <defName>GD_CombatGroup_Object</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Six satellites share one orbital marker. Switch between laser and kinetic interception with 95% surface coverage. Manually engage missiles on standby or satellites in any mode. Ground strikes spend one round from the shared interceptor supply. Kinetic and orbital beam ground strikes share a separate one-day cooldown. Assemble and launch up to six stored IRBM missiles using materials near powered trade beacons.</description>
+    <description>Six satellites hold synchronous orbit over the launch site. Transfer the entire group once per day. Switch between laser and kinetic interception with 95% surface coverage. Manually engage missiles on standby or satellites in any mode. Ground strikes spend one round from the shared interceptor supply. Kinetic and orbital beam ground strikes share a separate one-day cooldown. Assemble and launch up to six stored IRBM missiles using materials near powered trade beacons.</description>
     <worldObjectClass>GoldenDome.CombatGroup</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -11,12 +11,12 @@
     <expandingIconTexture>UI/Icons/GD_CombatGroup</expandingIconTexture>
     <expandingIconPriority>115</expandingIconPriority>
     <texture>UI/Icons/GD_CombatGroup</texture>
-    <drawAltitudeOffset>45</drawAltitudeOffset>
+    <drawAltitudeOffset>0</drawAltitudeOffset>
   </WorldObjectDef>
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_CombatGroup</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Deploy six satellites as one group. Choose distributed or paired fire to defend your facilities, engage hostile factions' missiles or intercept all non-player missiles. Automatic interception requires radar or satellite detection. Can also strike loaded maps.</description>
+    <description>Deploy six satellites as one synchronous group. Transfer once per day. Choose distributed or paired fire to defend your facilities, engage hostile factions' missiles or intercept all non-player missiles. Automatic interception requires radar or satellite detection. Can also strike loaded maps.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -97,6 +97,39 @@
     </payloadComps>
   </IRBM.MissileWarheadDef>
   <WorldObjectDef>
+    <defName>GD_SyncShiyan33_Object</defName>
+    <label>Shiyan-33 (synchronous)</label>
+    <description>Holds position over the launch site. Can transfer once per day. Manually intercept missiles (35% coverage, 12-hour cooldown) and satellites (60% coverage, 90% success, 3-day cooldown). All cooldowns are independent. No ground strikes.</description>
+    <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
+    <selectable>true</selectable>
+    <useDynamicDrawer>true</useDynamicDrawer>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>UI/Icons/GD_Shiyan33</expandingIconTexture>
+    <expandingIconPriority>114</expandingIconPriority>
+    <texture>UI/Icons/GD_Shiyan33</texture>
+    <drawAltitudeOffset>0</drawAltitudeOffset>
+  </WorldObjectDef>
+  <IRBM.MissileWarheadDef>
+    <defName>GD_Warhead_SyncShiyan33</defName>
+    <label>Shiyan-33 (synchronous)</label>
+    <description>Deploy a Shiyan-33 in synchronous orbit above the launch site. Transfer once per day. The two interception weapons retain their original capabilities and separate cooldowns.</description>
+    <category>Satellite</category>
+    <techLevel>Archotech</techLevel>
+    <aiCanUse>false</aiCanUse>
+    <researchPrerequisites><li>GD_SynchronousOrbit</li></researchPrerequisites>
+    <uiIconPath>UI/Icons/GD_Shiyan33</uiIconPath>
+    <costList>
+      <Plasteel>90</Plasteel>
+      <ComponentSpacer>7</ComponentSpacer>
+    </costList>
+    <payloadComps>
+      <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
+        <satelliteWorldObjectDef>GD_SyncShiyan33_Object</satelliteWorldObjectDef>
+      </li>
+    </payloadComps>
+  </IRBM.MissileWarheadDef>
+  <!-- Legacy saves may contain deployed probes or already assembled payloads. -->
+  <WorldObjectDef>
     <defName>GD_SyncProbe_Object</defName>
     <label>High-orbit synchronous test satellite</label>
     <description>Hovers over its launch site. Select Transfer to fly to a new surface tile. The one-day cooldown starts at departure. Unarmed and provides no early warning.</description>
@@ -116,7 +149,7 @@
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
-    <researchPrerequisites><li>GD_RimDomeProject</li></researchPrerequisites>
+    <researchPrerequisites />
     <uiIconPath>UI/Icons/GD_WarningSat</uiIconPath>
     <costList>
       <Plasteel>40</Plasteel>

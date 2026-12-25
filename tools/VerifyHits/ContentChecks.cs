@@ -10,7 +10,7 @@ internal static class ContentChecks
 {
     static readonly string[] Core = { "IRBM_DF_61", "IRBM_LGM_25C", "IRBM_DF_5", "IRBM_LGM_118" };
     static readonly string[] Extra = { "IRBM_Dnepr", "IRBM_YQY_Starship", "IRBM_R_36M2", "IRBM_RS_28" };
-    const string Prep = "GD_OrbitalInterceptionPrep", Dome = "GD_RimDomeProject";
+    const string Prep = "GD_OrbitalInterceptionPrep", Sync = "GD_SynchronousOrbit", Dome = "GD_RimDomeProject";
     static void Require(bool ok, string label)
     {
         if (!ok) throw new InvalidDataException(label);
@@ -26,7 +26,7 @@ internal static class ContentChecks
         if (File.Exists(Path.Combine(extra,"ResearchProjects_IRBM.xml")))
             projects.AddRange(XDocument.Load(Path.Combine(extra,"ResearchProjects_IRBM.xml")).Root.Elements("ResearchProjectDef"));
         var parent = projects.Single(d => (string)d.Element("defName") == "IRBM_OrbitalStrike");
-        foreach (var id in new[] { Prep, Dome })
+        foreach (var id in new[] { Prep, Sync, Dome })
         {
             var d = research.Elements("ResearchProjectDef").Single(x => (string)x.Element("defName") == id);
             Require(d.Element("prerequisites").Elements("li").Single().Value == parent.Element("defName").Value,
@@ -44,7 +44,8 @@ internal static class ContentChecks
                 .SelectMany(path => XDocument.Load(path).Root.Elements()).ToDictionary(x => x.Name.LocalName, x => x.Value);
             var id = def.Element("defName").Value;
             string expected = id switch {
-                Prep => "轨道拦截技术准备", Dome => "边缘穹顶计划",
+                Prep => "轨道拦截技术准备", Sync => "高轨同步轨道卫星系统", Dome => "边缘穹顶计划",
+                _ when id.Contains("SyncShiyan33") => "试验-33号（高轨同步型）",
                 _ when id.Contains("Shiyan33") => "试验-33号",
                 _ when id.Contains("WarningSat") => "预警卫星",
                 _ when id.Contains("SyncProbe") => "高轨同步验证星",
@@ -55,19 +56,24 @@ internal static class ContentChecks
                 Require(File.Exists("1.7/Textures/" + icon.Value + ".png"), "Missing icon " + id);
         }
         var payloads = defs.Elements("IRBM.MissileWarheadDef").ToArray();
-        Require(payloads.Length == 4 && defs.Elements("WorldObjectDef").Count() == 4, "Expected four separate satellites");
-        foreach (var id in new[] { "CombatGroup", "Shiyan33", "WarningSat", "SyncProbe" })
+        Require(payloads.Length == 5 && defs.Elements("WorldObjectDef").Count() == 5, "Four payloads plus legacy probe");
+        foreach (var id in new[] { "CombatGroup", "Shiyan33", "WarningSat", "SyncShiyan33", "SyncProbe" })
         {
             var d = payloads.Single(x => (string)x.Element("defName") == "GD_Warhead_" + id);
+            var obj = defs.Elements("WorldObjectDef").Single(x => (string)x.Element("defName") == "GD_" + id + "_Object");
+            var prereq = id switch { "CombatGroup" => Dome, "SyncShiyan33" => Sync, "SyncProbe" => null, _ => Prep };
             Require(d.Element("category").Value == "Satellite" &&
                 d.Descendants("satelliteWorldObjectDef").Single().Value == "GD_" + id + "_Object" &&
-                d.Element("researchPrerequisites").Elements("li").Single().Value == (id is "CombatGroup" or "SyncProbe" ? Dome : Prep),
+                (string)d.Element("researchPrerequisites").Elements("li").SingleOrDefault() == prereq &&
+                obj.Element("drawAltitudeOffset").Value == (prereq == Prep ? "45" : "0") &&
+                obj.Element("worldObjectClass").Value == (id == "CombatGroup" ? "GoldenDome.CombatGroup" : "GoldenDome.OrbitalSatellite"),
                 "Invalid payload " + id);
         }
-        Console.WriteLine("PASS Orbital Strike -> preparations (two singles) -> Rim Dome (group and sync probe)");
+        Console.WriteLine("PASS Orbital Strike -> preparations -> synchronous Shiyan-33 -> synchronous Dome, legacy probe hidden");
         var baseFile = Path.Combine(root, "MissileDefs/MissileBody.xml");
         var extraFile = Path.Combine(extra, "MissileBody.xml");
-        string[] ids = payloads.Select(d => d.Element("defName").Value).ToArray();
+        string[] ids = payloads.Where(d => d.Element("researchPrerequisites").HasElements)
+            .Select(d => d.Element("defName").Value).ToArray();
         VerifyCarriers(baseFile, null, ids);
         if (File.Exists(extraFile)) VerifyCarriers(baseFile, extraFile, ids);
         else Console.WriteLine("SKIP optional 3722200231 absent");
@@ -107,6 +113,7 @@ internal static class ContentChecks
         foreach (XmlElement def in xml.SelectNodes("/Defs/IRBM.MissileBodyDef[defName]"))
         {
             string name = def["defName"].InnerText;
+            Require(def.SelectSingleNode("compatibleWarheads/li[.='GD_Warhead_SyncProbe']") == null, "Legacy probe on " + name);
             bool supported = allowed.Remove(name);
             foreach (var id in payloads)
                 Require(def.SelectNodes($"compatibleWarheads/li[.='{id}']").Count == (supported ? 1 : 0), name + " / " + id);

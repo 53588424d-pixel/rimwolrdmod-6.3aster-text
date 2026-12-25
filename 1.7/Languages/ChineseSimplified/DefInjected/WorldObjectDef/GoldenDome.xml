@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <GD_CombatGroup_Object.label>穹顶卫星打击群</GD_CombatGroup_Object.label>
-  <GD_CombatGroup_Object.description>六星编组。可切换激光与动能，覆盖星球面积 95%。待命时可手动反导，所有模式均可手动反卫星。自动反导依赖雷达或预警卫星。对地打击与拦截共用弹药，每次消耗 1 发。对地可选动能打击或轨道激光，两者共用独立的 1 天冷却。另有 6 个导弹库存位，可从通电轨道交易信标取料装配。</GD_CombatGroup_Object.description>
+  <GD_CombatGroup_Object.description>六星编组在发射地上空同步定点，每天可整体转移一次。可切换激光与动能，覆盖星球面积 95%。待命时可手动反导，所有模式均可手动反卫星。自动反导依赖雷达或预警卫星。对地打击与拦截共用弹药，每次消耗 1 发。对地可选动能打击或轨道激光，两者共用独立的 1 天冷却。另有 6 个导弹库存位，可从通电轨道交易信标取料装配。</GD_CombatGroup_Object.description>
   <GD_Shiyan33_Object.label>试验-33号</GD_Shiyan33_Object.label>
   <GD_Shiyan33_Object.description>中国试验卫星，单星入轨。手动拦截敌方导弹（覆盖全球面积 35%，冷却 12 小时）或卫星（覆盖 60%，成功率 90%，冷却 3 天）。两种武器独立冷却，无对地打击能力。</GD_Shiyan33_Object.description>
   <GD_WarningSat_Object.label>预警卫星</GD_WarningSat_Object.label>
@@ -10,4 +10,6 @@
   <GD_KineticInterceptor.description>正在追击指定的导弹或卫星。接触即命中，失去目标后自行消失，无法打击地面。</GD_KineticInterceptor.description>
   <GD_SyncProbe_Object.label>高轨同步验证星</GD_SyncProbe_Object.label>
   <GD_SyncProbe_Object.description>入轨后悬停在发射地上空。点击「转移」可飞往指定地块上空，从出发起冷却 1 天。仅用于验证高轨同步技术，无预警或武器功能。</GD_SyncProbe_Object.description>
+  <GD_SyncShiyan33_Object.label>试验-33号（高轨同步型）</GD_SyncShiyan33_Object.label>
+  <GD_SyncShiyan33_Object.description>在发射地上空同步定点，每天可转移一次。手动拦截敌方导弹（覆盖全球面积 35%，冷却 12 小时）或卫星（覆盖 60%，成功率 90%，冷却 3 天）。转移和两种武器分别冷却，无对地打击能力。</GD_SyncShiyan33_Object.description>
 </LanguageData>

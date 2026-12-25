@@ -1,10 +1,10 @@
 # 接手边缘穹顶计划
 
-**交接点 V0.0.13 · GD-X01 / M4-18 高轨转移 · 2026-12-25**
+**交接点 V0.0.14 · GD-X01 / M4-19 正式高轨卫星 · 2026-12-25**
 
-主线 `main`。先读 [V0.0.13 操作和存档](docs/V0.0.13.md)。SyncOrbit.cs 管理发射地、转移轨迹、预测、抵达和冷却。OrbitalSatellite.cs 统一单星存档入口，试验-33号存档键保留。验证星沿用原生 tile，新增目标地块、抵达时刻和冷却截止时刻。V0.0.12 玩家已确认停留和定位正常。
+主线 `main`。先读 [V0.0.14 科技与存档](docs/V0.0.14.md)。SyncOrbit.cs 中的 DomeSatellite 共用定点、转移、投影和反卫星预测。OrbitalSatellite.cs、Shiyan33.cs 区分普通和高轨型号，CombatGroup.cs 仅用高轨。验证星保留旧定义与存档键，关闭新装配。玩家反馈 V0.0.13 测试正常，未逐项确认。
 
-本机基线、Build-TestPackage.ps1、VerifyHits 的 --air、163 对语言键和解压后 17 项哈希均通过。包与 InstallTest-0.0.13 在 artifacts。未修改游戏和工坊。V0.0.11 玩家反馈适配正常，未逐项报告。
+本机基线、Build-TestPackage.ps1、VerifyHits 的 --air、163 对语言键和解压后 17 项哈希均通过。包与 InstallTest-0.0.14 在 artifacts。未修改游戏和工坊。V0.0.11 玩家反馈适配正常，未逐项报告。
 
 既有功能参阅 [V0.0.11 操作和存档](docs/V0.0.11.md) 和 [V0.0.10 导弹库](docs/V0.0.10.md)。OrbitalConsole.cs 负责窗口，OrbitalMagazine.cs 负责材料、订单和库存，OrbitalLauncher.cs 对接 IRBM 瞄准、生成在途弹并保存起点。DomeScheduler.cs 调度装配。GroundStrike.cs 负责选择地图、落点预览、二次确认与两种对地效果。拦截规则见 [V0.0.7](docs/V0.0.7.md)，手动间隔现为 30 Tick。DomeMod.cs 负责全局设置，FireControl.cs 统一扣弹、补充和发射间隔。GroupDefense.cs 保存编组和各单元状态，DomeWeapons.cs 负责手动瞄准、武器切换和激光显示。DomeScheduler.cs 只对导弹自动开火。KineticInterceptor.cs 兼容两种目标，OrbitMath.cs 共享射程圈，试验-33号原参数不变。
 
@@ -30,14 +30,14 @@ dotnet --list-sdks
 
 - 用户已安装 SDK 10.0.405，仍保留 9.0.321。环境脚本返回 0。运行 `dotnet build tools/CompatibilityProbe -c Release --no-incremental` 成功，0 警告、0 错误。两个卫星派生类和一个雷达派生类可编译，输出目录的 DLL 仅 CompatibilityProbe.dll。非默认库可传 `-p:SteamApps=...` 或分设 `-p:GameDir=... -p:WorkshopDir=...`。
 - V0.0.1 玩家反馈按键、扣血、退役正常，使用标准6搭载动能反导弹头能扣除成员。近防与受损读档仍待确认。V0.0.2 玩家反馈测试通过。V0.0.3 玩家反馈测试正常，未逐项说明。
-- 轨道打击 → 轨道拦截技术准备（两种单星）→ 边缘穹顶计划（六星群与高轨同步验证星）。四种载荷适配四款本体载具、《末日天穹》四种及《地球科技 2》十种载具，不硬依赖该扩展。
+- 轨道打击 → 轨道拦截技术准备（普通试验-33号、预警）→ 高轨同步轨道卫星系统（高轨试验-33号）→ 边缘穹顶计划（高轨六星群）。四种载荷适配四款本体载具、《末日天穹》四种及《地球科技 2》十种载具，不硬依赖该扩展。
 - V0.0.5 至 V0.0.8 玩家反馈测试正常，未列出分项结果。V0.0.9 未收到分项实测反馈。V0.0.10 玩家反馈正常，尚缺分项记录。历次结果见[测试记录](docs/TESTS.md)。
 
 ## 可以直接转交的任务
 
-### 给 Antigravity 或本地工程执行者 · 实机验收 V0.0.13
+### 给 Antigravity 或本地工程执行者 · 实机验收 V0.0.14
 
-> 优先跑 T47–49，逆重飞船换图后检查发射地，确认飞行中存读、抵达和冷却截止时刻。若可从轨道层发射，检查最近地表地块。留意 Orbit-layer launch projection 和 Fixed orbit unavailable 警告。T46 的实际命中尚未确认。
+> 优先跑 T50–53。留存升级前的副本，核查科技解锁顺序、旧穹顶剩余成员与库存、转移后覆盖与各项独立冷却。旧星重叠时从全域目标按编号选择。
 
 ### 给 DSH 或逻辑开发者 · 后续定点与航空站
 

@@ -3,6 +3,10 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.14 · GD-X01 正式高轨载荷
+
+2026-12-25，1.7.5041 基线匹配。ilspycmd 复核 IRBM.Dialog_AssembleMissile。装配候选要求 researchPrerequisites 非空且全部完成，再按载体兼容列表取交集。因此保留 GD_Warhead_SyncProbe 和 GD_SyncProbe_Object 供读档，移除前者的研究前置和所有载体追加入口。地球科技 2 的补充列表也只使用四种正式载荷。核对本体、末日天穹、地球科技 2 本机研究 XML，IRBM 页第 1 行可放置 X=9、10、11 三个节点。
+
 ## V0.0.13 · GD-X01 发射地与转移
 
 2026-12-25，基线脚本匹配。ilspycmd 核对 IRBM.Building_MissileSilo 在生成卫星时读取发射井 Thing.Tile，已生成建筑取 Map.Tile，即 MapInfo.parent.Tile。逆重飞船在不同地表地图落地后，发射井直接提供当地地块。WorldObjectsHolder.Add(WorldObject) 在 SpawnSetup 和 PostAdd 前就按层缓存对象，跨层投影必须在 Add 之前完成。RimWorld.OrbitLayer 的地块可用 Surface.FastTileFinder.Closest 按来源中心找最近地表地块，关闭通行性、生物群系及定居筛选。仅在收到轨道层的新验证星时查询，仍由 IRBM 判定能否发射。

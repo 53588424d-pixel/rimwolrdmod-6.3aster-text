@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using IRBM;
 using RimWorld;
 using UnityEngine;
 using Verse;
 
 namespace GoldenDome;
 
-public sealed partial class CombatGroup : WorldObject_Satellite
+public sealed partial class CombatGroup : DomeSatellite
 {
+    internal override bool UsesSyncOrbit => true;
     private int remaining = GroupIntegrity.Capacity;
 
     public override string Label => $"{base.Label} #{ID:D2}";
@@ -29,6 +29,7 @@ public sealed partial class CombatGroup : WorldObject_Satellite
         string state = remaining <= 3 ? "GD_Damaged" : remaining < GroupIntegrity.Capacity ? "GD_Reduced" : "GD_Full";
         string status = "GD_Status".Translate(state.Translate().ToString(), remaining, GroupIntegrity.Capacity,
             (int)Math.Round(100.0 * remaining / GroupIntegrity.Capacity));
+        status += "\n" + SyncStatus();
         if (!DamagePatches.Ready) status += "\n" + "GD_Incompatible".Translate();
         return Faction == Faction.OfPlayer ? status + DefenseStatus() : status;
     }
@@ -53,6 +54,7 @@ public sealed partial class CombatGroup : WorldObject_Satellite
         yield return StrikeModeCommand();
         yield return MagazineCommand(false);
         yield return MagazineCommand(true);
+        if (HasSyncOrbit) yield return TransferCommand();
         yield return new Command_Action
         {
             defaultLabel = "GD_View".Translate(),

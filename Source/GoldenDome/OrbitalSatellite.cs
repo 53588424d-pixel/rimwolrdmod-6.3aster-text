@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using IRBM;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -8,10 +7,11 @@ namespace GoldenDome;
 
 // Single satellites use native damage and base serialization.
 // Only GD_WarningSat_Object contributes detection.
-public sealed partial class OrbitalSatellite : WorldObject_Satellite
+public sealed partial class OrbitalSatellite : DomeSatellite
 {
     public override string Label => $"{base.Label} #{ID:D2}";
     internal bool IsWarning => def?.defName == "GD_WarningSat_Object";
+    internal override bool UsesSyncOrbit => def?.defName is "GD_SyncShiyan33_Object" or "GD_SyncProbe_Object";
 
     public override void ExposeData()
     {
@@ -21,7 +21,6 @@ public sealed partial class OrbitalSatellite : WorldObject_Satellite
             Scribe_Values.Look(ref missileReadyAt, "gdMissileReadyAt", 0);
             Scribe_Values.Look(ref satelliteReadyAt, "gdSatelliteReadyAt", 0);
         }
-        if (IsSyncProbe) ExposeTransfer();
     }
 
     public override void PostAdd()
@@ -38,9 +37,9 @@ public sealed partial class OrbitalSatellite : WorldObject_Satellite
 
     private string MissionStatus()
     {
-        if (IsSyncProbe) return "\n" + SyncStatus();
-        if (IsShiyan && Faction == Faction.OfPlayer) return WeaponStatus();
-        if (!IsWarning || Faction != Faction.OfPlayer) return "";
+        string orbit = UsesSyncOrbit ? "\n" + SyncStatus() : "";
+        if (IsShiyan && Faction == Faction.OfPlayer) return orbit + WeaponStatus();
+        if (!IsWarning || Faction != Faction.OfPlayer) return orbit;
         bool online = WarningPatch.Ready && Find.World?.GetComponent<WarningNetwork>()?.Online(Faction) == true;
         return "\n" + (online ? "GD_GlobalOnline" : "GD_GlobalOffline").Translate().ToString();
     }

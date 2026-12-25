@@ -8,17 +8,20 @@ using Verse;
 
 namespace GoldenDome;
 
-public sealed partial class OrbitalSatellite
+// Keep the two concrete save types, sharing only the orbital mechanics.
+public abstract class DomeSatellite : WorldObject_Satellite
 {
-    internal bool IsSyncProbe => def?.defName == "GD_SyncProbe_Object";
-    internal bool HasSyncOrbit => IsSyncProbe && SyncOrbit.Ready && Tile.Valid && Tile.Layer == Find.WorldGrid.Surface;
+    internal abstract bool UsesSyncOrbit { get; }
+    internal bool HasSyncOrbit => UsesSyncOrbit && SyncOrbit.Ready && Tile.Valid && Tile.Layer == Find.WorldGrid.Surface;
     private PlanetTile transferTarget = PlanetTile.Invalid;
     private int transferArrival, transferReadyAt;
     private bool Moving => transferArrival > 0 && transferTarget.Valid;
     private int DepartedAt => transferReadyAt - GenDate.TicksPerDay;
 
-    private void ExposeTransfer()
+    public override void ExposeData()
     {
+        base.ExposeData();
+        if (!UsesSyncOrbit) return;
         Scribe_Values.Look(ref transferTarget, "gdTransferTarget", PlanetTile.Invalid);
         Scribe_Values.Look(ref transferArrival, "gdTransferArrival", 0);
         Scribe_Values.Look(ref transferReadyAt, "gdTransferReadyAt", 0);
@@ -62,7 +65,7 @@ public sealed partial class OrbitalSatellite
         return true;
     }
 
-    private string SyncStatus()
+    protected string SyncStatus()
     {
         if (!HasSyncOrbit) return "GD_SyncFallback".Translate();
         int now = Find.TickManager.TicksGame;
@@ -75,7 +78,7 @@ public sealed partial class OrbitalSatellite
     private string TransferState(int now) => now >= transferReadyAt ? "GD_Ready".Translate()
         : "GD_Reloading".Translate((transferReadyAt - now).ToStringTicksToPeriod());
 
-    private Command_Action TransferCommand()
+    protected Command_Action TransferCommand()
     {
         var command = new Command_Action
         {
@@ -149,7 +152,7 @@ internal static class SyncOrbit
         }
         catch (Exception error)
         {
-            Log.WarningOnce("[GoldenDome] Fixed orbit unavailable. Probe uses IRBM orbit. " + error, 7130087);
+            Log.WarningOnce("[GoldenDome] Fixed orbit unavailable. Using IRBM orbits. " + error, 7130087);
         }
         if (!Ready) return;
         try
@@ -167,12 +170,12 @@ internal static class SyncOrbit
     // a gravship. Only project orbit-layer launches, before Add caches the layer.
     private static void ProjectLaunch(WorldObject __0)
     {
-        if (__0 is not OrbitalSatellite { IsSyncProbe: true } probe || !probe.Tile.Valid
-            || probe.Tile.Layer is not OrbitLayer) return;
+        if (__0 is not DomeSatellite { UsesSyncOrbit: true } satellite || !satellite.Tile.Valid
+            || satellite.Tile.Layer is not OrbitLayer) return;
         try
         {
-            var query = new FastTileFinder.TileQueryParams(probe.Tile, reachable: false, checkBiome: false, validSettlement: false);
-            if (Find.WorldGrid.Surface.FastTileFinder.Closest(query, out var tile)) probe.Tile = tile;
+            var query = new FastTileFinder.TileQueryParams(satellite.Tile, reachable: false, checkBiome: false, validSettlement: false);
+            if (Find.WorldGrid.Surface.FastTileFinder.Closest(query, out var tile)) satellite.Tile = tile;
         }
         catch (Exception error)
         {
@@ -208,8 +211,8 @@ internal static class SyncOrbit
 
     private static bool Predict(WorldObject_Satellite __instance, float __0, ref Vector3 __result)
     {
-        if (__instance is not OrbitalSatellite { HasSyncOrbit: true } probe) return true;
-        __result = probe.SyncPosition(__0);
+        if (__instance is not DomeSatellite { HasSyncOrbit: true } satellite) return true;
+        __result = satellite.SyncPosition(__0);
         return false;
     }
 
@@ -217,10 +220,10 @@ internal static class SyncOrbit
     // check, leaving faction, inventory and actual fire decisions to IRBM.
     private static bool Targetable(WorldObject __0, WorldObject_Satellite __1, ref bool __result)
     {
-        if (__1 is not OrbitalSatellite { HasSyncOrbit: true } probe) return true;
-        var layer = probe.Tile.Layer;
+        if (__1 is not DomeSatellite { HasSyncOrbit: true } satellite) return true;
+        var layer = satellite.Tile.Layer;
         __result = __0 != null && __0.Tile.Valid && __0.Tile.Layer == layer
-            && AboveHorizon(__0.DrawPos - layer.Origin, probe.DrawPos - layer.Origin);
+            && AboveHorizon(__0.DrawPos - layer.Origin, satellite.DrawPos - layer.Origin);
         return false;
     }
 }

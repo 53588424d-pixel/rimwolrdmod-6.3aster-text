@@ -14,18 +14,31 @@
     <researchViewY>1</researchViewY>
   </ResearchProjectDef>
   <ResearchProjectDef>
-    <defName>GD_RimDomeProject</defName>
-    <label>Rim Dome Project</label>
-    <description>Unlock the six-member Dome Satellite Strike Group and the high-orbit synchronous test satellite. Each launch vehicle still requires its own research.</description>
-    <baseCost>5000</baseCost>
+    <defName>GD_SynchronousOrbit</defName>
+    <label>High-orbit synchronous satellite systems</label>
+    <description>Unlock the synchronous Shiyan-33. It holds position above the launch site and can transfer to another surface tile once per day. Its weapons have separate cooldowns.</description>
+    <baseCost>4000</baseCost>
     <techLevel>Archotech</techLevel>
-    <prerequisites>
-      <li>GD_OrbitalInterceptionPrep</li>
-    </prerequisites>
+    <prerequisites><li>GD_OrbitalInterceptionPrep</li></prerequisites>
     <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
     <requiredResearchFacilities><li>MultiAnalyzer</li></requiredResearchFacilities>
     <tab>IRBM</tab>
     <researchViewX>10</researchViewX>
+    <researchViewY>1</researchViewY>
+  </ResearchProjectDef>
+  <ResearchProjectDef>
+    <defName>GD_RimDomeProject</defName>
+    <label>Rim Dome Project</label>
+    <description>Unlock the six-member Dome Satellite Strike Group in synchronous orbit. The group can transfer once per day. Each launch vehicle still requires its own research.</description>
+    <baseCost>5000</baseCost>
+    <techLevel>Archotech</techLevel>
+    <prerequisites>
+      <li>GD_SynchronousOrbit</li>
+    </prerequisites>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <requiredResearchFacilities><li>MultiAnalyzer</li></requiredResearchFacilities>
+    <tab>IRBM</tab>
+    <researchViewX>11</researchViewX>
     <researchViewY>1</researchViewY>
   </ResearchProjectDef>
 </Defs>

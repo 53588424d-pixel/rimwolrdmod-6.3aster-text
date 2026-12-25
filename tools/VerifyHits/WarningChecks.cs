@@ -54,6 +54,7 @@ static class WarningChecks
         var foe = Add(missile, other, "foe");
         var own = Add(missile, player, "own");
         var test = Add(single, player, "GD_Shiyan33_Object");
+        var sync = Add(single, player, "GD_SyncShiyan33_Object");
         var probe = Add(single, player, "GD_SyncProbe_Object");
         var foreign = Add(single, other, "GD_WarningSat_Object");
         var group = Add(mod.GetType("GoldenDome.CombatGroup", true), player, "GD_CombatGroup_Object");
@@ -86,7 +87,7 @@ static class WarningChecks
         Set(foreign, "factionInt", player);
         Check(foe, 0, 2);
         var tracks = ((IEnumerable)Call("Targets")).Cast<object>().ToList();
-        Require(tracks.SequenceEqual(new[] { foe, own, test, probe, foreign, group, second }), "snapshot");
+        Require(tracks.SequenceEqual(new[] { foe, own, test, sync, probe, foreign, group, second }), "snapshot");
         var index = Activator.CreateInstance(mod.GetType("GoldenDome.InterceptorIndex", true), world);
         var count = AccessTools.Method(index.GetType(), "Count");
         int Count(object obj) => (int)count.Invoke(index, new[] { obj });

@@ -44,7 +44,10 @@ internal static class CompatibilityChecks
         }
         IList List() => (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(head));
         var payloads = List();
-        foreach (var id in new[] { "GD_Warhead_CombatGroup", "GD_Warhead_Shiyan33", "GD_Warhead_WarningSat", "GD_Warhead_SyncProbe" })
+        var allowed = (string[])AccessTools.Field(catalog, "SatellitePayloads").GetValue(null);
+        Require(allowed.Length == 4 && allowed.ToHashSet().SetEquals(new[] { "GD_Warhead_CombatGroup",
+            "GD_Warhead_Shiyan33", "GD_Warhead_WarningSat", "GD_Warhead_SyncShiyan33" }), "active Terra payloads");
+        foreach (var id in allowed)
             payloads.Add(Def(head, id));
         var field = body.GetField("compatibleWarheads");
         bool Extend(object b) => (bool)AccessTools.Method(catalog, "Extend").Invoke(null, new object[] { b, payloads });

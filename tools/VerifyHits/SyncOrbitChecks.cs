@@ -96,11 +96,13 @@ internal static class SyncOrbitChecks
             "launch projection patch");
 
         void Move(object obj, int id) => Set(obj, "tile", Activator.CreateInstance(tile, id));
-        object Probe(int id)
+        var groupType = mod.GetType("GoldenDome.CombatGroup", true);
+        var shared = mod.GetType("GoldenDome.DomeSatellite", true);
+        object Probe(int id, string name = "GD_SyncProbe_Object")
         {
-            var obj = Empty(single);
+            var obj = Empty(name == "GD_CombatGroup_Object" ? groupType : single);
             var def = Empty(AccessTools.Field(single, "def").FieldType);
-            Set(def, "defName", "GD_SyncProbe_Object");
+            Set(def, "defName", name);
             Set(obj, "def", def);
             Move(obj, id);
             return obj;
@@ -115,8 +117,8 @@ internal static class SyncOrbitChecks
         Require(Draw(space) == new Vector3(-220, 0, 0) && Draw(probe) == new Vector3(220, 0, 0),
             "orbital launch projects to surface, landed launch retains location");
         var ai = AccessTools.Method(irbm.GetType("IRBM.AIFactionMissileUtility", true), "IsSatelliteTargetable");
-        var future = AccessTools.Method(single, "GetFuturePosition");
-        Vector3 Draw(object obj) => (Vector3)single.GetProperty("DrawPos").GetValue(obj);
+        var future = AccessTools.Method(shared, "GetFuturePosition");
+        Vector3 Draw(object obj) => (Vector3)shared.GetProperty("DrawPos").GetValue(obj);
         bool Visible() => (bool)ai.Invoke(null, new[] { site, probe });
         Require(Visible(), "overhead");
         foreach (int id in new[] { 1, 2 })
@@ -132,8 +134,8 @@ internal static class SyncOrbitChecks
             Require(Draw(Probe(id)) == expected, "rebuild from tile");
         }
         Require(!Visible(), "below horizon");
-        var transfer = AccessTools.Method(single, "BeginTransfer");
-        var finish = AccessTools.Method(single, "FinishTransfer");
+        var transfer = AccessTools.Method(shared, "BeginTransfer");
+        var finish = AccessTools.Method(shared, "FinishTransfer");
         bool Start(object obj, int id, int now) => (bool)transfer.Invoke(obj, new[] { Activator.CreateInstance(tile, id), now });
         bool Arrive(object obj, int now) => (bool)finish.Invoke(obj, new object[] { now });
         Vector3 Forecast(float ticks) => (Vector3)future.Invoke(probe, new object[] { ticks });
@@ -157,6 +159,36 @@ internal static class SyncOrbitChecks
             && duration(Vector3.up, -Vector3.up) == 2500, "distance-based duration");
         var half = arc(Vector3.up, Vector3.right, .5f);
         Require(half.x > .707f && half.y > .707f && MathF.Abs(half.magnitude - 1f) < .0001f, "short arc");
+        bool Shiyan(object obj) => (bool)AccessTools.Property(single, "IsShiyan").GetValue(obj);
+        Require(!Shiyan(probe) && Shiyan(Probe(1, "GD_Shiyan33_Object")), "legacy and ordinary weapon flags");
+        var sync = Probe(1, "GD_SyncShiyan33_Object");
+        var group = Probe(1, "GD_CombatGroup_Object");
+        Set(group, "remaining", 3);
+        Require(Shiyan(sync), "synchronous Shiyan weapons");
+        foreach (var antiSat in new[] { true, false })
+            AccessTools.Method(single, "BeginCooldown").Invoke(sync, new object[] { antiSat, 500 });
+        var anchor = Probe(1);
+        var range = AccessTools.Method(groupType, "InRange");
+        bool Covers() => (bool)range.Invoke(group, new[] { anchor });
+        Require(Covers(), "old Dome anchors at saved tile");
+        foreach (var unit in new[] { sync, group })
+        {
+            Set(clock, "ticksGameInt", 500);
+            Require(Draw(unit) == Draw(anchor) && Start(unit, 2, 500), "launch tile and first transfer");
+            var prediction = (Vector3)future.Invoke(unit, new object[] { 1250f });
+            Set(clock, "ticksGameInt", 1750);
+            Require(Draw(unit) == prediction && MathF.Abs(prediction.magnitude - 220f) < .001f,
+                "operational flight prediction");
+            Require(Arrive(unit, 3000) && !Start(unit, 1, 60499) && Start(unit, 1, 60500),
+                "operational cooldown");
+        }
+        Set(clock, "ticksGameInt", 60500);
+        Require(!Covers() && (int)AccessTools.Property(groupType, "Members").GetValue(group) == 3,
+            "coverage follows new location, damaged group stays damaged");
+        int Remaining(bool antiSat) => (int)AccessTools.Method(single, "Remaining")
+            .Invoke(sync, new object[] { antiSat, 60500 });
+        Require(Remaining(false) == 0 && Remaining(true) == 120000, "weapon timers independent of transfer");
+        Console.WriteLine("PASS synchronous Shiyan and Dome transfers, independent weapons, damage and coverage");
         var ordinary = AccessTools.Field(single, "def").GetValue(probe);
         foreach (string name in new[] { "GD_WarningSat_Object", "GD_Shiyan33_Object" })
         {

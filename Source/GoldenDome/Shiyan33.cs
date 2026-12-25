@@ -9,7 +9,7 @@ namespace GoldenDome;
 
 public sealed partial class OrbitalSatellite
 {
-    private bool IsShiyan => def?.defName == "GD_Shiyan33_Object";
+    private bool IsShiyan => def?.defName is "GD_Shiyan33_Object" or "GD_SyncShiyan33_Object";
     private int missileReadyAt, satelliteReadyAt;
 
     internal int Remaining(bool satellite, int now) =>
