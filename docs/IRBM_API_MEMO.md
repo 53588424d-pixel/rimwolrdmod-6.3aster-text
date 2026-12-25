@@ -3,6 +3,12 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.16 · GD-X06 轨迹与航空接口
+
+基线 1.7.5041 rev1065。核对本机 IRBM.dll 与扩展 DLL、机巢源码和 XML。StrategicMissileWorldTargetOverlayManager 仅绘制带战略载荷的非防空弹，敌方需二级探测。IRBM_TargetVisualUtility.DrawTrajectoryCurve 在进度 0.99 停画。WorldObject_Missile.GetPositionAt(float) 可沿实际轨迹采样。未确认玩家遇到的缺线是否由载荷筛选引起。
+
+YQYIRBMpack.BomberAntiAirFlight 命中后先 ReconMissionRegistry.ReportShotDown(bomber, killer) 再 Destroy。地球科技 2 的 Dialog_AircraftNest 从静态 CompAircraftNest.AllKinds 按 subfaction 选择机型，本机 22 项。使用 specialty、ability、swarmSize、assemblyTicks 和 Costs 构建界面。
+
 ## V0.0.15 · GD-X05 核弹识别、机群与空天航母
 
 2026-12-25，1.7.5041 基线匹配。ilspycmd 核对 IRBM.MissileWarheadDef 无统一核标签，category 和 doomsdayAdvanceMinutes 不能区分所有核载荷。按本体、末日天穹、地球科技 2 的 Def 与中英文翻译核对具体弹头 ID，读取在途 MissileComp.warheadDef，排除 drill。

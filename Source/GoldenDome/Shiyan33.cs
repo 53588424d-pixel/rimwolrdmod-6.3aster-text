@@ -37,7 +37,7 @@ public sealed partial class OrbitalSatellite
         var command = new Command_Action
         {
             groupable = false,
-            defaultLabel = key.Translate(),
+            defaultLabel = (!satellite && AirContacts.CanAim ? "GD_ManualAir" : key).Translate(),
             defaultDesc = (key + "Desc").Translate(Label),
             icon = ContentFinder<Texture2D>.Get("UI/Icons/" + key),
             action = () => BeginSelection(satellite)
@@ -68,19 +68,17 @@ public sealed partial class OrbitalSatellite
     }
 
     internal static bool Matches(WorldObject target, bool satellite) =>
-        satellite ? target is WorldObject_Satellite : target is WorldObject_Missile;
+        satellite ? target is WorldObject_Satellite : target is WorldObject_Missile || AirContacts.IsAircraft(target);
 
     private string Reject(WorldObject target, bool satellite)
     {
         if (!Available(satellite)) return "GD_Unavailable";
-        if (!Matches(target, satellite)) return satellite ? "GD_PickSatellite" : "GD_PickMissile";
+        if (!Matches(target, satellite)) return satellite ? "GD_PickSatellite" : AirContacts.CanAim ? "GD_PickAir" : "GD_PickMissile";
         if (target.Destroyed || !target.Spawned) return "GD_LostContact";
-        if (target.Faction == null || !target.Faction.HostileTo(Faction)) return "GD_NotHostile";
+        if (target == this) return "GD_SelfTarget";
         if (!Tile.Valid || !target.Tile.Valid || Tile.Layer != target.Tile.Layer) return "GD_OutOfRange";
         Vector3 origin = Tile.Layer.Origin;
         if (!OrbitMath.Covers(((WorldObject)this).DrawPos - origin, target.DrawPos - origin, satellite)) return "GD_OutOfRange";
-        if (!satellite && Find.World.GetComponent<InterceptorIndex>().Count((WorldObject_Missile)target) > 0)
-            return "GD_AlreadyEngaged";
         return null;
     }
 
@@ -95,7 +93,7 @@ public sealed partial class OrbitalSatellite
         int now = Find.TickManager.TicksGame;
         if (!satellite)
         {
-            KineticInterceptor.Launch(this, (WorldObject_Missile)target);
+            KineticInterceptor.Launch(this, target);
             BeginCooldown(false, now);
             Messages.Message("GD_Launched".Translate(Label, target.Label), this, MessageTypeDefOf.NeutralEvent);
             return true;
@@ -105,7 +103,7 @@ public sealed partial class OrbitalSatellite
         string name = target.Label;
         if (!OrbitMath.SatelliteHit(Rand.Value))
             Messages.Message("GD_SatMiss".Translate(Label, name), target, MessageTypeDefOf.NegativeEvent);
-        else if (target is not CombatGroup group || !group.AbsorbHit())
+        else if (!DamagePatches.Damage(target))
         {
             target.Destroy();
             Messages.Message("GD_SatHit".Translate(Label, name), this, MessageTypeDefOf.PositiveEvent);

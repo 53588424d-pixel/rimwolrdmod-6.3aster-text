@@ -31,18 +31,16 @@
   <GD_TrackLost>目标已消失或预警信号已中断。</GD_TrackLost>
   <GD_InterceptMissile>拦截导弹</GD_InterceptMissile>
   <GD_InterceptSatellite>拦截卫星</GD_InterceptSatellite>
-  <GD_InterceptMissileDesc>{0}　手动指定一枚敌方在途导弹。发射高速动能拦截弹，接触即摧毁。\n覆盖星球面积 35% · 独立冷却 12 小时</GD_InterceptMissileDesc>
-  <GD_InterceptSatelliteDesc>{0}　手动指定一颗敌方卫星，立即判定一次，成功率 90%。落空也进入冷却。\n覆盖星球面积 60% · 独立冷却 3 天</GD_InterceptSatelliteDesc>
+  <GD_InterceptMissileDesc>{0}　手动指定任意派系的在途导弹或兼容飞机。动能弹接触时摧毁导弹或击落一架飞机。\n覆盖星球面积 35% · 独立冷却 12 小时</GD_InterceptMissileDesc>
+  <GD_InterceptSatelliteDesc>{0}　手动指定任意派系的卫星，立即判定一次，成功率 90%。落空也进入冷却。\n覆盖星球面积 60% · 独立冷却 3 天</GD_InterceptSatelliteDesc>
   <GD_WeaponStatus>反导　{0}\n反卫星　{1}</GD_WeaponStatus>
   <GD_Ready>就绪</GD_Ready>
   <GD_Reloading>冷却剩余 {0}</GD_Reloading>
-  <GD_PickMissile>请选择敌方在途导弹</GD_PickMissile>
-  <GD_PickSatellite>请选择敌方在轨卫星</GD_PickSatellite>
-  <GD_NotHostile>只能拦截敌对派系的目标。</GD_NotHostile>
+  <GD_PickMissile>请选择在途导弹</GD_PickMissile>
+  <GD_PickSatellite>请选择在轨卫星</GD_PickSatellite>
   <GD_Unavailable>试验-33号已离线或武器正在冷却。</GD_Unavailable>
   <GD_OutOfRange>超出当前拦截范围</GD_OutOfRange>
   <GD_InRange>范围内 · 点击拦截 {0}</GD_InRange>
-  <GD_AlreadyEngaged>该目标已有天基拦截任务。</GD_AlreadyEngaged>
   <GD_Launched>{0} 已发射动能拦截弹，目标为 {1}。</GD_Launched>
   <GD_Pursuit>正在追击　{0}</GD_Pursuit>
   <GD_KineticHit>动能拦截弹已摧毁 {0}。</GD_KineticHit>
@@ -83,8 +81,8 @@
   <GD_Kinetic>动能</GD_Kinetic>
   <GD_Laser>激光</GD_Laser>
   <GD_SwitchInfo>{0}　点击切换武器，解除未发射的锁定。\n激光立即判定，反导 85%，反卫星 90%。动能弹需要飞抵目标，接触即命中。切换不补弹。</GD_SwitchInfo>
-  <GD_ManualMissile>{0} · {1}\n待命时手动指定敌方导弹，覆盖 95%，消耗 1 发。</GD_ManualMissile>
-  <GD_ManualSat>{0} · {1}\n所有模式下均可手动指定敌方卫星。覆盖 95%，消耗 1 发。不会自动攻击卫星。</GD_ManualSat>
+  <GD_ManualMissile>{0} · {1}\n待命时手动指定任意派系导弹，覆盖 95%，消耗 1 发。</GD_ManualMissile>
+  <GD_ManualSat>{0} · {1}\n所有模式下均可手动指定任意派系卫星。覆盖 95%，消耗 1 发。不会自动攻击卫星。</GD_ManualSat>
   <GD_Stock>{0}　弹药 {1} / {2}</GD_Stock>
   <GD_Pack>弹组 {0}/6</GD_Pack>
   <GD_PackReload>装填剩余 {0}</GD_PackReload>
@@ -106,13 +104,13 @@
   <GD_GroundAim>{0} · 半径 {1} 格\n左键选择落点，右键取消</GD_GroundAim>
   <GD_GroundConfirm>确认发动{0}？\n\n{1}\n落点 {2} · 半径 {3} 格\n\n打击可能伤及友军和己方建筑。本次消耗 1 发共享弹药。两种对地武器将一同冷却 1 游戏天。</GD_GroundConfirm>
   <GD_GroundInvalid>编组、对地武器或地图状态已变化，打击已取消。</GD_GroundInvalid>
-  <GD_MagazineStatus>导弹库存 {0} / {1}</GD_MagazineStatus>
+  <GD_MagazineStatus>已装填发射管 {0} / {1}</GD_MagazineStatus>
   <GD_AssemblyDue>待装配 {0} 枚 · 下一枚还需 {1}</GD_AssemblyDue>
   <GD_MissileReady>{0} 已有新导弹入库，现有 {1} 枚。</GD_MissileReady>
   <GD_OrbitalAssemble>装配导弹</GD_OrbitalAssemble>
   <GD_OrbitalLaunch>发射导弹</GD_OrbitalLaunch>
   <GD_OrbitalLaunchDesc>选择一枚成品导弹。战略弹头在世界地图选点，战术弹头需已加载的普通地图。导弹可能被拦截，独立于对地打击冷却和拦截弹药。</GD_OrbitalLaunchDesc>
-  <GD_OrbitalAssembleDesc>选择供料基地、弹体和弹头。使用通电轨道交易信标覆盖内的物资，每群可存 6 枚，每枚装配 1 小时。</GD_OrbitalAssembleDesc>
+  <GD_OrbitalAssembleDesc>选择供料基地、弹体和弹头。使用通电轨道交易信标覆盖内的物资，每颗存活卫星提供一根发射管，每枚装配 1 小时。</GD_OrbitalAssembleDesc>
   <GD_LaunchConfirm>确认从「{0}」发射导弹？\n\n{1}\n目标地块或地图　{2}\n\n将消耗 1 枚成品导弹。发射后无法撤回，可能伤及友军。</GD_LaunchConfirm>
   <GD_LaunchInvalid>编组或导弹不可用，目标地图无效或已超出射程。未扣除库存。</GD_LaunchInvalid>
   <GD_Launched>{0} 已发射 {1}。</GD_Launched>
@@ -167,8 +165,8 @@
   <GD_AirDefense>拦截敌机</GD_AirDefense>
   <GD_AirDefenseDesc>自动模式下，导弹优先，其次攻击覆盖范围内《地球科技 2》的敌对机群。独立于导弹派系筛选，每命中一次击落一架，消耗共享弹药。</GD_AirDefenseDesc>
   <GD_ManualAir>拦截导弹或飞机</GD_ManualAir>
-  <GD_ManualAirDesc>{0} · {1}\n待命时指定敌方导弹或机群，覆盖 95%。每次发射消耗 1 发，命中机群扣 1 架。</GD_ManualAirDesc>
-  <GD_PickAir>请选择敌方导弹或机群</GD_PickAir>
+  <GD_ManualAirDesc>{0} · {1}\n待命时指定任意派系的导弹、机群或战略轰炸机，覆盖 95%。每次发射消耗 1 发，命中机群扣 1 架。</GD_ManualAirDesc>
+  <GD_PickAir>请选择任意派系的导弹、机群或战略轰炸机</GD_PickAir>
   <GD_RecallFirst>机群仍在外执行任务，请先召回。</GD_RecallFirst>
   <GD_AirBuilt>{0} 已完成装配，机库现有 {1} 架。</GD_AirBuilt>
   <GD_NoAirMod>机库不可用，请检查《地球科技 2》的加载和版本。</GD_NoAirMod>
@@ -188,9 +186,25 @@
   <GD_RetireStation>退役空间站</GD_RetireStation>
   <GD_RetireStationDesc>永久移除空间站、机库和未完成的订单。</GD_RetireStationDesc>
   <GD_ConfirmStation>确认退役「{0}」？机库内飞机与在建订单将一并丢失。</GD_ConfirmStation>
-  <GD_AirShort>{0}（信标物资不足）</GD_AirShort>
   <GD_ConfirmWing>确认从通电交易信标扣料装配？\n{0}\n整队装配耗时 {1}。</GD_ConfirmWing>
   <GD_AirInsufficient>供料条件已改变，未能装配机群。</GD_AirInsufficient>
   <GD_WingHome>{0} 已回收 {1} 架幸存飞机。</GD_WingHome>
   <GD_InBattle>空战中 · {0} ×{1} · 战斗结束后可召回</GD_InBattle>
+  <GD_SelfTarget>不能指定发射平台自身。</GD_SelfTarget>
+  <GD_BomberDown>{0} 已被击落。</GD_BomberDown>
+  <GD_Hull>航母耐久 {0} / 3</GD_Hull>
+  <GD_TubeLost>{0} 发射管损毁，损失 {1}（{2}）。</GD_TubeLost>
+  <GD_TubeWait>发射管已满，剩余 {0} 枚待空位。</GD_TubeWait>
+  <GD_Batch>数量   {0} / {1}</GD_Batch>
+  <GD_Paths>预警弹道</GD_Paths>
+  <GD_PathsDesc>预警星在线时，在星球上用青色标示在途导弹的剩余弹道。排除防空弹。所有预警星共享此设置。</GD_PathsDesc>
+  <GD_Hangar>飞机管理</GD_Hangar>
+  <GD_HangarDesc>查看机库、地面机巢机型、编队配方与状态，装配或补充一支机群。</GD_HangarDesc>
+  <GD_ScrapWing>拆解在库机群</GD_ScrapWing>
+  <GD_ScrapConfirm>永久拆解机库内的 {0} 架飞机以腾出机库？不会返还物资。</GD_ScrapConfirm>
+  <GD_WingPlan>待装配 {0} 架   ·   整批耗时 {1}</GD_WingPlan>
+  <GD_HangarBusy>机群在外或装配中，机库暂不可用。</GD_HangarBusy>
+  <GD_SameWing>已有其他机型。换装前请先拆解在库机群。</GD_SameWing>
+  <GD_WingFull>在库机群已满编。</GD_WingFull>
+  <GD_Reserve>旧档备弹 {0} 枚</GD_Reserve>
 </LanguageData>

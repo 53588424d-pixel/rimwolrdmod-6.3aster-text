@@ -5,6 +5,7 @@ using IRBM;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using UnityEngine;
 
 namespace GoldenDome;
 
@@ -25,6 +26,12 @@ internal static class WarningPatch
                 postfix: new HarmonyMethod(typeof(WarningNetwork), nameof(WarningNetwork.Detect)));
             Ready = true;
             Log.Message("[GoldenDome] Global early warning installed.");
+            try
+            {
+                new Harmony("goldendome.irbm.patch").Patch(AccessTools.DeclaredMethod(typeof(WorldObject_Missile), "PostAdd", Type.EmptyTypes),
+                    postfix: new HarmonyMethod(typeof(WarningNetwork), nameof(WarningNetwork.TrackLaunch)));
+            }
+            catch (Exception error) { Log.WarningOnce("[GoldenDome] Flight overlay hook unavailable: " + error, 7130095); }
         }
         catch (Exception error)
         {
@@ -37,6 +44,76 @@ public sealed class WarningNetwork : WorldComponent
 {
     // Transient, scoped to one world. Check ownership at query time in case it changes.
     private readonly List<OrbitalSatellite> sources = new();
+    private readonly List<WorldObject_Missile> paths = new();
+    private Material pathMaterial;
+    private bool showPaths = true;
+
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        Scribe_Values.Look(ref showPaths, "gdShowPaths", true);
+    }
+
+    internal Command_Toggle PathToggle(Texture2D icon) => new()
+    {
+        defaultLabel = "GD_Paths".Translate(),
+        defaultDesc = "GD_PathsDesc".Translate(),
+        icon = icon, groupable = false,
+        isActive = () => showPaths,
+        toggleAction = () => showPaths = !showPaths
+    };
+
+    internal static bool Ballistic(WorldObject_Missile m) => m != null && !m.isAntiAir && !m.Destroyed;
+
+    public static void TrackLaunch(WorldObject_Missile __instance)
+    {
+        if (Ballistic(__instance)) Find.World?.GetComponent<WarningNetwork>()?.Track(__instance);
+    }
+
+    private void Track(WorldObject_Missile missile)
+    {
+        if (!paths.Contains(missile)) paths.Add(missile);
+    }
+
+    public override void WorldComponentTick()
+    {
+        base.WorldComponentTick();
+        if (paths.Count > 0 && Find.TickManager.TicksGame % 600 == 0)
+            paths.RemoveAll(m => !Ballistic(m) || !m.Spawned);
+    }
+
+    // Independent of IRBM's strategic-only mesh overlay. Index on launch/load.
+    public override void WorldComponentUpdate()
+    {
+        base.WorldComponentUpdate();
+        if (!showPaths || paths.Count == 0 || !WorldRendererUtility.WorldSelected || !Online(Faction.OfPlayer)) return;
+        foreach (var missile in paths)
+        {
+            if (!Ballistic(missile) || !missile.Spawned || !missile.initialTile.Valid ||
+                !missile.destinationTile.Valid || missile.initialTile.Layer != missile.destinationTile.Layer ||
+                missile.MissileComp == null) continue;
+            float p = missile.MissileComp.progress;
+            if (!(p >= 0f && p < 1f)) continue;
+            try
+            {
+                pathMaterial ??= MaterialPool.MatFrom(GenDraw.LineTexPath, ShaderDatabase.WorldOverlayTransparent,
+                    new Color(0.3f, 0.94f, 1f, 0.88f), 3588);
+                Vector3 last = missile.DrawPos;
+                int steps = Mathf.Clamp(Mathf.CeilToInt(32 * (1 - p)), 2, 32);
+                for (int j = 1; j <= steps; j++)
+                {
+                    var point = missile.GetPositionAt(Mathf.Lerp(p, 1f, (float)j / steps));
+                    if ((point - last).sqrMagnitude > 0.000001f)
+                        GenDraw.DrawWorldLineBetween(last, point, pathMaterial, 1.25f);
+                    last = point;
+                }
+            }
+            catch (Exception error)
+            {
+                Log.WarningOnce("[GoldenDome] Cannot draw predicted flight: " + error, 7130094);
+            }
+        }
+    }
 
     public WarningNetwork(World world) : base(world) { }
 
@@ -44,8 +121,10 @@ public sealed class WarningNetwork : WorldComponent
     {
         base.FinalizeInit(fromLoad);
         sources.Clear();
+        paths.Clear();
         foreach (var obj in world.worldObjects.AllWorldObjects)
             if (obj is OrbitalSatellite sat) Register(sat);
+            else if (obj is WorldObject_Missile missile && Ballistic(missile)) Track(missile);
     }
 
     internal void Register(OrbitalSatellite sat)

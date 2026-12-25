@@ -21,7 +21,10 @@ public sealed partial class CombatGroup : DomeSatellite
         Scribe_Deep.Look(ref magazine, "gdOrbitalMagazine");
         magazine ??= new OrbitalMagazine();
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
             remaining = Math.Clamp(remaining, 1, GroupIntegrity.Capacity);
+            magazine.Resize(remaining, null);
+        }
     }
 
     private string Status()
@@ -100,6 +103,10 @@ public sealed partial class CombatGroup : DomeSatellite
         var result = GroupIntegrity.ApplyHit(ref remaining);
         Control.Trim(remaining);
         if (result == HitResult.Depleted) return false;
+        var lost = magazine.Resize(remaining, count => Rand.Range(0, count));
+        if (lost != null && Faction == Faction.OfPlayer)
+            Messages.Message("GD_TubeLost".Translate(Label, lost.bodyDef.LabelCap, lost.warheadDef.LabelCap),
+                this, MessageTypeDefOf.NegativeEvent);
         Messages.Message("GD_Hit".Translate(Label, remaining, GroupIntegrity.Capacity),
             this, Faction == Faction.OfPlayer ? MessageTypeDefOf.NegativeEvent : MessageTypeDefOf.NeutralEvent);
         return true;

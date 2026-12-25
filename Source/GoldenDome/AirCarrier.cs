@@ -8,10 +8,19 @@ using Verse;
 
 namespace GoldenDome;
 
-public sealed class AirCarrier : DomeSatellite
+public sealed partial class AirCarrier : DomeSatellite
 {
     internal override bool UsesSyncOrbit => true;
     public override string Label => $"{base.Label} #{ID:D2}";
+    private int hull = 3;
+    internal bool AbsorbHit()
+    {
+        if (Destroyed || hull <= 0) return true;
+        if (GroupIntegrity.ApplyHit(ref hull) == HitResult.Depleted) return false;
+        Messages.Message(Label + " · " + "GD_Hull".Translate(hull), this, MessageTypeDefOf.NegativeEvent);
+        return true;
+    }
+
     private string modelId;
     private int aboard, building, due;
     private WorldObject wing;
@@ -25,6 +34,8 @@ public sealed class AirCarrier : DomeSatellite
     public override void ExposeData()
     {
         base.ExposeData();
+        Scribe_Values.Look(ref hull, "gdHull", 3);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit) hull = Math.Clamp(hull, 1, 3);
         if (Scribe.mode == LoadSaveMode.Saving)
         {
             if (!Away) { wing = null; battleGroup = null; }
@@ -89,7 +100,7 @@ public sealed class AirCarrier : DomeSatellite
                 Math.Max(0, due - Find.TickManager.TicksGame).ToStringTicksToPeriod()).ToString()
             : aboard > 0 ? "GD_Aboard".Translate(model?.label ?? modelId, aboard).ToString()
             : "GD_HangarEmpty".Translate().ToString();
-        return SyncStatus() + "\n" + state;
+        return "GD_Hull".Translate(hull) + " · " + SyncStatus() + "\n" + state;
     }
 
     private Command_Action Button(string key, Action action, string block = null)
@@ -109,6 +120,7 @@ public sealed class AirCarrier : DomeSatellite
         if (HasSyncOrbit) yield return TransferCommand();
         if (CarrierBridge.Ready)
         {
+            yield return Button("GD_Hangar", () => { if (Owned) Find.WindowStack.Add(new HangarWindow(this)); });
             if (Away)
             {
                 yield return Button("GD_FocusWing", Focus);
@@ -117,9 +129,6 @@ public sealed class AirCarrier : DomeSatellite
             }
             else if (building == 0)
             {
-                var model = CarrierBridge.Model(modelId);
-                if (aboard == 0 || model != null && aboard < CarrierBridge.Capacity(model))
-                    yield return Button("GD_BuildWing", BuildMenu);
                 if (aboard > 0)
                     yield return Button("GD_LaunchWing", Launch, Moving || !HasSyncOrbit ? "GD_NeedAnchor" : null);
             }
@@ -129,38 +138,9 @@ public sealed class AirCarrier : DomeSatellite
             TransferBlock);
     }
 
-    private void BuildMenu()
-    {
-        if (!Owned || Away || building != 0) return;
-        var choices = new List<FloatMenuOption>();
-        foreach (var id in new[] { CarrierBridge.Fighter, CarrierBridge.Bomber })
-        {
-            if (aboard > 0 && id != modelId) continue;
-            var model = CarrierBridge.Model(id);
-            if (model == null) continue;
-            int count = CarrierBridge.Capacity(model) - aboard;
-            var bill = CarrierBridge.Bill(model, count);
-            if (bill.Count == 0) continue;
-            string cost = string.Join(", ", bill.Select(p => $"{p.Key.LabelCap} ×{p.Value}"));
-            foreach (var map in Find.Maps.Where(OrbitalSupply.Home))
-            {
-                string summary = $"{map.Parent.Label} · {model.LabelCap} ×{count} · {cost}";
-                bool enough = OrbitalSupply.Plan(bill, OrbitalSupply.Materials(map)) != null;
-                choices.Add(new FloatMenuOption(enough ? summary : "GD_AirShort".Translate(summary).ToString(),
-                    enough ? () => Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                        "GD_ConfirmWing".Translate(summary, CarrierBridge.Ticks(model).ToStringTicksToPeriod()),
-                        () => Build(map, model, count))) : null));
-            }
-        }
-        if (choices.Count == 0)
-            Messages.Message((Find.Maps.Any(OrbitalSupply.Home) ? "GD_NoAirMod" : "GD_NoHome").Translate(),
-                MessageTypeDefOf.RejectInput, false);
-        else Find.WindowStack.Add(new FloatMenu(choices, Label));
-    }
-
     private void Build(Map map, Def model, int count)
     {
-        if (!Owned || Away || building != 0 || aboard > 0 && modelId != model.defName ||
+        if (!Owned || Away || building != 0 || !CarrierBridge.Models().Contains(model) || aboard > 0 && modelId != model.defName ||
             count <= 0 || count + aboard != CarrierBridge.Capacity(model)) return;
         if (!OrbitalSupply.Pay(map, CarrierBridge.Bill(model, count), () =>
         {

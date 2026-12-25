@@ -59,10 +59,12 @@ internal static class CarrierChecks
         var defType = Game("RimWorld.WorldObjectDef");
         Mock(AccessTools.Method(Game("RimWorld.Planet.WorldObjectMaker"), "MakeWorldObject", new[] { defType }), nameof(Make));
         var kinds = XDocument.Load(Path.Combine(mods, "3843324941/1.7/Defs/Carrier/Carrier_Kinds_Factions.xml")).Root;
-        foreach (string option in new[] { "Fighter", "Bomber" })
+        var catalog = AccessTools.Field(ldr.GetType("LDR_Air.CompAircraftNest", true), "allKinds");
+        var list = (IList)Activator.CreateInstance(catalog.FieldType);
+        catalog.SetValue(null, list);
+        foreach (var xml in kinds.Elements("LDR_Air.AircraftKindDef"))
         {
-            var id = (string)AccessTools.Field(bridge, option).GetRawConstantValue();
-            var xml = kinds.Elements().Single(e => (string)e.Element("defName") == id);
+            var id = (string)xml.Element("defName");
             var model = Air("AircraftKindDef");
             Set(model, "defName", id);
             int size = (int)xml.Element("swarmSize");
@@ -76,9 +78,11 @@ internal static class CarrierChecks
                 defs.Add(item);
             }
             Set(model, "costCounts", xml.Element("costCounts").Elements().Select(e => (int)e).ToList());
+            list.Add(model);
+            int components = (int)xml.Element("costCounts").Elements().ElementAt(1);
             var bill = (IDictionary)Call("Bill", model, size);
-            Require((int)bill[defs[0]] == 240 && (int)bill[defs[1]] == 2 * size, "full bill");
-            Require((int)((IDictionary)Call("Bill", model, 1))[defs[1]] == 2, "replace losses only");
+            Require((int)bill[defs[0]] == 240 && (int)bill[defs[1]] == components * size, "full bill");
+            Require((int)((IDictionary)Call("Bill", model, 1))[defs[1]] == components, "replace losses only");
             var def = Blank(defType);
             made = Air("WorldObject_AircraftSwarm");
             Set(def, "worldObjectClass", made.GetType());
@@ -116,6 +120,7 @@ internal static class CarrierChecks
             Require(Recover() == size - 1 && Recover() == -1 && !all.Contains(survivor)
                 && (int)Get(station, "aboard") == size - 1, "single survivor recovery");
         }
-        Console.WriteLine("PASS two Terra wing bills, launch, air battle identity, survivor recovery and duplicate prevention");
+        Require(list.Count >= 22 && ((IEnumerable)Call("Models")).Cast<object>().SequenceEqual(list.Cast<object>()), "full nest catalog");
+        Console.WriteLine($"PASS {list.Count} Terra wing bills, launch, air battle identity, survivor recovery and duplicate prevention");
     }
 }

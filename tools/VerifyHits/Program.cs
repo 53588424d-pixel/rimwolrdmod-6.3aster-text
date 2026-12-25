@@ -102,6 +102,8 @@ class VerifyHits
             "CountActiveInterceptorsFor", new[] { missileType });
         var network = assembly.GetType("GoldenDome.WarningNetwork", true);
         harmony.Patch(detect, postfix: new HarmonyMethod(network, "Detect"));
+        harmony.Patch(AccessTools.DeclaredMethod(irbm.GetType("IRBM.WorldObject_Missile", true), "PostAdd", Type.EmptyTypes),
+            postfix: new HarmonyMethod(network, "TrackLaunch"));
         WarningChecks.Run(assembly, irbm);
         var index = assembly.GetType("GoldenDome.InterceptorIndex", true);
         harmony.Patch(count, postfix: new HarmonyMethod(index, "AddCount"));

@@ -106,6 +106,22 @@ internal static class MagazineChecks
             Get(ready[0], "warheadDef") == head && !Act("CanOrder", 1), "independent inventory");
         ready.RemoveAt(0);
         Check(Act("CanOrder", 1) && !Act("CanOrder", 2), "slot reused after launch");
+        object Resize(int slots) => AccessTools.Method(magazine.GetType(), "Resize").Invoke(magazine,
+            new object[] { slots, (Func<int, int>)(n => n / 2) });
+        Check(Resize(5) == null && ready.Count == 5 && !Act("CanOrder", 1), "empty tube lost");
+        var chosen = ready[2];
+        Check(Resize(4) == chosen && ready.Count == 4 && !ready.Contains(chosen), "one random ready round lost");
+        ready.Clear();
+        Check(Act("Schedule", missile, 4, 20000) && Resize(3) == null && Act("Advance", 30000) &&
+            ready.Count == 3 && (int)Get(magazine, "Pending") == 1 && !Act("Advance", 40000), "paid queue waits");
+        ready.RemoveAt(0);
+        Check(!Act("Advance", 41000) && Act("Advance", 43500) && ready.Count == 3 && !Act("CanOrder", 1), "queue resumes");
+        var reserve = ready[2];
+        AccessTools.Method(magazine.GetType(), "Resize").Invoke(magazine, new object[] { 2, null });
+        Check(ready.Count == 3 && !Act("InTube", reserve) && Act("InTube", ready[0]), "legacy reserve retained");
+        ready.RemoveAt(0);
+        Check(Act("InTube", reserve) && !Act("CanOrder", 1), "legacy reserve enters free tube");
+        Console.WriteLine("PASS tube damage, random loss, protected orders, legacy reserve and capacity");
         Console.WriteLine("PASS IRBM launcher interface, payload filters, batch bill, overlap, partial stack, timed inventory");
     }
 }

@@ -31,18 +31,16 @@
   <GD_TrackLost>Target lost or early warning offline.</GD_TrackLost>
   <GD_InterceptMissile>Intercept missile</GD_InterceptMissile>
   <GD_InterceptSatellite>Intercept satellite</GD_InterceptSatellite>
-  <GD_InterceptMissileDesc>{0} · Select a hostile missile. Launch a fast kinetic interceptor that destroys it on contact.\n35% surface coverage · Independent 12-hour cooldown</GD_InterceptMissileDesc>
-  <GD_InterceptSatelliteDesc>{0} · Select a hostile satellite. Instant strike with a 90% success chance. A miss also consumes the charge.\n60% surface coverage · Independent 3-day cooldown</GD_InterceptSatelliteDesc>
+  <GD_InterceptMissileDesc>{0} · Select any missile or supported aircraft, including friendly targets. Kinetic contact destroys a missile or downs one aircraft.\n35% surface coverage · Independent 12-hour cooldown</GD_InterceptMissileDesc>
+  <GD_InterceptSatelliteDesc>{0} · Select a satellite of any faction. Instant strike with a 90% success chance. A miss also consumes the charge.\n60% surface coverage · Independent 3-day cooldown</GD_InterceptSatelliteDesc>
   <GD_WeaponStatus>Missile defense · {0}\nAnti-satellite · {1}</GD_WeaponStatus>
   <GD_Ready>Ready</GD_Ready>
   <GD_Reloading>Ready in {0}</GD_Reloading>
-  <GD_PickMissile>Select a hostile missile in flight</GD_PickMissile>
-  <GD_PickSatellite>Select a hostile satellite</GD_PickSatellite>
-  <GD_NotHostile>Only hostile targets can be engaged.</GD_NotHostile>
+  <GD_PickMissile>Select a missile of any faction in flight</GD_PickMissile>
+  <GD_PickSatellite>Select a satellite of any faction</GD_PickSatellite>
   <GD_Unavailable>Shiyan-33 is offline or the weapon is recharging.</GD_Unavailable>
   <GD_OutOfRange>Outside current coverage</GD_OutOfRange>
   <GD_InRange>In range · Click to intercept {0}</GD_InRange>
-  <GD_AlreadyEngaged>An orbital interceptor is already assigned to this missile.</GD_AlreadyEngaged>
   <GD_Launched>{0} launched a kinetic interceptor at {1}.</GD_Launched>
   <GD_Pursuit>Tracking · {0}</GD_Pursuit>
   <GD_KineticHit>Kinetic interceptor destroyed {0}.</GD_KineticHit>
@@ -83,8 +81,8 @@
   <GD_Kinetic>Kinetic</GD_Kinetic>
   <GD_Laser>Laser</GD_Laser>
   <GD_SwitchInfo>{0} · Click to switch weapons and release pending locks.\nLaser resolves instantly at 85% against missiles and 90% against satellites. Kinetic shots must make contact. Switching does not refill ammunition.</GD_SwitchInfo>
-  <GD_ManualMissile>{0} · {1}\nOn standby, select a hostile missile. 95% coverage. Costs one shot.</GD_ManualMissile>
-  <GD_ManualSat>{0} · {1}\nManually select a hostile satellite in any mode. 95% coverage. Costs one shot. No automatic satellite attacks.</GD_ManualSat>
+  <GD_ManualMissile>{0} · {1}\nOn standby, select a missile of any faction. 95% coverage. Costs one shot.</GD_ManualMissile>
+  <GD_ManualSat>{0} · {1}\nManually select a satellite of any faction in any mode. 95% coverage. Costs one shot. No automatic satellite attacks.</GD_ManualSat>
   <GD_Stock>{0} · Ammo {1}/{2}</GD_Stock>
   <GD_Pack>Pack {0}/6</GD_Pack>
   <GD_PackReload>Reloading · {0}</GD_PackReload>
@@ -112,7 +110,7 @@
   <GD_OrbitalAssemble>Assemble</GD_OrbitalAssemble>
   <GD_OrbitalLaunch>Launch</GD_OrbitalLaunch>
   <GD_OrbitalLaunchDesc>Select a missile. Strategic targets use the globe. Tactical targets require a loaded non-pocket map. Missiles can be intercepted and use their own inventory.</GD_OrbitalLaunchDesc>
-  <GD_OrbitalAssembleDesc>Choose a base, body and warhead. Powered orbital trade beacons supply materials. Each group holds six missiles and assembles one per hour.</GD_OrbitalAssembleDesc>
+  <GD_OrbitalAssembleDesc>Choose a base, body and warhead. Powered orbital trade beacons supply materials. Each satellite provides one missile tube and assembles one per hour.</GD_OrbitalAssembleDesc>
   <GD_LaunchConfirm>Launch from {0}?\n\n{1}\nTarget tile or map · {2}\n\nThis spends one missile. A launch cannot be recalled and may cause friendly fire.</GD_LaunchConfirm>
   <GD_LaunchInvalid>Group, missile or target unavailable or out of range. No missile spent.</GD_LaunchInvalid>
   <GD_Launched>{0} launched {1}.</GD_Launched>
@@ -167,8 +165,8 @@
   <GD_AirDefense>Intercept aircraft</GD_AirDefense>
   <GD_AirDefenseDesc>In automatic modes, engage hostile Tech From Terra 2 squadrons in range after missiles. Independent of missile faction filters. Each hit downs one aircraft and uses shared ammunition.</GD_AirDefenseDesc>
   <GD_ManualAir>Missile or aircraft</GD_ManualAir>
-  <GD_ManualAirDesc>{0} · {1}\nOn standby, target an enemy missile or aircraft squadron. 95% coverage. Each shot uses one round. A hit downs one aircraft.</GD_ManualAirDesc>
-  <GD_PickAir>Select an enemy missile or aircraft squadron</GD_PickAir>
+  <GD_ManualAirDesc>{0} · {1}\nOn standby, target any missile, squadron or strategic bomber, including friendly targets. 95% coverage. Each shot uses one round. A hit downs one aircraft.</GD_ManualAirDesc>
+  <GD_PickAir>Select any missile, squadron or strategic bomber, including friendly targets</GD_PickAir>
   <GD_RecallFirst>Recall the deployed squadron first.</GD_RecallFirst>
   <GD_AirBuilt>{0} has completed assembly. {1} aircraft aboard.</GD_AirBuilt>
   <GD_NoAirMod>Hangar unavailable. Check the installation and version of Tech From Terra 2.</GD_NoAirMod>
@@ -188,9 +186,25 @@
   <GD_RetireStation>Retire station</GD_RetireStation>
   <GD_RetireStationDesc>Permanently remove the station, hangar and unfinished orders.</GD_RetireStationDesc>
   <GD_ConfirmStation>Retire {0}? All aircraft aboard and unfinished orders will be lost.</GD_ConfirmStation>
-  <GD_AirShort>{0} (insufficient beacon supplies)</GD_AirShort>
   <GD_ConfirmWing>Use materials near powered beacons for this order?\n{0}\nBatch assembly time: {1}.</GD_ConfirmWing>
   <GD_AirInsufficient>Supply conditions changed. The order was not placed.</GD_AirInsufficient>
   <GD_WingHome>{0} recovered {1} surviving aircraft.</GD_WingHome>
   <GD_InBattle>In combat · {0} ×{1} · Recall after combat</GD_InBattle>
+  <GD_SelfTarget>Cannot target the firing platform itself.</GD_SelfTarget>
+  <GD_BomberDown>{0} was shot down.</GD_BomberDown>
+  <GD_Hull>Carrier hull {0} / 3</GD_Hull>
+  <GD_TubeLost>{0} lost a launch tube and its missile, {1} ({2}).</GD_TubeLost>
+  <GD_TubeWait>All tubes occupied. {0} missiles waiting for space.</GD_TubeWait>
+  <GD_Batch>Batch   {0} / {1}</GD_Batch>
+  <GD_Paths>Flight paths</GD_Paths>
+  <GD_PathsDesc>Show predicted missile paths in cyan while early warning is online. Excludes anti-air missiles. Shared across warning satellites.</GD_PathsDesc>
+  <GD_Hangar>Manage aircraft</GD_Hangar>
+  <GD_HangarDesc>Browse ground nest aircraft, costs and wing status. Assemble or replenish a wing.</GD_HangarDesc>
+  <GD_ScrapWing>Scrap stored wing</GD_ScrapWing>
+  <GD_ScrapConfirm>Permanently scrap the {0} stored aircraft to free the hangar? No materials will be refunded.</GD_ScrapConfirm>
+  <GD_WingPlan>To assemble ×{0}   ·   Batch time {1}</GD_WingPlan>
+  <GD_HangarBusy>Hangar occupied during assembly or deployment.</GD_HangarBusy>
+  <GD_SameWing>Scrap the stored wing to change aircraft type.</GD_SameWing>
+  <GD_WingFull>Stored wing at full strength.</GD_WingFull>
+  <GD_Reserve>Legacy reserve ×{0}</GD_Reserve>
 </LanguageData>

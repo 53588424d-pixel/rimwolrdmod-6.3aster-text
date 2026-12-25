@@ -122,6 +122,12 @@ internal static class CompatibilityChecks
         Console.WriteLine("PASS native aircraft loss and carrier hook installation");
         var bomber = AirObject(2, "YQYIRBMpack.WorldObject_StrategicBomber");
         var decoy = AirObject(4, "IRBM_AA_LostLock.WorldObject_AADecoy");
+        var matches = AccessTools.Method(mod.GetType("GoldenDome.OrbitalSatellite", true), "Matches");
+        bool Manual(object obj) => (bool)matches.Invoke(null, new object[] { obj, false });
+        count.SetValue(swarm, 2);
+        Require(Manual(swarm) && Manual(bomber) && !Manual(decoy) && AccessTools.Field(air, "Report").GetValue(null) != null,
+            "manual Terra and YQY targets and shot-down registry");
+        Console.WriteLine("PASS manual bomber and squadron targets, decoy excluded");
         object Target(object m) => AccessTools.Method(air, "CurrentAircraft").Invoke(null, new[] { m });
         loaded[1].GetType("LDR_Air_IRBM.SwarmAntiAirRegistry", true).GetMethod("Bind")
             .Invoke(null, new[] { incoming, swarm });

@@ -11,5 +11,5 @@
   <GD_Warhead_SyncShiyan33.label>试验-33号（高轨同步型）</GD_Warhead_SyncShiyan33.label>
   <GD_Warhead_SyncShiyan33.description>在发射地上空同步定点，每天可转移一次。手动拦截敌方导弹（覆盖全球面积 35%，冷却 12 小时）或卫星（覆盖 60%，成功率 90%，冷却 3 天）。转移和两种武器分别冷却，无对地打击能力。</GD_Warhead_SyncShiyan33.description>
   <GD_Warhead_AirCarrier.label>空天航母空间站</GD_Warhead_AirCarrier.label>
-  <GD_Warhead_AirCarrier.description>高轨同步空间站，配备一个空机库。可使用通电轨道交易信标范围内的物资装配一队「掷矛手」战斗机或「安泰」轰炸机。放飞后直接指挥机群，返航时回收幸存飞机。转移前须收回机群。</GD_Warhead_AirCarrier.description>
+  <GD_Warhead_AirCarrier.description>高轨同步空间站，第三次命中时摧毁。机库可从地面机巢的全部机型中选择一种，使用通电轨道交易信标范围内的物资装配。放飞后直接指挥机群，返航时回收幸存飞机。转移前须收回机群。</GD_Warhead_AirCarrier.description>
 </LanguageData>

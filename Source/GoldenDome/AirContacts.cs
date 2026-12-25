@@ -33,9 +33,13 @@ internal static class AirContacts
     private static readonly MethodInfo Gone = Swarm?.Assembly.GetType("LDR_Air.AirRaidDirectorUtility")
         ?.GetMethod("NotifySquadronGone", new[] { Swarm, typeof(string) });
     private static readonly PropertyInfo Ai = Swarm?.GetProperty("IsAi");
+    private static readonly MethodInfo Report = Bomber?.Assembly.GetType("YQYIRBMpack.ReconMissionRegistry")
+        ?.GetMethod("ReportShotDown", new[] { Bomber, typeof(Faction) });
+    internal static bool CanAim => CanEngage || Bomber != null;
     internal static bool CanEngage => Loss?.ReturnType == typeof(bool) && Count?.FieldType == typeof(int);
     internal static int Size(WorldObject obj) => IsSwarm(obj) && Count?.GetValue(obj) is int size ? size : 0;
     internal static bool IsFlight(WorldObject obj) => CanEngage && Size(obj) > 0;
+    internal static bool IsAircraft(WorldObject obj) => IsFlight(obj) || IsBomber(obj);
     internal static bool HostileFlight(WorldObject obj, Faction player) => IsFlight(obj) &&
         obj.Faction != null && obj.Faction != player && obj.Faction.HostileTo(player);
 
@@ -46,12 +50,19 @@ internal static class AirContacts
         return !alive;
     }
 
-    internal static void HitFlight(WorldObject obj)
+    internal static void HitFlight(WorldObject obj, bool manual = false)
     {
-        if (!HostileFlight(obj, Faction.OfPlayer) || !obj.Spawned || obj.Destroyed) return;
+        if (!IsAircraft(obj) || !obj.Spawned || obj.Destroyed || (!manual && !HostileFlight(obj, Faction.OfPlayer))) return;
         try
         {
             string name = obj.Label;
+            if (IsBomber(obj))
+            {
+                try { Report?.Invoke(null, new object[] { obj, Faction.OfPlayer }); }
+                finally { if (!obj.Destroyed && obj.Spawned) obj.Destroy(); }
+                Messages.Message("GD_BomberDown".Translate(name), MessageTypeDefOf.NeutralEvent, false);
+                return;
+            }
             bool gone = TakeLoss(obj);
             if (gone)
             {
@@ -62,7 +73,7 @@ internal static class AirContacts
                 }
                 finally { if (!obj.Destroyed && obj.Spawned) obj.Destroy(); }
             }
-            Messages.Message("GD_AirHit".Translate(name, Size(obj)), MessageTypeDefOf.PositiveEvent, false);
+            Messages.Message("GD_AirHit".Translate(name, Size(obj)), manual ? MessageTypeDefOf.NeutralEvent : MessageTypeDefOf.PositiveEvent, false);
         }
         catch (Exception ex)
         {

@@ -70,6 +70,7 @@ public sealed partial class OrbitalSatellite : DomeSatellite
                 icon = ContentFinder<Texture2D>.Get(def.texture),
                 action = network.ShowTargets
             };
+            yield return network.PathToggle(ContentFinder<Texture2D>.Get(def.texture));
         }
         yield return new Command_Action
         {

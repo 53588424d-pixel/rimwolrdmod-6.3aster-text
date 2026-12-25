@@ -16,7 +16,7 @@ public sealed partial class CombatGroup
     internal void UpdateMagazine(int now)
     {
         if (magazine.Advance(now))
-            Messages.Message("GD_MissileReady".Translate(Label, magazine.Ready.Count), this, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("GD_MissileReady".Translate(Label, magazine.Loaded), this, MessageTypeDefOf.PositiveEvent);
     }
 
     internal static void CheckOrbitalTargeting()
@@ -27,7 +27,7 @@ public sealed partial class CombatGroup
 
     private void SelectMissile(LoadedMissile missile)
     {
-        if (!Owned || !magazine.Ready.Contains(missile) || !Tile.Valid) return;
+        if (!Owned || !magazine.InTube(missile) || !Tile.Valid) return;
         launchSession?.CancelTargeting();
         launchSession = new LaunchSession(this, missile);
         launchSession.Begin();
@@ -94,7 +94,7 @@ public sealed partial class CombatGroup
 
         private bool Valid(LaunchTarget target)
         {
-            if (!group.Owned || !group.Tile.Valid || !group.magazine.Ready.Contains(missile) ||
+            if (!group.Owned || !group.Tile.Valid || !group.magazine.InTube(missile) ||
                 !target.IsValid || target.tile.Layer != group.Tile.Layer || !OrbitalSupply.GroundPayload(entry.warheadDef))
                 return false;
             if (entry.IsStrategic)

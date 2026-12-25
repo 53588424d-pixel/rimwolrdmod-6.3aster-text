@@ -48,8 +48,8 @@ public sealed partial class CombatGroup
         var cmd = new Command_Action
         {
             groupable = false,
-            defaultLabel = (!satellite && AirContacts.CanEngage ? "GD_ManualAir" : key).Translate(),
-            defaultDesc = (satellite ? "GD_ManualSat" : AirContacts.CanEngage ? "GD_ManualAirDesc" : "GD_ManualMissile").Translate(Label, WeaponLabel),
+            defaultLabel = (!satellite && AirContacts.CanAim ? "GD_ManualAir" : key).Translate(),
+            defaultDesc = (satellite ? "GD_ManualSat" : AirContacts.CanAim ? "GD_ManualAirDesc" : "GD_ManualMissile").Translate(Label, WeaponLabel),
             icon = ContentFinder<Texture2D>.Get("UI/Icons/" + key),
             action = () => SelectTarget(satellite)
         };
@@ -78,13 +78,11 @@ public sealed partial class CombatGroup
     private string InvalidTarget(WorldObject obj, bool satellite)
     {
         if (!CanOrder(satellite) || Delay() > 0) return "GD_DomeBusy";
-        if (!OrbitalSatellite.Matches(obj, satellite) && (satellite || !AirContacts.IsFlight(obj)))
-            return satellite ? "GD_PickSatellite" : AirContacts.CanEngage ? "GD_PickAir" : "GD_PickMissile";
+        if (!OrbitalSatellite.Matches(obj, satellite))
+            return satellite ? "GD_PickSatellite" : AirContacts.CanAim ? "GD_PickAir" : "GD_PickMissile";
         if (!obj.Spawned || obj.Destroyed) return "GD_LostContact";
-        if (obj.Faction == null || !obj.Faction.HostileTo(Faction)) return "GD_NotHostile";
+        if (obj == this) return "GD_SelfTarget";
         if (!InRange(obj)) return "GD_OutOfRange";
-        if (obj is WorldObject_Missile missile && Find.World.GetComponent<InterceptorIndex>().Count(missile) > 0)
-            return "GD_AlreadyEngaged";
         return null;
     }
 
@@ -106,12 +104,12 @@ public sealed partial class CombatGroup
         }
         Flash(obj);
         bool hit = satellite ? OrbitMath.SatelliteHit(Rand.Value) : FireControl.Hit(Rand.Value);
-        if (hit && AirContacts.IsFlight(obj))
+        if (hit && AirContacts.IsAircraft(obj))
         {
-            AirContacts.HitFlight(obj);
+            AirContacts.HitFlight(obj, manual: true);
             return true;
         }
-        if (hit && obj is CombatGroup group && group.AbsorbHit()) return true;
+        if (hit && DamagePatches.Damage(obj)) return true;
         if (hit) obj.Destroy();
         Messages.Message((hit ? "GD_LaserHit" : "GD_LaserMiss").Translate(Label, name), this,
             hit ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.NeutralEvent);

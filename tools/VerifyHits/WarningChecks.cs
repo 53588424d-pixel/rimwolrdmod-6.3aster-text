@@ -65,6 +65,14 @@ static class WarningChecks
             Require((int)args[2] == after && (bool)args[3] == (after > 0), $"level {before} -> {after}");
         }
         Call("FinalizeInit", true);
+        var paths = (IList)Field(network, "paths").GetValue(network);
+        Call("Track", foe);
+        Require(paths.Count == 2 && paths.Contains(foe) && paths.Contains(own), "trajectory rebuild and deduplication");
+        Set(own, "isAntiAir", true);
+        Call("FinalizeInit", true);
+        Require(paths.Count == 1 && paths.Contains(foe), "no anti-air trajectory");
+        Set(own, "isAntiAir", false);
+        Console.WriteLine("PASS flight path rebuild, duplicate suppression and anti-air exclusion");
         Check(foe, 0, 0);
         Check(foe, 1, 1);
         var first = Add(single, player, "GD_WarningSat_Object");
@@ -110,7 +118,7 @@ static class WarningChecks
         Require(((IEnumerable)Call("Targets")).Cast<object>().Contains(shot), "track kinetic interceptor");
         var match = AccessTools.Method(single, "Matches");
         bool Match(object obj, bool sat) => (bool)match.Invoke(null, new object[] { obj, sat });
-        Require(Match(foe, false) && !Match(foe, true) && !Match(group, false) && Match(group, true)
+        Require(Match(own, false) && Match(first, true) && Match(foe, false) && !Match(foe, true) && !Match(group, false) && Match(group, true)
             && !Match(null, false) && !Match(null, true) && !Match(shot, true) && !Match(shot, false),
             "target class filters");
         AccessTools.Method(index.GetType(), "Unregister").Invoke(index, new[] { shot });

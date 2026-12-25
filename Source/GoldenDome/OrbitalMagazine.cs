@@ -15,7 +15,32 @@ internal sealed class OrbitalMagazine : IExposable
     internal List<LoadedMissile> Ready = new();
     internal LoadedMissile Order;
     internal int Pending, Due;
-    internal int Free => Capacity - Ready.Count - Pending;
+    internal int Tubes { get; private set; } = Capacity;
+    internal int Loaded => Math.Min(Tubes, Ready.Count);
+    internal bool InTube(LoadedMissile missile)
+    {
+        int index = Ready.IndexOf(missile);
+        return index >= 0 && index < Tubes;
+    }
+    internal int Free => Math.Max(0, Tubes - Ready.Count - Pending);
+
+    // Existing paid orders wait for space. Never discard a missile in a free tube.
+    internal LoadedMissile Resize(int members, Func<int, int> choose)
+    {
+        // During migration, keep any surplus at the back of the existing list.
+        // Only the first Tubes rounds may launch. A spent round frees a tube for the next.
+        int before = Tubes;
+        Tubes = Math.Clamp(members, 0, Capacity);
+        LoadedMissile lost = null;
+        if (choose != null && Tubes < before && Ready.Count >= before)
+        {
+            int index = choose(before);
+            lost = Ready[index];
+            Ready.RemoveAt(index);
+        }
+        if (Pending > 0 && Ready.Count >= Tubes) Due = 0;
+        return lost;
+    }
 
     internal bool CanOrder(int count) => Pending == 0 && count > 0 && count <= Free;
 
@@ -30,13 +55,16 @@ internal sealed class OrbitalMagazine : IExposable
 
     internal bool Advance(int now)
     {
-        if (Pending <= 0 || now < Due) return false;
-        while (Pending > 0 && now >= Due)
+        if (Pending <= 0 || Ready.Count >= Tubes) return false;
+        if (Due == 0) Due = now + AssemblyTicks;
+        if (now < Due) return false;
+        while (Pending > 0 && now >= Due && Ready.Count < Tubes)
         {
             Ready.Add(new LoadedMissile { bodyDef = Order.bodyDef, warheadDef = Order.warheadDef });
             Pending--;
             Due += AssemblyTicks;
         }
+        if (Pending > 0 && Ready.Count >= Tubes) Due = 0;
         if (Pending == 0)
         {
             Order = null;

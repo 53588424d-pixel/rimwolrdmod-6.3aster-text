@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
@@ -13,7 +14,9 @@ namespace GoldenDome;
 [StaticConstructorOnStartup]
 internal static class CarrierBridge
 {
-    internal const string Fighter = "LDR_AIR_Kind_Javelin", Bomber = "LDR_AIR_Kind_Antaeus";
+    private static readonly PropertyInfo kinds;
+    private static readonly FieldInfo specialization, ability, family;
+    private static readonly MethodInfo familyLabel;
     internal static bool Ready { get; }
     private static readonly Type kind, component, battleComp;
     private static readonly MethodInfo sideOf;
@@ -31,6 +34,12 @@ internal static class CarrierBridge
             Type Air(string name) => swarm.Assembly.GetType("LDR_Air." + name, true);
             kind = Air("AircraftKindDef");
             component = Air("WorldObjectComp_AircraftSwarm");
+            kinds = Air("CompAircraftNest").GetProperty("AllKinds");
+            if (kinds?.PropertyType != typeof(List<>).MakeGenericType(kind)) throw new MissingMemberException("AllKinds");
+            specialization = kind.GetField("specialty");
+            ability = kind.GetField("ability");
+            family = kind.GetField("subfaction");
+            familyLabel = Air("AircraftFactionUtil").GetMethod("Label", new[] { Air("AircraftFaction") });
             size = kind.GetField("swarmSize");
             duration = kind.GetField("assemblyTicks");
             worldDef = kind.GetField("swarmWorldObjectDef");
@@ -76,8 +85,16 @@ internal static class CarrierBridge
         }
     }
 
-    internal static Def Model(string id) => Ready && id is Fighter or Bomber
+    internal static IEnumerable<Def> Models() => Ready && kinds.GetValue(null) is IEnumerable list
+        ? list.Cast<Def>().Where(model => model != null && Capacity(model) > 0 &&
+            worldDef.GetValue(model) is WorldObjectDef def && AirContacts.Swarm.IsAssignableFrom(def.worldObjectClass))
+        : Enumerable.Empty<Def>();
+    internal static Def Model(string id) => Ready && !string.IsNullOrEmpty(id)
         ? GenDefDatabase.GetDefSilentFail(kind, id) : null;
+    internal static string Role(Def model) => specialization?.GetValue(model) as string ?? "";
+    internal static string Ability(Def model) => ability?.GetValue(model) as string ?? "";
+    internal static string Family(Def model) => family == null ? "" :
+        familyLabel?.Invoke(null, new[] { family.GetValue(model) })?.ToString() ?? "";
     internal static int Capacity(Def model) => (int)size.GetValue(model);
     internal static int Ticks(Def model) => (int)duration.GetValue(model);
     internal static Dictionary<ThingDef, int> Bill(Def model, int count)

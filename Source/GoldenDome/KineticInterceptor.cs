@@ -46,7 +46,7 @@ public sealed class KineticInterceptor : WorldObject
         shot.SetFaction(source.Faction);
         shot.target = aim as WorldObject_Missile;
         shot.satellite = aim as WorldObject_Satellite;
-        if (AirContacts.IsFlight(aim)) shot.aircraft = aim;
+        if (AirContacts.IsAircraft(aim)) shot.aircraft = aim;
         shot.automatic = automatic;
         shot.position = source.DrawPos;
         shot.previousTarget = aim.DrawPos;
@@ -85,8 +85,8 @@ public sealed class KineticInterceptor : WorldObject
         var target = Aim;
         if (target == null || target.Destroyed || !target.Spawned || !target.Tile.Valid ||
             !Tile.Valid || Tile.Layer != target.Tile.Layer || Faction != Faction.OfPlayer ||
-            target.Faction == Faction || (aircraft != null && !AirContacts.HostileFlight(aircraft, Faction)) ||
-            (!automatic && (target.Faction == null || !target.Faction.HostileTo(Faction))) ||
+            (automatic && (target.Faction == Faction || aircraft != null && !AirContacts.HostileFlight(aircraft, Faction))) ||
+            (aircraft != null && !AirContacts.IsAircraft(aircraft)) ||
             Find.TickManager.TicksGame >= expiresAt)
         {
             Destroy();
@@ -104,12 +104,12 @@ public sealed class KineticInterceptor : WorldObject
         if (!hit) return;
         if (aircraft != null)
         {
-            AirContacts.HitFlight(aircraft);
+            AirContacts.HitFlight(aircraft, manual: !automatic);
             Destroy();
             return;
         }
         string name = target.Label;
-        bool absorbed = target is CombatGroup group && group.AbsorbHit();
+        bool absorbed = DamagePatches.Damage(target);
         if (!absorbed) target.Destroy();
         Destroy();
         if (absorbed) return;

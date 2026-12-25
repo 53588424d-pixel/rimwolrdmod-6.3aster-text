@@ -27,7 +27,7 @@ internal static class DamagePatches
                 harmony.Patch(method, transpiler: patch);
             }
             Ready = true;
-            Log.Message("[GoldenDome] 0.0.15 | 3/3 hit paths installed.");
+            Log.Message("[GoldenDome] 0.0.16 | 3/3 hit paths installed.");
         }
         catch (Exception error)
         {
@@ -36,7 +36,13 @@ internal static class DamagePatches
         }
     }
 
-    public static bool Absorb(object target) => Ready && target is CombatGroup group && group.AbsorbHit();
+    public static bool Absorb(object target) => Ready && Damage(target);
+    internal static bool Damage(object target) => target switch
+    {
+        CombatGroup group => group.AbsorbHit(),
+        AirCarrier station => station.AbsorbHit(),
+        _ => false
+    };
 }
 
 internal static class HitBranch

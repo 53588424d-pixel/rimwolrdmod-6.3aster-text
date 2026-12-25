@@ -7,6 +7,12 @@ public static class GroupCheck
 {
     public static void Run()
     {
+        int hull = 3;
+        if (GroupIntegrity.ApplyHit(ref hull) != HitResult.Damaged || hull != 2 ||
+            GroupIntegrity.ApplyHit(ref hull) != HitResult.Damaged || hull != 1 ||
+            GroupIntegrity.ApplyHit(ref hull) != HitResult.Depleted || hull != 0)
+            throw new System.Exception("Station hull");
+        System.Console.WriteLine("PASS station three-hit hull counter");
         int count = GroupIntegrity.Capacity;
         int secondGroup = GroupIntegrity.Capacity;
         for (int k = 1; k <= GroupIntegrity.Capacity; ++k)
