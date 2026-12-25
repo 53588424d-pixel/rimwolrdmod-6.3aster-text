@@ -3,6 +3,12 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.11 · GD-X04 可选接口
+
+2026-12-25，在本机 1.7.5041 用随附源码和 ilspycmd 复核。LDR_Air.WorldObject_AircraftSwarm 有 kindDef 和 swarmCount，YQYIRBMpack.WorldObject_StrategicBomber 有 airVehicleDef。LDR_Air_IRBM.SwarmAntiAirRegistry.TryGetTarget(WorldObject_Missile, out WorldObject) 与 YQYIRBMpack.BomberAntiAirRegistry.TryGetTarget(WorldObject_Missile, out WorldObject_StrategicBomber) 都是静态 bool。IRBM_AA_LostLock.LostLockStates.TryGet(WorldObject) 可只读取得 LostLockState 的 lost 和 externalTarget。兼容大修 DecoyOverhaul.IsBoundToDecoy(WorldObject) 返回 bool。均为可选接口，不写入其目标表。
+
+地球科技 2 的东风 41A、41AG、51、51A、61A 继承 ICBM_DF_Late_define。按解析后的具体 Def 分别复制并追加载荷，避开修改父表。专用近防交叉火力与冥王标识见 [调研记录](IRBM_COMPATIBILITY.md)。
+
 ## V0.0.10 · 轨道装配与 IRBM 原生瞄准
 
 2026-12-25，本机 1.7.5041，ilspycmd 定向核对 IRBM.dll 与 Assembly-CSharp.dll。Dialog_AssembleMissile 和 Dialog_LaunchConfig 均要求 List<Building_MissileSilo>。装配页按已完成的非空研究列表筛选弹体与弹头，有 compatibleWarheads 时取交集。按两份 costList 合并同类材料再乘批量。Building_OrbitalTradeBeacon.AllPowered 枚举殖民地通电信标。Thing.SplitOff 在拆出整堆时将原物品移出地图。

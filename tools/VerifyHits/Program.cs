@@ -23,6 +23,11 @@ class VerifyHits
             // Forwarders are for compilation and this offline process only.
             return file == null ? null : context.LoadFromAssemblyPath(Path.GetFullPath(file));
         };
+        if (args.Length > 2 && args[2] == "--air")
+        {
+            CompatibilityChecks.Air(mods, Assembly.LoadFrom(Path.GetFullPath("1.7/Assemblies/GoldenDome.dll")));
+            return;
+        }
         DefenseChecks.Run();
         Check(mods);
     }
@@ -64,6 +69,7 @@ class VerifyHits
         CheckGroundStrike(assembly);
         var irbm = Assembly.Load("IRBM");
         MagazineChecks.Run(assembly, irbm);
+        CompatibilityChecks.Catalog(mods, assembly, irbm);
         foreach (var warheadXml in defs.Elements("IRBM.MissileWarheadDef"))
         {
             var target = warheadXml.Descendants("satelliteWorldObjectDef").Single().Value;

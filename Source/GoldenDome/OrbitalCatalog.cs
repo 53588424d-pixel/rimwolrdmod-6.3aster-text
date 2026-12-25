@@ -1,0 +1,52 @@
+using System;
+using System.Collections.Generic;
+using IRBM;
+using Verse;
+
+namespace GoldenDome;
+
+internal static class OrbitalCatalog
+{
+    internal static bool AllowedBody(string id) =>
+        id is not ("IRBM_HADES" or "LDR_purse_laser_body" or "LDR_PZL60A_smartshell");
+
+    internal static bool AllowedHead(string id) =>
+        id is not ("IRBM_Warhead_HADES" or "LDR_purse_laser" or "LDR_kinetic_single");
+
+    internal static readonly string[] Carriers =
+    {
+        "IRBM_R7_Semyorka", "IRBM_DF_41", "IRBM_DF41A", "IRBM_DF41AG", "IRBM_DF51",
+        "IRBM_DF51A", "IRBM_DF61A", "LDR_MinutemanIII", "LDR_TridentII", "LDR_Skiller_player"
+    };
+
+    internal static bool Extend(MissileBodyDef body, List<MissileWarheadDef> payloads)
+    {
+        if (body == null || !Array.Exists(Carriers, id => id == body.defName) ||
+            body.compatibleWarheads == null || body.compatibleWarheads.Count == 0) return false;
+        // The resolved list may originate from a template shared with other carriers.
+        var list = new List<MissileWarheadDef>(body.compatibleWarheads);
+        foreach (var payload in payloads)
+            if (payload != null && !list.Exists(h => h?.defName == payload.defName)) list.Add(payload);
+        if (list.Count == body.compatibleWarheads.Count) return false;
+        body.compatibleWarheads = list;
+        return true;
+    }
+}
+
+[StaticConstructorOnStartup]
+internal static class TerraCarriers
+{
+    static TerraCarriers()
+    {
+        if (!ModsConfig.IsActive("nekotee.irbmldr2")) return;
+        var payloads = new List<MissileWarheadDef>();
+        foreach (var id in new[] { "GD_Warhead_CombatGroup", "GD_Warhead_WarningSat", "GD_Warhead_Shiyan33" })
+            payloads.Add(DefDatabase<MissileWarheadDef>.GetNamedSilentFail(id));
+        foreach (var id in OrbitalCatalog.Carriers)
+        {
+            var body = DefDatabase<MissileBodyDef>.GetNamedSilentFail(id);
+            if (string.Equals(body?.modContentPack?.PackageIdPlayerFacing, "nekotee.irbmldr2", StringComparison.OrdinalIgnoreCase))
+                OrbitalCatalog.Extend(body, payloads);
+        }
+    }
+}

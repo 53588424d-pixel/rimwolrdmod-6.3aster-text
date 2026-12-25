@@ -48,7 +48,7 @@ public sealed partial class InterceptorIndex
         }
         if (active.Count == 0) return;
 
-        Collect(player);
+        Collect(player, active.Exists(group => group.Control.Escort));
         if (ordered.Count > 0) CountGroundAssignments(player);
         foreach (var group in active)
             group.Control.Refresh(detected, group.Tile.Layer.LayerID, group.Members, now,
@@ -71,7 +71,7 @@ public sealed partial class InterceptorIndex
         ordered.Clear();
     }
 
-    private void Collect(Faction player)
+    private void Collect(Faction player, bool escort)
     {
         foreach (var map in Find.Maps)
             if (map.IsPlayerHome && map.Parent is { Destroyed: false } home && home.Faction != player && home.Tile.Valid)
@@ -89,6 +89,8 @@ public sealed partial class InterceptorIndex
             var track = new Track(missile.ID, missile.Tile.Layer.LayerID,
                 missile.Faction?.HostileTo(player) == true, ThreatensSite(missile, player),
                 false, missile.MissileComp?.progress ?? 0f);
+            if (escort && missile.isAntiAir)
+                track.ThreatensAircraft = AirContacts.ThreatensPlayer(missile, player);
             targets.Add(track.Id, missile);
             detected.Add(track.Id, track);
             ordered.Add(track);

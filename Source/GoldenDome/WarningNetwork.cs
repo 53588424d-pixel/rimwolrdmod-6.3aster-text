@@ -83,7 +83,7 @@ public sealed class WarningNetwork : WorldComponent
     internal IEnumerable<WorldObject> Targets()
     {
         foreach (var obj in world.worldObjects.AllWorldObjects)
-            if (!obj.Destroyed && obj is WorldObject_Missile or WorldObject_Satellite or KineticInterceptor)
+            if (!obj.Destroyed && (obj is WorldObject_Missile or WorldObject_Satellite or KineticInterceptor || AirContacts.Visible(obj)))
                 yield return obj;
     }
 
@@ -92,15 +92,31 @@ public sealed class WarningNetwork : WorldComponent
         if (!WarningPatch.Ready || !Online(Faction.OfPlayer)) return;
         var missiles = new List<FloatMenuOption>();
         var satellites = new List<FloatMenuOption>();
+        var aircraft = new List<FloatMenuOption>();
         foreach (var obj in Targets())
         {
+            if (AirContacts.Visible(obj))
+            {
+                string side = obj.Faction == Faction.OfPlayer ? "GD_AirFriendly" :
+                    obj.Faction?.HostileTo(Faction.OfPlayer) == true ? "GD_AirHostile" : "GD_AirNeutral";
+                string air = $"{side.Translate()} · {AirContacts.Describe(obj)} #{obj.ID}";
+                if (obj.Faction != null) air += " · " + obj.Faction.Name;
+                aircraft.Add(new FloatMenuOption(air, () => Locate(obj)));
+                continue;
+            }
             var name = obj is WorldObject_Missile m ? $"{m.FullDisplayName} #{m.ID}" : obj.Label;
             if (obj.Faction != null) name += " · " + obj.Faction.Name;
             bool missile = obj is WorldObject_Missile or KineticInterceptor;
             var label = (missile ? "GD_TrackMissile" : "GD_TrackSatellite").Translate(name);
             (missile ? missiles : satellites).Add(new FloatMenuOption(label, () => Locate(obj)));
         }
-        var title = "GD_TrackCount".Translate(missiles.Count, satellites.Count);
+        string title = "GD_TrackCount".Translate(missiles.Count, satellites.Count);
+        if (aircraft.Count > 0)
+        {
+            title += " · " + "GD_AirCount".Translate(aircraft.Count);
+            aircraft.Sort((a, b) => string.Compare(a.Label, b.Label, StringComparison.CurrentCulture));
+            missiles.AddRange(aircraft);
+        }
         missiles.AddRange(satellites);
         Find.WindowStack.Add(new FloatMenu(missiles, title));
     }

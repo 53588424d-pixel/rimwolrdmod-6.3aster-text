@@ -12,6 +12,7 @@ internal static class DefenseChecks
 
     internal static void Run()
     {
+        CheckEscort();
         var traces = new List<Track>();
         for (int i = 0; i < 8; i++)
             traces.Add(new Track(i, 1, true, true, false, 0f));
@@ -156,6 +157,36 @@ internal static class DefenseChecks
         mixed.Cancel();
         Check(mixed.Stock(4, 71) == 21, "damage removes capacity");
         Console.WriteLine("PASS six ready, 60-tick auto, 30-tick manual, 36 shared, pack reloads, 95% recheck, mixed fire");
+    }
+
+    private static void CheckEscort()
+    {
+        var c = new FireControl { Mode = FireMode.Spread, Balanced = true };
+        var threat = new Track(901, 1, true, false, false, 0) { ThreatensAircraft = true };
+        var tracks = new[] { threat };
+        var lookup = tracks.ToDictionary(t => t.Id);
+        c.Assign(tracks, 1, 1, 0);
+        Check(c.Locks(901) == 0, "escort defaults off");
+        c.Escort = true;
+        c.Mode = FireMode.Standby;
+        c.Assign(tracks, 1, 1, 0);
+        Check(c.Locks(901) == 0, "standby suspends escort");
+        c.Mode = FireMode.Spread;
+        c.Assign(tracks, 1, 1, 0);
+        Check(c.Locks(901) == 1, "air escort lock");
+        threat.ThreatensAircraft = false;
+        c.Refresh(lookup, 1, 1, 30);
+        Check(c.Locks(901) == 0 && c.Stock(1, 30) == 6, "air target lost or decoy");
+        threat.ThreatensAircraft = true;
+        threat.Committed = 0;
+        c.Assign(tracks, 1, 1, 40);
+        c.Refresh(lookup, 1, 1, 70);
+        Check(threat.Attempts == 1 && c.Stock(1, 70) == 5, "escort shares ammunition");
+        var own = new Track(902, 1, true, false, true, 0) { ThreatensAircraft = true };
+        var otherLayer = new Track(903, 2, true, false, false, 0) { ThreatensAircraft = true };
+        c.Assign(new[] { own, otherLayer }, 1, 1, 160);
+        Check(c.Locks(902) + c.Locks(903) == 0, "escort isolation");
+        Console.WriteLine("PASS escort default, standby, acquire, loss, shared ammo, layer, faction");
     }
 
     private static void CheckGroundAmmo()

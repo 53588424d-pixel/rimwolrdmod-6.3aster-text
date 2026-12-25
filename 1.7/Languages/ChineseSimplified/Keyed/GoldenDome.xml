@@ -24,7 +24,7 @@
   <GD_GlobalOnline>全域预警在线 · 二级识别</GD_GlobalOnline>
   <GD_GlobalOffline>全域预警离线</GD_GlobalOffline>
   <GD_Tracks>全域目标</GD_Tracks>
-  <GD_TracksDesc>列出所有派系的在途导弹和在轨卫星，包括己方。选择一项即可定位。</GD_TracksDesc>
+  <GD_TracksDesc>列出各派系的导弹、卫星和兼容的机群、战略轰炸机及空中弹药。选择一项即可定位。</GD_TracksDesc>
   <GD_TrackCount>在途导弹 {0}　·　在轨卫星 {1}</GD_TrackCount>
   <GD_TrackMissile>导弹　{0}</GD_TrackMissile>
   <GD_TrackSatellite>卫星　{0}</GD_TrackSatellite>
@@ -62,7 +62,7 @@
   <GD_ModeStandbyOption>待命　停止自动拦截，解除锁定</GD_ModeStandbyOption>
   <GD_ModeSpreadOption>分散拦截　每个目标分配一个通道</GD_ModeSpreadOption>
   <GD_ModeSalvoOption>饱和拦截　优先为同一目标分配两个通道</GD_ModeSalvoOption>
-  <GD_ScopeSitesOption>保护我方设施　只拦截威胁我方基地、据点或卫星的导弹</GD_ScopeSitesOption>
+  <GD_ScopeSitesOption>保护我方设施　拦截威胁我方基地、据点或卫星的导弹</GD_ScopeSitesOption>
   <GD_ScopeHostileOption>拦截所有敌方派系导弹　包括飞向盟友的导弹</GD_ScopeHostileOption>
   <GD_ScopeAllOption>拦截所有非玩家导弹　包括盟友、中立派系和防空弹</GD_ScopeAllOption>
   <GD_DefenseStatus>自动拦截　{0} · {1}</GD_DefenseStatus>
@@ -136,4 +136,21 @@
   <GD_AssemblyConfirm>装配 {0}（{1}）共 {2} 枚？\n\n供料基地　{3}\n将立即扣除本批所列全部物资。订单无法撤销，卫星群退役或被摧毁时，库存和未完成订单会一并丢失。</GD_AssemblyConfirm>
   <GD_OrderAccepted>{0} 已收到物资，开始装配 {1} 枚导弹。</GD_OrderAccepted>
   <GD_OrderFailed>当前无法装配，请检查信标供电、可用物资和库存。</GD_OrderFailed>
+  <GD_Escort>机群护航</GD_Escort>
+  <GD_EscortDesc>在自动拦截时，同时保护我方机群和战略轰炸机。只拦截已探测到、仍在追击它们的导弹，消耗共享弹药。\n不会主动攻击飞机。待命时暂停护航。其他拦截规则仍然有效。</GD_EscortDesc>
+  <GD_AirCount>空中目标 {0}</GD_AirCount>
+  <GD_Swarm>机群 · {0} × {1}</GD_Swarm>
+  <GD_Bomber>战略轰炸机 · {0}</GD_Bomber>
+  <GD_AirOrdnance>空中弹药 · {0}</GD_AirOrdnance>
+  <GD_AirFriendly>我方</GD_AirFriendly>
+  <GD_AirHostile>敌对</GD_AirHostile>
+  <GD_AirNeutral>其他</GD_AirNeutral>
+  <GD_Search>搜索</GD_Search>
+  <GD_AllSources>全部来源</GD_AllSources>
+  <GD_SourceHelp>弹体或弹头来自所选 Mod 的组合。可用名称或 DefName 搜索。</GD_SourceHelp>
+  <GD_AllKinds>全部类型</GD_AllKinds>
+  <GD_FilterTactical>战术弹头</GD_FilterTactical>
+  <GD_FilterStrategic>战略弹头</GD_FilterStrategic>
+  <GD_Affordable>仅材料充足</GD_Affordable>
+  <GD_NoMatch>没有符合条件的组合。请更换筛选、减少数量或检查供料基地的信标物资。</GD_NoMatch>
 </LanguageData>

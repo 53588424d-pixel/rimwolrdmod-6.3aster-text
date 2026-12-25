@@ -5,5 +5,5 @@
   <GD_Warhead_Shiyan33.label>试验-33号</GD_Warhead_Shiyan33.label>
   <GD_Warhead_Shiyan33.description>中国试验卫星，单星入轨。手动拦截敌方导弹（覆盖全球面积 35%，冷却 12 小时）或卫星（覆盖 60%，成功率 90%，冷却 3 天）。两种武器独立冷却，无对地打击能力。</GD_Warhead_Shiyan33.description>
   <GD_Warhead_WarningSat.label>预警卫星</GD_Warhead_WarningSat.label>
-  <GD_Warhead_WarningSat.description>独立部署的预警卫星。入轨后无需地面雷达即可全域识别导弹。选择「全域目标」可定位在途导弹和在轨卫星。多星可互为备份。</GD_Warhead_WarningSat.description>
+  <GD_Warhead_WarningSat.description>独立部署的预警卫星。入轨后无需地面雷达即可全域识别导弹。选择「全域目标」可定位在途导弹、在轨卫星及兼容的机群和空中弹药。多星可互为备份。</GD_Warhead_WarningSat.description>
 </LanguageData>

@@ -67,7 +67,7 @@ internal static class OrbitalSupply
         tech is { Count: > 0 } && tech.All(r => r != null && r.IsFinished);
 
     internal static bool BodySupported(MissileBodyDef body) =>
-        body?.worldObjectDef?.worldObjectClass != null &&
+        body?.worldObjectDef?.worldObjectClass != null && OrbitalCatalog.AllowedBody(body.defName) &&
         typeof(WorldObject_Missile).IsAssignableFrom(body.worldObjectDef.worldObjectClass) &&
         body.stages is { Count: > 0 } && body.maxRange > 0 && Researched(body.researchPrerequisites);
 
@@ -76,7 +76,7 @@ internal static class OrbitalSupply
         head.payloadComps.All(p => p is WorldObjectCompProperties_TacticalPayload or WorldObjectCompProperties_StrategicPayload);
 
     internal static bool Compatible(MissileBodyDef body, MissileWarheadDef head) =>
-        body != null && GroundPayload(head) && Researched(head.researchPrerequisites) &&
+        body != null && OrbitalCatalog.AllowedBody(body.defName) && GroundPayload(head) && OrbitalCatalog.AllowedHead(head.defName) && Researched(head.researchPrerequisites) &&
         (body.compatibleWarheads.NullOrEmpty() || body.compatibleWarheads.Contains(head));
 
     internal static Dictionary<ThingDef, int> Bill(MissileBodyDef body, MissileWarheadDef head, int count)

@@ -45,6 +45,7 @@ public sealed partial class CombatGroup : WorldObject_Satellite
         if (Faction != Faction.OfPlayer || Destroyed) yield break;
         yield return DefenseCommand(true);
         yield return DefenseCommand(false);
+        if (AirContacts.CanEscort) yield return EscortCommand();
         yield return WeaponSwitch();
         if (Control.Mode == FireMode.Standby) yield return ManualCommand(false);
         yield return ManualCommand(true);

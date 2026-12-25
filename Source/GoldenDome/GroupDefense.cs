@@ -30,6 +30,7 @@ public sealed partial class CombatGroup
 
     private void SaveDefense()
     {
+        Scribe_Values.Look(ref Control.Escort, "gdEscort", false);
         Scribe_Values.Look(ref Control.Mode, "gdFireMode", FireMode.Standby);
         Scribe_Values.Look(ref Control.Scope, "gdDefenseScope", DefenseScope.Sites);
         Scribe_Values.Look(ref Control.Weapon, "gdWeapon", DomeWeapon.Laser);
@@ -98,6 +99,19 @@ public sealed partial class CombatGroup
         }
         return lines.ToString();
     }
+
+    private Command_Toggle EscortCommand() => new()
+    {
+        groupable = false,
+        defaultLabel = "GD_Escort".Translate(),
+        defaultDesc = "GD_EscortDesc".Translate(),
+        icon = ContentFinder<Texture2D>.Get("UI/Icons/GD_WarningSat"),
+        isActive = () => Control.Escort,
+        toggleAction = () =>
+        {
+            if (Owned) Control.Escort = !Control.Escort;
+        }
+    };
 
     private Command_Action DefenseCommand(bool mode)
     {

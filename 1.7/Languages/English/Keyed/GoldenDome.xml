@@ -24,7 +24,7 @@
   <GD_GlobalOnline>Global early warning online · Level 2</GD_GlobalOnline>
   <GD_GlobalOffline>Global early warning offline</GD_GlobalOffline>
   <GD_Tracks>Global tracks</GD_Tracks>
-  <GD_TracksDesc>List missiles in flight and satellites in orbit from all factions, including yours. Select a track to locate it.</GD_TracksDesc>
+  <GD_TracksDesc>Locate missiles, satellites and supported aircraft groups, strategic bombers and airborne ordnance from all factions.</GD_TracksDesc>
   <GD_TrackCount>Missiles {0} · Satellites {1}</GD_TrackCount>
   <GD_TrackMissile>Missile · {0}</GD_TrackMissile>
   <GD_TrackSatellite>Satellite · {0}</GD_TrackSatellite>
@@ -136,4 +136,21 @@
   <GD_AssemblyConfirm>Assemble {0} ({1}) × {2}?\n\nSupply base · {3}\nAll listed materials will be spent now. Orders are final. Losing or retiring this group destroys its inventory and pending orders.</GD_AssemblyConfirm>
   <GD_OrderAccepted>{0} received supplies and began assembling {1} missiles.</GD_OrderAccepted>
   <GD_OrderFailed>Cannot assemble. Check beacon power, materials and storage.</GD_OrderFailed>
+  <GD_Escort>Air escort</GD_Escort>
+  <GD_EscortDesc>In automatic modes, also intercept detected missiles tracking your aircraft groups and strategic bombers. Uses shared ammunition.\nEscort never targets aircraft. Standby suspends escort. Other interception rules remain active.</GD_EscortDesc>
+  <GD_AirCount>Air contacts {0}</GD_AirCount>
+  <GD_Swarm>Group · {0} × {1}</GD_Swarm>
+  <GD_Bomber>Strategic bomber · {0}</GD_Bomber>
+  <GD_AirOrdnance>Air ordnance · {0}</GD_AirOrdnance>
+  <GD_AirFriendly>Ours</GD_AirFriendly>
+  <GD_AirHostile>Hostile</GD_AirHostile>
+  <GD_AirNeutral>Other</GD_AirNeutral>
+  <GD_Search>Search</GD_Search>
+  <GD_AllSources>All sources</GD_AllSources>
+  <GD_SourceHelp>Matches either the body or the warhead. Search by name or DefName.</GD_SourceHelp>
+  <GD_AllKinds>All types</GD_AllKinds>
+  <GD_FilterTactical>Tactical</GD_FilterTactical>
+  <GD_FilterStrategic>Strategic</GD_FilterStrategic>
+  <GD_Affordable>Affordable only</GD_Affordable>
+  <GD_NoMatch>No matches. Change filters, reduce the batch size or check supplies near powered beacons.</GD_NoMatch>
 </LanguageData>

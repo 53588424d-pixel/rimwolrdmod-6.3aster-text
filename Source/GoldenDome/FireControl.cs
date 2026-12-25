@@ -14,6 +14,7 @@ internal sealed class Track(int id, int layer, bool hostile, bool incoming, bool
     internal readonly int Id = id, Layer = layer;
     internal readonly bool Hostile = hostile, Incoming = incoming, Own = own;
     internal readonly float Progress = progress;
+    internal bool ThreatensAircraft;
     internal int Committed, Attempts, Lasers;
 
     internal static int Priority(Track a, Track b)
@@ -32,7 +33,7 @@ internal sealed class FireControl
     internal FireMode Mode;
     internal DefenseScope Scope;
     internal DomeWeapon Weapon;
-    internal bool Balanced;
+    internal bool Balanced, Escort;
     internal int ManualAt;
 
     // A separate, per-group clock shared by both ground weapons.
@@ -200,7 +201,7 @@ internal sealed class FireControl
 
     private bool Accept(Track t, int layer) => !t.Own && t.Layer == layer &&
         (Scope == DefenseScope.All || Scope == DefenseScope.Hostile && t.Hostile ||
-         Scope == DefenseScope.Sites && t.Incoming);
+         Scope == DefenseScope.Sites && t.Incoming || Escort && t.ThreatensAircraft);
 
     // Validate existing locks first. All groups finish this phase before any new assignment.
     internal void Refresh(Dictionary<int, Track> detected, int layer, int count, int now,

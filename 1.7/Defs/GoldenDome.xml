@@ -67,7 +67,7 @@
   <WorldObjectDef>
     <defName>GD_WarningSat_Object</defName>
     <label>Early warning satellite</label>
-    <description>While in orbit, identifies missiles worldwide without ground radar. Select Global tracks to locate missiles and satellites. Additional satellites provide redundancy.</description>
+    <description>While in orbit, identifies missiles worldwide without ground radar. Select Global tracks to locate missiles, satellites and supported air contacts. Additional satellites provide redundancy.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -80,7 +80,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_WarningSat</defName>
     <label>Early warning satellite</label>
-    <description>While in orbit, identifies missiles worldwide without ground radar. Select Global tracks to locate missiles and satellites. Additional satellites provide redundancy.</description>
+    <description>While in orbit, identifies missiles worldwide without ground radar. Select Global tracks to locate missiles, satellites and supported air contacts. Additional satellites provide redundancy.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
