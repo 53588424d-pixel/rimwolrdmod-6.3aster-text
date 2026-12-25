@@ -27,7 +27,7 @@ internal static class DamagePatches
                 harmony.Patch(method, transpiler: patch);
             }
             Ready = true;
-            Log.Message("[GoldenDome] 0.0.12 | 3/3 hit paths installed.");
+            Log.Message("[GoldenDome] 0.0.13 | 3/3 hit paths installed.");
         }
         catch (Exception error)
         {

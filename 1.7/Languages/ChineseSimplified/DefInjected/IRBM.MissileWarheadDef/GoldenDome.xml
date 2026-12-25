@@ -7,5 +7,5 @@
   <GD_Warhead_WarningSat.label>预警卫星</GD_Warhead_WarningSat.label>
   <GD_Warhead_WarningSat.description>独立部署的预警卫星。入轨后无需地面雷达即可全域识别导弹。选择「全域目标」可定位在途导弹、在轨卫星及兼容的机群和空中弹药。多星可互为备份。</GD_Warhead_WarningSat.description>
   <GD_Warhead_SyncProbe.label>高轨同步验证星</GD_Warhead_SyncProbe.label>
-  <GD_Warhead_SyncProbe.description>默认悬停在发射基地上空，可用「重新定点」选择新的地表位置。仅用于验证高轨同步技术，无预警或武器功能。</GD_Warhead_SyncProbe.description>
+  <GD_Warhead_SyncProbe.description>入轨后悬停在发射地上空。点击「转移」可飞往指定地块上空，从出发起冷却 1 天。仅用于验证高轨同步技术，无预警或武器功能。</GD_Warhead_SyncProbe.description>
 </LanguageData>

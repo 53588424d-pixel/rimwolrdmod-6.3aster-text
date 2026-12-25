@@ -12,14 +12,6 @@ public sealed partial class OrbitalSatellite
     private bool IsShiyan => def?.defName == "GD_Shiyan33_Object";
     private int missileReadyAt, satelliteReadyAt;
 
-    public override void ExposeData()
-    {
-        base.ExposeData();
-        if (!IsShiyan) return;
-        Scribe_Values.Look(ref missileReadyAt, "gdMissileReadyAt", 0);
-        Scribe_Values.Look(ref satelliteReadyAt, "gdSatelliteReadyAt", 0);
-    }
-
     internal int Remaining(bool satellite, int now) =>
         Math.Max(0, (satellite ? satelliteReadyAt : missileReadyAt) - now);
 

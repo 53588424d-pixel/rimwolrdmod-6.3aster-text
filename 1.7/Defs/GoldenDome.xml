@@ -99,7 +99,7 @@
   <WorldObjectDef>
     <defName>GD_SyncProbe_Object</defName>
     <label>High-orbit synchronous test satellite</label>
-    <description>Stationary above the launch site. Select Reposition to choose a new surface tile. Unarmed and provides no early warning.</description>
+    <description>Hovers over its launch site. Select Transfer to fly to a new surface tile. The one-day cooldown starts at departure. Unarmed and provides no early warning.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -112,7 +112,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_SyncProbe</defName>
     <label>High-orbit synchronous test satellite</label>
-    <description>Stationary above the launch site. Select Reposition to choose a new surface tile. Unarmed and provides no early warning.</description>
+    <description>Hovers over its launch site. Select Transfer to fly to a new surface tile. The one-day cooldown starts at departure. Unarmed and provides no early warning.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>

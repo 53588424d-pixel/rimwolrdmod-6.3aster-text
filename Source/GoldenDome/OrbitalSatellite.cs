@@ -13,6 +13,17 @@ public sealed partial class OrbitalSatellite : WorldObject_Satellite
     public override string Label => $"{base.Label} #{ID:D2}";
     internal bool IsWarning => def?.defName == "GD_WarningSat_Object";
 
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        if (IsShiyan)
+        {
+            Scribe_Values.Look(ref missileReadyAt, "gdMissileReadyAt", 0);
+            Scribe_Values.Look(ref satelliteReadyAt, "gdSatelliteReadyAt", 0);
+        }
+        if (IsSyncProbe) ExposeTransfer();
+    }
+
     public override void PostAdd()
     {
         base.PostAdd();
@@ -27,9 +38,7 @@ public sealed partial class OrbitalSatellite : WorldObject_Satellite
 
     private string MissionStatus()
     {
-        if (IsSyncProbe) return "\n" + (Stationary
-            ? "GD_SyncStatus".Translate(Tile.tileId, SyncOrbit.Height)
-            : "GD_SyncFallback".Translate()).ToString();
+        if (IsSyncProbe) return "\n" + SyncStatus();
         if (IsShiyan && Faction == Faction.OfPlayer) return WeaponStatus();
         if (!IsWarning || Faction != Faction.OfPlayer) return "";
         bool online = WarningPatch.Ready && Find.World?.GetComponent<WarningNetwork>()?.Online(Faction) == true;
@@ -46,7 +55,7 @@ public sealed partial class OrbitalSatellite : WorldObject_Satellite
     public override IEnumerable<Gizmo> GetGizmos()
     {
         if (Faction != Faction.OfPlayer || Destroyed) yield break;
-        if (Stationary) yield return AnchorCommand();
+        if (HasSyncOrbit) yield return TransferCommand();
         if (IsShiyan)
         {
             yield return WeaponCommand(false);

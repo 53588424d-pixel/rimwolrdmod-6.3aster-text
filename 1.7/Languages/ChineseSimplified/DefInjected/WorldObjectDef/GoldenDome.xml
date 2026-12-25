@@ -9,5 +9,5 @@
   <GD_KineticInterceptor.label>轨道动能拦截弹</GD_KineticInterceptor.label>
   <GD_KineticInterceptor.description>正在追击指定的导弹或卫星。接触即命中，失去目标后自行消失，无法打击地面。</GD_KineticInterceptor.description>
   <GD_SyncProbe_Object.label>高轨同步验证星</GD_SyncProbe_Object.label>
-  <GD_SyncProbe_Object.description>默认悬停在发射基地上空，可用「重新定点」选择新的地表位置。仅用于验证高轨同步技术，无预警或武器功能。</GD_SyncProbe_Object.description>
+  <GD_SyncProbe_Object.description>入轨后悬停在发射地上空。点击「转移」可飞往指定地块上空，从出发起冷却 1 天。仅用于验证高轨同步技术，无预警或武器功能。</GD_SyncProbe_Object.description>
 </LanguageData>

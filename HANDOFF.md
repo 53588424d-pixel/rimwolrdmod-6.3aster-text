@@ -1,10 +1,10 @@
 # 接手边缘穹顶计划
 
-**交接点 V0.0.12 · GD-X01 / M4-17 高轨同步验证星 · 2026-12-25**
+**交接点 V0.0.13 · GD-X01 / M4-18 高轨转移 · 2026-12-25**
 
-主线 `main`。当前先读 [V0.0.12 操作和存档](docs/V0.0.12.md)。SyncOrbit.cs 负责定点、重新选址、位置预测和 AI 几何判断，OrbitalSatellite.cs 接入按钮与状态。沿用原生 tile，不新增存档键。载荷和研究在 1.7/Defs，DF61.xml 和 OrbitalCatalog.cs 分别接入 8 和 10 款载具。暂用预警星图标，不接入预警网络。
+主线 `main`。先读 [V0.0.13 操作和存档](docs/V0.0.13.md)。SyncOrbit.cs 管理发射地、转移轨迹、预测、抵达和冷却。OrbitalSatellite.cs 统一单星存档入口，试验-33号存档键保留。验证星沿用原生 tile，新增目标地块、抵达时刻和冷却截止时刻。V0.0.12 玩家已确认停留和定位正常。
 
-本机基线、Build-TestPackage.ps1、VerifyHits 的 --air、160 对语言键和解压后 17 项哈希均通过。包与 InstallTest-0.0.12 在 artifacts。未修改游戏和工坊。V0.0.11 玩家反馈适配正常，未逐项报告。
+本机基线、Build-TestPackage.ps1、VerifyHits 的 --air、163 对语言键和解压后 17 项哈希均通过。包与 InstallTest-0.0.13 在 artifacts。未修改游戏和工坊。V0.0.11 玩家反馈适配正常，未逐项报告。
 
 既有功能参阅 [V0.0.11 操作和存档](docs/V0.0.11.md) 和 [V0.0.10 导弹库](docs/V0.0.10.md)。OrbitalConsole.cs 负责窗口，OrbitalMagazine.cs 负责材料、订单和库存，OrbitalLauncher.cs 对接 IRBM 瞄准、生成在途弹并保存起点。DomeScheduler.cs 调度装配。GroundStrike.cs 负责选择地图、落点预览、二次确认与两种对地效果。拦截规则见 [V0.0.7](docs/V0.0.7.md)，手动间隔现为 30 Tick。DomeMod.cs 负责全局设置，FireControl.cs 统一扣弹、补充和发射间隔。GroupDefense.cs 保存编组和各单元状态，DomeWeapons.cs 负责手动瞄准、武器切换和激光显示。DomeScheduler.cs 只对导弹自动开火。KineticInterceptor.cs 兼容两种目标，OrbitMath.cs 共享射程圈，试验-33号原参数不变。
 
@@ -35,9 +35,9 @@ dotnet --list-sdks
 
 ## 可以直接转交的任务
 
-### 给 Antigravity 或本地工程执行者 · 实机验收 V0.0.12
+### 给 Antigravity 或本地工程执行者 · 实机验收 V0.0.13
 
-> 优先跑 T44–46。记录发射地块、重新定点后的编号、跨日读档、点击位置以及反卫星命中。若提示普通轨道，检查 Fixed orbit unavailable 日志。T39–43 的护航目标切换仍可补测。
+> 优先跑 T47–49，逆重飞船换图后检查发射地，确认飞行中存读、抵达和冷却截止时刻。若可从轨道层发射，检查最近地表地块。留意 Orbit-layer launch projection 和 Fixed orbit unavailable 警告。T46 的实际命中尚未确认。
 
 ### 给 DSH 或逻辑开发者 · 后续定点与航空站
 

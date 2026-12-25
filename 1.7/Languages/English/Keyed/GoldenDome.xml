@@ -155,9 +155,12 @@
   <GD_NoMatch>No matches. Change filters, reduce the batch size or check supplies near powered beacons.</GD_NoMatch>
   <GD_SyncStatus>Fixed orbit · Tile {0} · Height {1}</GD_SyncStatus>
   <GD_SyncFallback>Fixed orbit unavailable. Using a standard orbit.</GD_SyncFallback>
-  <GD_SyncAnchor>Reposition</GD_SyncAnchor>
-  <GD_SyncAnchorDesc>Choose a surface tile to move the satellite immediately. Right-click to cancel.</GD_SyncAnchorDesc>
+  <GD_SyncAnchor>Transfer</GD_SyncAnchor>
+  <GD_SyncAnchorDesc>Select a surface tile. Flight takes up to one hour. The one-day cooldown starts at departure. Right-click to cancel.</GD_SyncAnchorDesc>
   <GD_SyncChoose>Choose a tile on the planet surface</GD_SyncChoose>
-  <GD_SyncPreview>Position above tile {0}</GD_SyncPreview>
+  <GD_SyncPreview>Transfer to tile {0} · Flight time {1}</GD_SyncPreview>
+  <GD_SyncSame>Already overhead. Choose a different tile.</GD_SyncSame>
+  <GD_SyncMoving>Transferring · Tile {0} → {1} · {2} remaining</GD_SyncMoving>
+  <GD_SyncCooldown>Transfer · {0}</GD_SyncCooldown>
   <GD_SyncMoved>{0} is now above tile {1}.</GD_SyncMoved>
 </LanguageData>

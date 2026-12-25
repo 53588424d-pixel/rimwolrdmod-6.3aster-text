@@ -155,9 +155,12 @@
   <GD_NoMatch>没有符合条件的组合。请更换筛选、减少数量或检查供料基地的信标物资。</GD_NoMatch>
   <GD_SyncStatus>同步定点 · 地块 {0} · 高度 {1}</GD_SyncStatus>
   <GD_SyncFallback>定点不可用，当前沿普通轨道运行。</GD_SyncFallback>
-  <GD_SyncAnchor>重新定点</GD_SyncAnchor>
-  <GD_SyncAnchorDesc>在星球表面选择地块，立即将验证星移到该地块上空。右键取消。</GD_SyncAnchorDesc>
+  <GD_SyncAnchor>转移</GD_SyncAnchor>
+  <GD_SyncAnchorDesc>选择地表目标，卫星将沿高轨飞至目标上空。转移耗时最多 1 小时，从出发起冷却 1 天。右键取消。</GD_SyncAnchorDesc>
   <GD_SyncChoose>请选择主星球表面地块</GD_SyncChoose>
-  <GD_SyncPreview>定点至地块 {0} 上空</GD_SyncPreview>
+  <GD_SyncPreview>转移至地块 {0} 上空 · 预计耗时 {1}</GD_SyncPreview>
+  <GD_SyncSame>卫星已在此地块上空，请选择其他地块。</GD_SyncSame>
+  <GD_SyncMoving>转移中 · 地块 {0} → {1} · 剩余 {2}</GD_SyncMoving>
+  <GD_SyncCooldown>转移 · {0}</GD_SyncCooldown>
   <GD_SyncMoved>{0} 已定点至地块 {1} 上空。</GD_SyncMoved>
 </LanguageData>
