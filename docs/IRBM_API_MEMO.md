@@ -3,6 +3,12 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.9 · 星球选图与轨道补给调研
+
+2026-12-25，本机 1.7.5041，以 ilspycmd 定向核对。IRBM.WorldObject_Satellite.StartBombardmentTargeting 使用 RimWorld.WorldTargeter.BeginTargeting，允许选地块。优先取 GlobalTargetInfo.WorldObject 中的 MapParent，否则查 Find.WorldObjects.MapParentAt(target.Tile)。仅 HasMap 且非 IsPocketMap 时进入本地选点。回调返回 false 可继续选图。
+
+轨道仓库只做可行性核对。TradeShip.ColonyThingsWillingToBuy 调用 TradeUtility.AllLaunchableThingsForTrade。该枚举按 Building_OrbitalTradeBeacon.AllPowered(map) 和 TradeableCells 找物品，去重并过滤可出售性。若需支持不可出售的配方材料，直接按通电信标格子去重筛选。TradeShip.GiveSoldThingToTrader 使用 SplitOff，但后续还会触发交易事件，装配不应模拟出售。IRBM.CompMissileAssembler.RecalculateMaterials 合并 MissileBodyDef 与 MissileWarheadDef 的 costList。FinishBatch 要求父对象是 Building_MissileSilo。该建筑的私有 RealLaunch 为 WorldObject_Missile.launcher 赋值 Thing，卫星是 WorldObject，不能直接赋给该字段。见 [GD-X03](EXTENSIONS.md)。
+
 ## V0.0.8 · 已加载地图与原版轨道效果
 
 2026-12-24，本机 1.7.5041，用 ilspycmd 定向核对 IRBM.WorldObject_Satellite、CameraJumper、Targeter、GenDraw、Verb_PowerBeam、PowerBeam 和 Explosion。IRBM 轰击要求地图已加载且排除 IsPocketMap。可以通过 CameraJumper.TryJump(GlobalTargetInfo) 切入地图，在 Find.Targeter.BeginTargeting 的更新回调中绘制范围。原版轨道激光生成 ThingDefOf.PowerBeam，设 duration 为 600 后 StartStrike()，作用半径 15 格。GenExplosion.DoExplosion 的 overrideCells 会直接提供受影响格，调用方须裁掉地图外的格子。两条路径均可直接作用在地图上，无须生成 IRBM 在途对象。

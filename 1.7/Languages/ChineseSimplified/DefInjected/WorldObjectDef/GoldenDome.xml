@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <GD_CombatGroup_Object.label>穹顶卫星打击群</GD_CombatGroup_Object.label>
-  <GD_CombatGroup_Object.description>六星编组。可切换激光与动能，覆盖星球面积 95%。待命时可手动反导，所有模式均可手动反卫星。自动反导依赖雷达或预警卫星。拦截武器共用弹药。对地可选动能打击或轨道激光，两者共用独立的 1 天冷却。</GD_CombatGroup_Object.description>
+  <GD_CombatGroup_Object.description>六星编组。可切换激光与动能，覆盖星球面积 95%。待命时可手动反导，所有模式均可手动反卫星。自动反导依赖雷达或预警卫星。对地打击与拦截共用弹药，每次消耗 1 发。对地可选动能打击或轨道激光，两者共用独立的 1 天冷却。</GD_CombatGroup_Object.description>
   <GD_Shiyan33_Object.label>试验-33号</GD_Shiyan33_Object.label>
   <GD_Shiyan33_Object.description>中国试验卫星，单星入轨。手动拦截敌方导弹（覆盖全球面积 35%，冷却 12 小时）或卫星（覆盖 60%，成功率 90%，冷却 3 天）。两种武器独立冷却，无对地打击能力。</GD_Shiyan33_Object.description>
   <GD_WarningSat_Object.label>预警卫星</GD_WarningSat_Object.label>

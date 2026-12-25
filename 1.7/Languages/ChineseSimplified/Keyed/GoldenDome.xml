@@ -78,7 +78,7 @@
   <GD_JusticeInfo>满编最多备好 6 发，每颗存活卫星提供 1 发，自动拦截后 60 Tick 恢复，手动拦截后 30 Tick 恢复。无额外装填时间。</GD_JusticeInfo>
   <GD_Balanced>稍微平衡模式</GD_Balanced>
   <GD_BalancedInfo>满编 36 发，分为 6 组。每消耗 6 发，该组独立装填 12 游戏小时。损失一颗卫星会损失一个弹组。</GD_BalancedInfo>
-  <GD_RulesShared>所有拦截共用弹药，对地打击单独冷却。每个单元自动发射间隔 60 Tick，全群手动拦截间隔 30 Tick。切换规则会保留稍微平衡模式的剩余弹药和装填进度。</GD_RulesShared>
+  <GD_RulesShared>拦截与对地打击共用弹药。对地每次消耗 1 发，另有 1 天冷却。每个单元自动发射间隔 60 Tick，全群手动拦截间隔 30 Tick。切换规则会保留稍微平衡模式的剩余弹药和装填进度。</GD_RulesShared>
   <GD_WeaponButton>拦截 · {0}</GD_WeaponButton>
   <GD_Kinetic>动能</GD_Kinetic>
   <GD_Laser>激光</GD_Laser>
@@ -97,12 +97,13 @@
   <GD_GroundKinetic>动能打击</GD_GroundKinetic>
   <GD_GroundBeam>轨道激光</GD_GroundBeam>
   <GD_GroundSwitch>点击切换对地武器。不会影响拦截设置。\n动能打击覆盖直径 64 格的圆形区域，中心基础伤害 {0}，向外衰减，墙体无法遮挡。\n轨道激光使用原版轨道光束，半径 15 格，持续 {1} Tick，可能引发火灾。</GD_GroundSwitch>
-  <GD_GroundDesc>{0} · {1} · 半径 {2} 格\n先选择已加载的地图，再瞄准并确认。两种打击均无法被拦截，共用 1 游戏天冷却，不消耗拦截弹药。友军也会受伤。</GD_GroundDesc>
+  <GD_GroundDesc>{0} · {1} · 半径 {2} 格\n在星球上点选已加载地图，再瞄准并确认。两种打击均无法被拦截，每次消耗 1 发共享弹药，共用 1 游戏天对地冷却。友军也会受伤。</GD_GroundDesc>
   <GD_GroundStatus>对地 · {0} · {1}</GD_GroundStatus>
-  <GD_GroundChoose>{0} · 选择已加载地图</GD_GroundChoose>
+  <GD_GroundChoose>{0} · 在星球上点选已加载地图</GD_GroundChoose>
   <GD_GroundMap>{0} · 地块 {1} · 地图 #{2}</GD_GroundMap>
-  <GD_GroundNoMap>没有可用的已加载地图。无法打击口袋地图。</GD_GroundNoMap>
+  <GD_GroundNoMap>此处没有已加载的普通地图。请选择其他地块，或右键取消。</GD_GroundNoMap>
+  <GD_GroundEmpty>没有可用的共享弹药，请等待拦截弹药恢复。</GD_GroundEmpty>
   <GD_GroundAim>{0} · 半径 {1} 格\n左键选择落点，右键取消</GD_GroundAim>
-  <GD_GroundConfirm>确认发动{0}？\n\n{1}\n落点 {2} · 半径 {3} 格\n\n打击可能伤及友军和己方建筑。发射后，本群两种对地武器将一同冷却 1 游戏天。</GD_GroundConfirm>
+  <GD_GroundConfirm>确认发动{0}？\n\n{1}\n落点 {2} · 半径 {3} 格\n\n打击可能伤及友军和己方建筑。本次消耗 1 发共享弹药。两种对地武器将一同冷却 1 游戏天。</GD_GroundConfirm>
   <GD_GroundInvalid>编组、对地武器或地图状态已变化，打击已取消。</GD_GroundInvalid>
 </LanguageData>

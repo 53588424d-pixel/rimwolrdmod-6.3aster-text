@@ -3,7 +3,7 @@
   <WorldObjectDef>
     <defName>GD_CombatGroup_Object</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Six satellites share one orbital marker. Switch between laser and kinetic interception with 95% surface coverage. Manually engage missiles on standby or satellites in any mode. Interceptors share ammunition. Kinetic and orbital beam ground strikes share a separate one-day cooldown.</description>
+    <description>Six satellites share one orbital marker. Switch between laser and kinetic interception with 95% surface coverage. Manually engage missiles on standby or satellites in any mode. Ground strikes spend one round from the shared interceptor supply. Kinetic and orbital beam ground strikes share a separate one-day cooldown.</description>
     <worldObjectClass>GoldenDome.CombatGroup</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>

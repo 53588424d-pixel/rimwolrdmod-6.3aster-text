@@ -105,23 +105,7 @@ internal static class DefenseChecks
             Check(solo.Manual(true, 1, 0) && !solo.Manual(false, 1, 29) && solo.Manual(false, 1, 30),
                 "last surviving satellite still accepts orders at tick 30");
         }
-        var ground = new FireControl { Mode = FireMode.Salvo };
-        ground.Sync(true, 0);
-        Check(ground.StrikeMode == GroundWeapon.Kinetic && FireControl.KineticRadius == 32 &&
-            !ground.TryStrike(GroundWeapon.OrbitalLaser, 10) && ground.TryStrike(GroundWeapon.Kinetic, 10),
-            "stale aim does not consume the initial strike");
-        ground.StrikeMode = GroundWeapon.OrbitalLaser;
-        ground.Restore(1, 6);
-        Check(ground.Stock(6, 10) == 36 && ground.Manual(true, 6, 10) && ground.StrikeDelay(11) == 59999,
-            "ground and interceptor resources are independent");
-        Check(!ground.TryStrike(GroundWeapon.OrbitalLaser, 60009) && ground.TryStrike(GroundWeapon.OrbitalLaser, 60010)
-            && ground.StrikeDelay(60010) == 60000 && new FireControl().TryStrike(GroundWeapon.Kinetic, 60010),
-            "shared one-day deadline per group");
-        ground.StrikeMode = (GroundWeapon)99;
-        ground.Restore(1, 6);
-        Check(ground.StrikeMode == GroundWeapon.Kinetic && !ground.TryStrike(GroundWeapon.Kinetic, 60011),
-            "invalid mode recovery preserves deadline");
-        Console.WriteLine("PASS ground mode, stale selection, independent ammo, 60000-tick shared cooldown");
+        CheckGroundAmmo();
         var balanced = new FireControl();
         balanced.Sync(true, 0);
         for (int i = 0; i < 36; i++)
@@ -172,5 +156,50 @@ internal static class DefenseChecks
         mixed.Cancel();
         Check(mixed.Stock(4, 71) == 21, "damage removes capacity");
         Console.WriteLine("PASS six ready, 60-tick auto, 30-tick manual, 36 shared, pack reloads, 95% recheck, mixed fire");
+    }
+
+    private static void CheckGroundAmmo()
+    {
+        Check(FireControl.KineticRadius == 32, "kinetic radius");
+        foreach (bool limited in new[] { true, false })
+        foreach (var mode in Enum.GetValues<FireMode>())
+        foreach (var weapon in Enum.GetValues<GroundWeapon>())
+        {
+            var other = weapon == GroundWeapon.Kinetic ? GroundWeapon.OrbitalLaser : GroundWeapon.Kinetic;
+            var c = new FireControl { Mode = mode, StrikeMode = weapon };
+            c.Sync(limited, 10);
+            int full = limited ? 36 : 6;
+            Check(!c.TryStrike(other, 6, 10) && c.Stock(6, 10) == full && c.StrikeReadyAt == 0, "stale aim");
+            Check(c.TryStrike(weapon, 6, 10) && c.Stock(6, 10) == full - 1 && c.ManualAt == 0, "one shared round");
+            c.StrikeMode = other;
+            c.Restore(1, 6);
+            Check(!c.TryStrike(other, 6, 10) && c.Stock(6, 10) == full - 1 &&
+                c.Manual(true, 6, 10) && c.Stock(6, 10) == full - 2, "independent ground clock");
+            Check(!c.TryStrike(other, 6, 60009) && c.TryStrike(other, 6, 60010) &&
+                c.StrikeDelay(60010) == 60000, "one day shared across weapons");
+            c.StrikeMode = (GroundWeapon)99;
+            c.Restore(1, 6);
+            Check(c.StrikeMode == GroundWeapon.Kinetic && !c.TryStrike(GroundWeapon.Kinetic, 6, 60011),
+                "invalid mode preserves deadline");
+        }
+        var last = new FireControl { Mode = FireMode.Spread };
+        last.Slots[0].Target = 101;
+        last.Slots[0].FireAt = 20;
+        Check(last.TryStrike(GroundWeapon.Kinetic, 1, 10) && last.Stock(1, 39) == 0 && last.Stock(1, 40) == 1 &&
+            last.Locks(101) == 1 && last.Slots[0].FireAt == 40, "justice preserves lock, delays launch");
+        var busy = new FireControl();
+        Check(busy.Manual(false, 1, 10) && !busy.TryStrike(GroundWeapon.Kinetic, 1, 39) &&
+            busy.StrikeReadyAt == 0 && busy.TryStrike(GroundWeapon.Kinetic, 1, 40), "empty justice, no cooldown");
+        var pack = new FireControl { Balanced = true };
+        for (int i = 0; i < 5; i++) Check(pack.Manual(false, 1, 30 * i), "use five rounds");
+        Check(pack.TryStrike(GroundWeapon.Kinetic, 1, 150) && pack.Stock(1, 150) == 0 &&
+            pack.Slots[0].ReloadAt == 30150, "ground strike empties pack");
+        pack.Sync(true, 30150);
+        Check(pack.Manual(false, 1, 30150) && pack.StrikeDelay(30150) == 30000, "reload during ground cooldown");
+        var empty = new FireControl { Balanced = true };
+        for (int i = 0; i < 6; i++) Check(empty.Manual(false, 1, 30 * i), "use all rounds");
+        Check(!empty.TryStrike(GroundWeapon.Kinetic, 1, 180) && empty.StrikeReadyAt == 0,
+            "empty pack cannot borrow from lost satellites");
+        Console.WriteLine("PASS both ground weapons, all modes, shared debit, lock, empty stock, reload, one-day cooldown");
     }
 }

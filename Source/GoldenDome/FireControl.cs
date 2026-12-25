@@ -42,12 +42,21 @@ internal sealed class FireControl
 
     internal int StrikeDelay(int now) => Math.Max(0, StrikeReadyAt - now);
 
-    internal bool CanStrike(GroundWeapon selected, int now) =>
-        StrikeMode == selected && StrikeDelay(now) == 0;
-
-    internal bool TryStrike(GroundWeapon selected, int now)
+    internal bool TryStrike(GroundWeapon selected, int count, int now)
     {
-        if (!CanStrike(selected, now)) return false;
+        if (StrikeMode != selected || StrikeDelay(now) > 0) return false;
+        // Only the ammunition is shared. Ground fire has its own command clock.
+        if (Balanced)
+        {
+            if (!TakeRound(count, now)) return false;
+        }
+        else
+        {
+            var slot = ReadyChannel(count, now);
+            if (slot == null) return false;
+            slot.Until = now + ManualPeriod;
+            if (slot.Target >= 0) slot.FireAt = Math.Max(slot.FireAt, slot.Until);
+        }
         StrikeReadyAt = now + StrikeCooldown;
         return true;
     }
@@ -106,20 +115,22 @@ internal sealed class FireControl
         return available;
     }
 
+    private bool TakeRound(int count, int now)
+    {
+        Channel pack = null;
+        for (int i = 0; i < count; i++)
+        {
+            var option = Slots[i];
+            if (option.Rounds > 0 && (pack == null || option.Rounds < pack.Rounds)) pack = option;
+        }
+        if (pack == null) return false;
+        if (--pack.Rounds == 0) pack.ReloadAt = now + Reload;
+        return true;
+    }
+
     private bool Spend(Channel launcher, int count, int now, int interval)
     {
-        if (launcher.Until > now) return false;
-        if (Balanced)
-        {
-            Channel pack = null;
-            for (int i = 0; i < count; i++)
-            {
-                var option = Slots[i];
-                if (option.Rounds > 0 && (pack == null || option.Rounds < pack.Rounds)) pack = option;
-            }
-            if (pack == null) return false;
-            if (--pack.Rounds == 0) pack.ReloadAt = now + Reload;
-        }
+        if (launcher.Until > now || (Balanced && !TakeRound(count, now))) return false;
         launcher.Release();
         launcher.Until = now + interval;
         return true;
@@ -137,10 +148,8 @@ internal sealed class FireControl
         return Math.Max(0, Math.Max(ManualAt, next) - now);
     }
 
-    internal bool Manual(bool satellite, int count, int now)
+    private Channel ReadyChannel(int count, int now)
     {
-        if ((!satellite && Mode != FireMode.Standby) || ManualDelay(count, now) > 0) return false;
-        // A manual satellite order can take an automatic lock if there is no idle channel.
         Channel chosen = null;
         for (int i = 0; i < count; i++)
         {
@@ -149,6 +158,13 @@ internal sealed class FireControl
             chosen = slot;
             if (slot.Target < 0) break;
         }
+        return chosen;
+    }
+
+    internal bool Manual(bool satellite, int count, int now)
+    {
+        if ((!satellite && Mode != FireMode.Standby) || ManualDelay(count, now) > 0) return false;
+        var chosen = ReadyChannel(count, now);
         if (chosen == null || !Spend(chosen, count, now, ManualPeriod)) return false;
         ManualAt = now + ManualPeriod;
         return true;

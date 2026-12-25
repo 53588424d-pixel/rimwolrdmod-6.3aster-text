@@ -78,7 +78,7 @@
   <GD_JusticeInfo>Up to 6 ready shots. Each surviving member recovers its shot in 60 ticks after automatic fire or 30 after manual fire. No extra reload.</GD_JusticeInfo>
   <GD_Balanced>Slightly balanced</GD_Balanced>
   <GD_BalancedInfo>36 shots in six packs at full strength. Each empty pack of six reloads independently in 12 game hours. Each member lost removes one pack.</GD_BalancedInfo>
-  <GD_RulesShared>Interceptors share ammunition. Ground strikes have a separate cooldown. Automatic fire is spaced 60 ticks per member. Manual interceptions are spaced 30 ticks per group. Switching rules preserves balanced magazine progress.</GD_RulesShared>
+  <GD_RulesShared>Ground strikes cost one shared interceptor round and have a separate one-day cooldown. Automatic fire is spaced 60 ticks per member. Manual interceptions are spaced 30 ticks per group. Switching rules preserves balanced magazine progress.</GD_RulesShared>
   <GD_WeaponButton>Intercept · {0}</GD_WeaponButton>
   <GD_Kinetic>Kinetic</GD_Kinetic>
   <GD_Laser>Laser</GD_Laser>
@@ -97,12 +97,13 @@
   <GD_GroundKinetic>Kinetic</GD_GroundKinetic>
   <GD_GroundBeam>Orbital beam</GD_GroundBeam>
   <GD_GroundSwitch>Click to switch ground weapons without changing interception settings.\nKinetic impact covers a 64-cell diameter circle. Base damage falls from {0} at the center and ignores cover from walls.\nThe orbital power beam has a 15-cell radius, lasts {1} ticks and can start fires.</GD_GroundSwitch>
-  <GD_GroundDesc>{0} · {1} · Radius {2} cells\nChoose a loaded map, aim and confirm. Both strikes bypass interception and share a one-day cooldown. No interceptor ammunition is spent. Friendly fire is possible.</GD_GroundDesc>
+  <GD_GroundDesc>{0} · {1} · Radius {2} cells\nClick a loaded map on the globe, aim and confirm. Both strikes bypass interception, cost one shared round and share a one-day cooldown. Friendly fire is possible.</GD_GroundDesc>
   <GD_GroundStatus>Ground · {0} · {1}</GD_GroundStatus>
-  <GD_GroundChoose>{0} · Select a loaded map</GD_GroundChoose>
+  <GD_GroundChoose>{0} · Click a loaded map on the globe</GD_GroundChoose>
   <GD_GroundMap>{0} · Tile {1} · Map #{2}</GD_GroundMap>
-  <GD_GroundNoMap>No eligible map is loaded. Pocket maps cannot be targeted.</GD_GroundNoMap>
+  <GD_GroundNoMap>No loaded non-pocket map here. Select another tile or right-click to cancel.</GD_GroundNoMap>
+  <GD_GroundEmpty>No shared ammunition available. Wait for an interceptor round to replenish.</GD_GroundEmpty>
   <GD_GroundAim>{0} · Radius {1} cells\nLeft-click to aim, right-click to cancel</GD_GroundAim>
-  <GD_GroundConfirm>Launch ground strike ({0})?\n\n{1}\nTarget {2} · Radius {3} cells\n\nFriendly units and buildings can be hit. Both ground weapons in this group will be unavailable for one day.</GD_GroundConfirm>
+  <GD_GroundConfirm>Launch ground strike ({0})?\n\n{1}\nTarget {2} · Radius {3} cells\n\nFriendly units and buildings can be hit. This costs one shared round. Both ground weapons in this group will be unavailable for one day.</GD_GroundConfirm>
   <GD_GroundInvalid>The group, weapon or map changed. Ground strike canceled.</GD_GroundInvalid>
 </LanguageData>
