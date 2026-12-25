@@ -8,7 +8,7 @@
   <GD_ViewDesc>Inspect surviving satellites and orbital status.</GD_ViewDesc>
   <GD_Retire>Retire group</GD_Retire>
   <GD_RetireDesc>Permanently remove this entire satellite group.</GD_RetireDesc>
-  <GD_Confirm>Retire {0}? All {1} remaining satellites will be lost.</GD_Confirm>
+  <GD_Confirm>Retire {0}? All {1} remaining satellites will be lost. All missiles and pending orders will also be lost.</GD_Confirm>
   <GD_Details>Operator · {0}\n95% coverage. Automatic missile defense requires detection. Satellites are manual only.\nBoth weapons share ammunition. Manual interception interval 30 ticks.</GD_Details>
   <GD_Hit>{0} lost one satellite. {1}/{2} remain in orbit.</GD_Hit>
   <GD_TestHit>DEV: Simulate hit</GD_TestHit>
@@ -106,4 +106,34 @@
   <GD_GroundAim>{0} · Radius {1} cells\nLeft-click to aim, right-click to cancel</GD_GroundAim>
   <GD_GroundConfirm>Launch ground strike ({0})?\n\n{1}\nTarget {2} · Radius {3} cells\n\nFriendly units and buildings can be hit. This costs one shared round. Both ground weapons in this group will be unavailable for one day.</GD_GroundConfirm>
   <GD_GroundInvalid>The group, weapon or map changed. Ground strike canceled.</GD_GroundInvalid>
+  <GD_MagazineStatus>Missiles {0}/{1}</GD_MagazineStatus>
+  <GD_AssemblyDue>Pending {0} · Next in {1}</GD_AssemblyDue>
+  <GD_MissileReady>{0} completed assembly. {1} missiles ready.</GD_MissileReady>
+  <GD_OrbitalAssemble>Assemble</GD_OrbitalAssemble>
+  <GD_OrbitalLaunch>Launch</GD_OrbitalLaunch>
+  <GD_OrbitalLaunchDesc>Select a missile. Strategic targets use the globe. Tactical targets require a loaded non-pocket map. Missiles can be intercepted and use their own inventory.</GD_OrbitalLaunchDesc>
+  <GD_OrbitalAssembleDesc>Choose a base, body and warhead. Powered orbital trade beacons supply materials. Each group holds six missiles and assembles one per hour.</GD_OrbitalAssembleDesc>
+  <GD_LaunchConfirm>Launch from {0}?\n\n{1}\nTarget tile or map · {2}\n\nThis spends one missile. A launch cannot be recalled and may cause friendly fire.</GD_LaunchConfirm>
+  <GD_LaunchInvalid>Group, missile or target unavailable or out of range. No missile spent.</GD_LaunchInvalid>
+  <GD_Launched>{0} launched {1}.</GD_Launched>
+  <GD_NoStock>No missiles ready. Open Assemble to check progress or place an order.</GD_NoStock>
+  <GD_AimMissile>Select target</GD_AimMissile>
+  <GD_Strategic>Strategic · World</GD_Strategic>
+  <GD_Tactical>Tactical · Loaded map</GD_Tactical>
+  <GD_MissileRange>Range {0}–{1} tiles</GD_MissileRange>
+  <GD_AssemblyBusy>Assembling {0} ({1})\n{2} remaining, one per game hour. Materials paid. Close this window to continue assembly.</GD_AssemblyBusy>
+  <GD_AssemblyFull>Storage full. Launch a missile to free a slot.</GD_AssemblyFull>
+  <GD_NoHome>No loaded player base available.</GD_NoHome>
+  <GD_NoRecipe>No compatible pair available. Research an IRBM missile body and a compatible tactical or strategic warhead.</GD_NoRecipe>
+  <GD_SupplyBase>Supply · {0}</GD_SupplyBase>
+  <GD_BeaconHint>Uses allowed items within powered orbital trade beacons.</GD_BeaconHint>
+  <GD_Body>Missile body</GD_Body>
+  <GD_Warhead>Compatible warhead</GD_Warhead>
+  <GD_MaterialTotals>Batch materials · Available / required</GD_MaterialTotals>
+  <GD_AssemblyTime>Batch time · {0} game hours. Materials are spent at confirmation.</GD_AssemblyTime>
+  <GD_Order>Start assembly</GD_Order>
+  <GD_Shortage>Insufficient supplies</GD_Shortage>
+  <GD_AssemblyConfirm>Assemble {0} ({1}) × {2}?\n\nSupply base · {3}\nAll listed materials will be spent now. Orders are final. Losing or retiring this group destroys its inventory and pending orders.</GD_AssemblyConfirm>
+  <GD_OrderAccepted>{0} received supplies and began assembling {1} missiles.</GD_OrderAccepted>
+  <GD_OrderFailed>Cannot assemble. Check beacon power, materials and storage.</GD_OrderFailed>
 </LanguageData>

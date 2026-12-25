@@ -20,7 +20,7 @@ class VerifyHits
         AssemblyLoadContext.Default.Resolving += (context, name) =>
         {
             string file = roots.Select(root => Path.Combine(root, name.Name + ".dll")).FirstOrDefault(File.Exists);
-            // Legacy type forwarders are provided by the test project only.
+            // Forwarders are for compilation and this offline process only.
             return file == null ? null : context.LoadFromAssemblyPath(Path.GetFullPath(file));
         };
         DefenseChecks.Run();
@@ -63,6 +63,7 @@ class VerifyHits
         ContentChecks.Run(mods, defs);
         CheckGroundStrike(assembly);
         var irbm = Assembly.Load("IRBM");
+        MagazineChecks.Run(assembly, irbm);
         foreach (var warheadXml in defs.Elements("IRBM.MissileWarheadDef"))
         {
             var target = warheadXml.Descendants("satelliteWorldObjectDef").Single().Value;

@@ -18,6 +18,8 @@ public sealed partial class CombatGroup : WorldObject_Satellite
         base.ExposeData();
         Scribe_Values.Look(ref remaining, "gdRemainingMembers", GroupIntegrity.Capacity, true);
         SaveDefense();
+        Scribe_Deep.Look(ref magazine, "gdOrbitalMagazine");
+        magazine ??= new OrbitalMagazine();
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
             remaining = Math.Clamp(remaining, 1, GroupIntegrity.Capacity);
     }
@@ -48,13 +50,15 @@ public sealed partial class CombatGroup : WorldObject_Satellite
         yield return ManualCommand(true);
         yield return GroundStrikeCommand();
         yield return StrikeModeCommand();
+        yield return MagazineCommand(false);
+        yield return MagazineCommand(true);
         yield return new Command_Action
         {
             defaultLabel = "GD_View".Translate(),
             defaultDesc = "GD_ViewDesc".Translate(),
             icon = ContentFinder<Texture2D>.Get("UI/Icons/GD_CombatGroup"),
             action = () => Find.WindowStack.Add(new Dialog_MessageBox(
-                Status() + "\n" + StrikeStatus() + ChannelDetails() + "\n\n" + "GD_Details".Translate(Faction.Name), title: Label))
+                Status() + "\n" + StrikeStatus() + "\n" + MagazineStatus() + ChannelDetails() + "\n\n" + "GD_Details".Translate(Faction.Name), title: Label))
         };
         yield return new Command_Action
         {

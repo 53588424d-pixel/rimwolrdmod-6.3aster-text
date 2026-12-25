@@ -28,14 +28,17 @@ public sealed partial class InterceptorIndex
     {
         base.WorldComponentTick();
         int now = Find.TickManager.TicksGame;
+        if (now % 600 == 0) PruneOrigins();
         if (groups.Count == 0 || now % FireControl.Interval != 0) return;
         var player = Faction.OfPlayer;
         if (player == null) return;
         active.Clear();
         foreach (var group in groups)
         {
-            if (group.Destroyed || !world.worldObjects.Contains(group) ||
-                group.Faction != player || !group.Tile.Valid || group.Control.Mode == FireMode.Standby)
+            bool valid = !group.Destroyed && world.worldObjects.Contains(group) &&
+                group.Faction == player && group.Tile.Valid;
+            if (valid) group.UpdateMagazine(now);
+            if (!valid || group.Control.Mode == FireMode.Standby)
             {
                 group.Control.Cancel();
                 continue;

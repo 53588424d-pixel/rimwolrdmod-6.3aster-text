@@ -1,0 +1,96 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using HarmonyLib;
+
+internal static class MagazineChecks
+{
+    private static void Check(bool value, string what)
+    {
+        if (!value) throw new InvalidOperationException("Orbital magazine: " + what);
+    }
+
+    internal static void Run(Assembly mod, Assembly irbm)
+    {
+        var game = Assembly.Load("Assembly-CSharp");
+        var supply = mod.GetType("GoldenDome.OrbitalSupply", true);
+        var adapter = mod.GetType("GoldenDome.CombatGroup+LaunchSession", true);
+        Check(irbm.GetType("IRBM.IIRBMLauncher", true).IsAssignableFrom(adapter), "IRBM targeting adapter");
+        Check(!mod.GetReferencedAssemblies().Any(a => a.Name == "UnityEngine.CoreModule"), "forwarder leaked");
+
+        object Blank(Assembly a, string type) => RuntimeHelpers.GetUninitializedObject(a.GetType(type, true));
+        void Set(object obj, string name, object value) => AccessTools.Field(obj.GetType(), name).SetValue(obj, value);
+        object Get(object obj, string name) => AccessTools.Field(obj.GetType(), name).GetValue(obj);
+        object RunSupply(string method, params object[] args) => AccessTools.Method(supply, method).Invoke(null, args);
+        IList List(Type t) => (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(t));
+
+        object steel = Blank(game, "Verse.ThingDef"), fuel = Blank(game, "Verse.ThingDef");
+        Set(steel, "defName", "Steel");
+        Set(fuel, "defName", "Chemfuel");
+        var body = Blank(irbm, "IRBM.MissileBodyDef");
+        var head = Blank(irbm, "IRBM.MissileWarheadDef");
+        var missile = Blank(irbm, "IRBM.LoadedMissile");
+        Set(missile, "bodyDef", body);
+        Set(missile, "warheadDef", head);
+        var payloads = (IList)Activator.CreateInstance(AccessTools.Field(head.GetType(), "payloadComps").FieldType);
+        Set(head, "payloadComps", payloads);
+        foreach (var kind in new[] { "Tactical", "Strategic", "AntiAir", "Satellite" })
+        {
+            payloads.Clear();
+            payloads.Add(Blank(irbm, "IRBM.WorldObjectCompProperties_" + kind + "Payload"));
+            Check((bool)RunSupply("GroundPayload", head) == (kind is "Tactical" or "Strategic"), kind);
+        }
+
+        var costType = game.GetType("Verse.ThingDefCountClass", true);
+        object Cost(object def, int amount)
+        {
+            var result = RuntimeHelpers.GetUninitializedObject(costType);
+            Set(result, "thingDef", def);
+            Set(result, "count", amount);
+            return result;
+        }
+        var first = List(costType);
+        first.Add(Cost(steel, 6));
+        first.Add(Cost(fuel, 3));
+        var second = List(costType);
+        second.Add(Cost(steel, 2));
+        Set(body, "costList", first);
+        Set(head, "costList", second);
+        var bill = (IDictionary)RunSupply("Bill", body, head, 2);
+        Check(bill.Count == 2 && (int)bill[steel] == 16 && (int)bill[fuel] == 6, "merged batch bill");
+        var stacks = List(game.GetType("Verse.Thing", true));
+        object Stack(int id, object def, int count)
+        {
+            var item = Blank(game, "Verse.ThingWithComps");
+            Set(item, "def", def);
+            Set(item, "stackCount", count);
+            Set(item, "thingIDNumber", id);
+            return item;
+        }
+        var a = Stack(1, steel, 10);
+        stacks.Add(a);
+        stacks.Add(a);
+        stacks.Add(Stack(2, fuel, 6));
+        Check(RunSupply("Plan", bill, stacks) == null && (int)Get(a, "stackCount") == 10,
+            "overlapping beacons do not cover shortage");
+        stacks.Add(Stack(3, steel, 25));
+        var plan = (IList)RunSupply("Plan", bill, stacks);
+        Check(plan.Count == 3 && (int)Get(plan[2], "Item2") == 6, "partial final stack");
+        var magazine = Activator.CreateInstance(mod.GetType("GoldenDome.OrbitalMagazine", true));
+        bool Act(string method, params object[] args) =>
+            (bool)AccessTools.Method(magazine.GetType(), method).Invoke(magazine, args);
+        var ready = (IList)Get(magazine, "Ready");
+        Check(!Act("Schedule", missile, 7, 0) && Act("Schedule", missile, 6, 1) &&
+            !Act("Schedule", missile, 1, 2), "capacity and duplicate orders");
+        Check(!Act("Advance", 2500) && Act("Advance", 2501) && ready.Count == 1 &&
+            !Act("Advance", 2501) && Act("Advance", 15001) && ready.Count == 6, "one hour per item");
+        Check(!ReferenceEquals(ready[0], ready[1]) && Get(ready[0], "bodyDef") == body &&
+            Get(ready[0], "warheadDef") == head && !Act("CanOrder", 1), "independent inventory");
+        ready.RemoveAt(0);
+        Check(Act("CanOrder", 1) && !Act("CanOrder", 2), "slot reused after launch");
+        Console.WriteLine("PASS IRBM launcher interface, payload filters, batch bill, overlap, partial stack, timed inventory");
+    }
+}

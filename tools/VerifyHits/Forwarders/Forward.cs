@@ -1,4 +1,4 @@
-// Offline IL verification only. The 1.7 loader normally resolves IRBM's legacy Unity references.
+// Build and verification only. Never ship this assembly. The 1.7 loader normally resolves IRBM's legacy Unity references.
 using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(UnityEngine.Camera))]
 [assembly: TypeForwardedTo(typeof(UnityEngine.Color))]

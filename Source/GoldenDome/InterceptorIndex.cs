@@ -15,6 +15,7 @@ public sealed partial class InterceptorIndex : WorldComponent
     public override void FinalizeInit(bool fromLoad)
     {
         base.FinalizeInit(fromLoad);
+        RestoreOrigins();
         shots.Clear();
         groups.Clear();
         foreach (var obj in world.worldObjects.AllWorldObjects)

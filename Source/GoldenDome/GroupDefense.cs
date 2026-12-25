@@ -22,6 +22,7 @@ public sealed partial class CombatGroup
 
     public override void PostRemove()
     {
+        launchSession?.CancelTargeting();
         Control.Cancel();
         Find.World?.GetComponent<InterceptorIndex>()?.RemoveGroup(this);
         base.PostRemove();

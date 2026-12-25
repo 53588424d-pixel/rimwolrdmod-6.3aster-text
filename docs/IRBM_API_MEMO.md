@@ -3,6 +3,12 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.10 · 轨道装配与 IRBM 原生瞄准
+
+2026-12-25，本机 1.7.5041，ilspycmd 定向核对 IRBM.dll 与 Assembly-CSharp.dll。Dialog_AssembleMissile 和 Dialog_LaunchConfig 均要求 List<Building_MissileSilo>。装配页按已完成的非空研究列表筛选弹体与弹头，有 compatibleWarheads 时取交集。按两份 costList 合并同类材料再乘批量。Building_OrbitalTradeBeacon.AllPowered 枚举殖民地通电信标。Thing.SplitOff 在拆出整堆时将原物品移出地图。
+
+IRBM.IIRBMLauncher 可由非建筑实现。IRBM_TargetingUtility.StartStrategicTargeting 与 StartTacticalWorldTargeting 使用 launcher.DrawPos、LaunchSequenceEntry 和 QueuedTargets。选完调用 TargetNext，战术模式可切入已加载地图。用 CheckTargetingCanceled 回收取消的瞄准。RealLaunch 在把 WorldObject_Missile 加入世界前设置 MissileComp.bodyDef、warheadDef 和目标数据，PostAdd 据此初始化。cachedStartVec 不随原版 ExposeData 保存，卫星起点需另存。战术伤害上下文可从导弹本身读取阵营。卫星不是 Thing，launcher 保持空值，需实机复测子 Mod 的归属处理。
+
 ## V0.0.9 · 星球选图与轨道补给调研
 
 2026-12-25，本机 1.7.5041，以 ilspycmd 定向核对。IRBM.WorldObject_Satellite.StartBombardmentTargeting 使用 RimWorld.WorldTargeter.BeginTargeting，允许选地块。优先取 GlobalTargetInfo.WorldObject 中的 MapParent，否则查 Find.WorldObjects.MapParentAt(target.Tile)。仅 HasMap 且非 IsPocketMap 时进入本地选点。回调返回 false 可继续选图。

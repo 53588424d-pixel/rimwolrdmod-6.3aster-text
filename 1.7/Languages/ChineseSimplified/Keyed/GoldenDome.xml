@@ -8,7 +8,7 @@
   <GD_ViewDesc>查看编组剩余卫星数量和运行状态。</GD_ViewDesc>
   <GD_Retire>主动退役</GD_Retire>
   <GD_RetireDesc>永久移除该编组的所有在轨卫星。</GD_RetireDesc>
-  <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。</GD_Confirm>
+  <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。 成品导弹和未完成订单也将丢失。</GD_Confirm>
   <GD_Details>所属派系　{0}\n覆盖 95% · 自动反导需探测。卫星仅手动拦截。\n激光与动能共用弹药。手动拦截间隔 30 Tick。</GD_Details>
   <GD_Hit>{0} 损失一颗卫星，剩余 {1} / {2} 颗。</GD_Hit>
   <GD_TestHit>开发：模拟受击</GD_TestHit>
@@ -106,4 +106,34 @@
   <GD_GroundAim>{0} · 半径 {1} 格\n左键选择落点，右键取消</GD_GroundAim>
   <GD_GroundConfirm>确认发动{0}？\n\n{1}\n落点 {2} · 半径 {3} 格\n\n打击可能伤及友军和己方建筑。本次消耗 1 发共享弹药。两种对地武器将一同冷却 1 游戏天。</GD_GroundConfirm>
   <GD_GroundInvalid>编组、对地武器或地图状态已变化，打击已取消。</GD_GroundInvalid>
+  <GD_MagazineStatus>导弹库存 {0} / {1}</GD_MagazineStatus>
+  <GD_AssemblyDue>待装配 {0} 枚 · 下一枚还需 {1}</GD_AssemblyDue>
+  <GD_MissileReady>{0} 已有新导弹入库，现有 {1} 枚。</GD_MissileReady>
+  <GD_OrbitalAssemble>装配导弹</GD_OrbitalAssemble>
+  <GD_OrbitalLaunch>发射导弹</GD_OrbitalLaunch>
+  <GD_OrbitalLaunchDesc>选择一枚成品导弹。战略弹头在世界地图选点，战术弹头需已加载的普通地图。导弹可能被拦截，独立于对地打击冷却和拦截弹药。</GD_OrbitalLaunchDesc>
+  <GD_OrbitalAssembleDesc>选择供料基地、弹体和弹头。使用通电轨道交易信标覆盖内的物资，每群可存 6 枚，每枚装配 1 小时。</GD_OrbitalAssembleDesc>
+  <GD_LaunchConfirm>确认从「{0}」发射导弹？\n\n{1}\n目标地块或地图　{2}\n\n将消耗 1 枚成品导弹。发射后无法撤回，可能伤及友军。</GD_LaunchConfirm>
+  <GD_LaunchInvalid>编组或导弹不可用，目标地图无效或已超出射程。未扣除库存。</GD_LaunchInvalid>
+  <GD_Launched>{0} 已发射 {1}。</GD_Launched>
+  <GD_NoStock>暂无成品导弹。可在「装配导弹」中查看进度或创建订单。</GD_NoStock>
+  <GD_AimMissile>选择目标</GD_AimMissile>
+  <GD_Strategic>战略 · 世界地图</GD_Strategic>
+  <GD_Tactical>战术 · 已加载地图</GD_Tactical>
+  <GD_MissileRange>射程 {0}–{1} 地块</GD_MissileRange>
+  <GD_AssemblyBusy>装配中　{0}（{1}）\n本批剩余 {2} 枚，每游戏小时完成一枚。已扣除本批物资。可关闭窗口，装配将自动继续。</GD_AssemblyBusy>
+  <GD_AssemblyFull>库存已满。请先发射一枚导弹。</GD_AssemblyFull>
+  <GD_NoHome>没有可供料的已加载玩家基地。</GD_NoHome>
+  <GD_NoRecipe>暂无可装配的组合。请先完成 IRBM 的弹体和兼容战术或战略弹头研究。</GD_NoRecipe>
+  <GD_SupplyBase>供料 · {0}</GD_SupplyBase>
+  <GD_BeaconHint>仅使用通电轨道交易信标内允许取用的物资。</GD_BeaconHint>
+  <GD_Body>选择弹体</GD_Body>
+  <GD_Warhead>选择兼容弹头</GD_Warhead>
+  <GD_MaterialTotals>整批材料　可用 / 需要</GD_MaterialTotals>
+  <GD_AssemblyTime>批量装配　预计 {0} 游戏小时。确认后一次扣料。</GD_AssemblyTime>
+  <GD_Order>开始装配</GD_Order>
+  <GD_Shortage>信标物资不足</GD_Shortage>
+  <GD_AssemblyConfirm>装配 {0}（{1}）共 {2} 枚？\n\n供料基地　{3}\n将立即扣除本批所列全部物资。订单无法撤销，卫星群退役或被摧毁时，库存和未完成订单会一并丢失。</GD_AssemblyConfirm>
+  <GD_OrderAccepted>{0} 已收到物资，开始装配 {1} 枚导弹。</GD_OrderAccepted>
+  <GD_OrderFailed>当前无法装配，请检查信标供电、可用物资和库存。</GD_OrderFailed>
 </LanguageData>
