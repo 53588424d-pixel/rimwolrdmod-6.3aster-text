@@ -2,7 +2,8 @@
 param(
     [string]$SteamApps = (Join-Path ${env:ProgramFiles(x86)} 'Steam\steamapps'),
     [string]$GameDir = (Join-Path $SteamApps 'common\RimWorld'),
-    [string]$WorkshopDir = (Join-Path $SteamApps 'workshop\content\294100')
+    [string]$WorkshopDir = (Join-Path $SteamApps 'workshop\content\294100'),
+    [ValidateSet('Test','FirstUpload','Update')][string]$Mode = 'Test'
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -37,21 +38,6 @@ try {
             ([regex]::Matches($zh.$key,'\{\d+\}').ForEach({ $_.Value }) -join ',')) { throw "Mismatched arguments $key" }
     }
 
-    $version = ([xml](Get-Content About/About.xml -Raw)).ModMetaData.modVersion
-    $null = New-Item -ItemType Directory -Force -Path artifacts
-    $path = Join-Path $PWD "artifacts/IRBM_GoldenDome-$version.zip"
-    $files = @('About/About.xml','LoadFolders.xml','1.7/Assemblies/GoldenDome.dll')
-    $files += Get-ChildItem -Recurse -File -Path '1.7/Defs','1.7/Patches','1.7/Languages','1.7/Textures','Terra/Defs','Terra/Languages','Terra/Patches' |
-        Where-Object { $_.Extension -in '.xml','.png' } |
-        ForEach-Object { [IO.Path]::GetRelativePath($PWD.Path, $_.FullName).Replace('\','/') }
-    $stage = Join-Path $PWD ("artifacts/" + [guid]::NewGuid().ToString() + ".zip")
-    $zip = [IO.Compression.ZipFile]::Open($stage, 'Create')
-    try {
-        foreach ($file in $files) {
-            if ($file.EndsWith('.xml')) { $null = [xml](Get-Content -Raw -LiteralPath $file) }
-            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Resolve-Path $file).Path, "IRBM_GoldenDome/$file")
-        }
-    } finally { $zip.Dispose() }
-    [IO.File]::Move($stage,$path,$true)
-    Write-Output "PASS $($files.Count) package files, $path"
+    . "$PSScriptRoot/WorkshopPackage.ps1"
+    New-RimPackage -Root $PWD.Path -Game $game -Mode $Mode
 } finally { Pop-Location }

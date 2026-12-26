@@ -3,7 +3,7 @@
   <name>边缘穹顶计划 | Rim Dome Project</name>
   <author>53588424d-pixel</author>
   <packageId>bailong.irbm.goldendome</packageId>
-  <modVersion>0.0.23</modVersion>
+  <modVersion>0.0.24</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li>
@@ -27,13 +27,13 @@
     <li>local.irbm.aaoverhaul</li>
     <li>local.irbm.ciwsunlock</li>
   </loadAfter>
-  <description>V0.0.23 · 本模组为 IRBM 1.7 扩展天基反导、红外预警与轨道打击体系。科技线承接「轨道打击」：先完成「轨道拦截技术准备」，部署低轨「预警卫星」与「试验-33号」验证监测和单星拦截；再推进「高轨同步轨道卫星系统」与「边缘穹顶计划」，部署可定点悬停、每日转移一次的「试验-33号（高轨同步型）」与六星「穹顶卫星打击群」。
+  <description>V0.0.24 · 本模组为 IRBM 1.7 扩展天基反导、红外预警与轨道打击体系。科技线承接「轨道打击」：先完成「轨道拦截技术准备」，部署低轨「预警卫星」与「试验-33号」验证监测和单星拦截；再推进「高轨同步轨道卫星系统」与「边缘穹顶计划」，部署可定点悬停、每日转移一次的「试验-33号（高轨同步型）」与六星「穹顶卫星打击群」。
 • 预警卫星：脱离地面雷达提供全星二级导弹识别、剩余弹道标示，并通过「全域目标」定位导弹、卫星及兼容空中目标。
 • 试验-33号（普通/高轨）：手动发射动能拦截弹追击任意派系的导弹或兼容飞机，每星备弹 6 发，首发后 12 小时补满，期间继续发射不重置计时。直接打击卫星独立冷却 3 天。
 • 穹顶卫星打击群：六星高轨编组，覆盖 95% 星球面积，可在动能与高能激光间切换，所有模式下均优先自卫，常规反导优先拦截已识别核弹头，反卫星限手动；支持对地动能/轨道激光打击，并可经通电轨道交易信标在轨装配并发射战术、战略和防空导弹，兼容可选的冥王。
 • 兼容与维护：可选适配《地球科技 2》与《末日天穹》，支持机群预警、护航与敌机拦截。「空天航母空间站」仅在启用《地球科技 2》时加载；受损的穹顶与航母均可在「查看状态」中通过交易信标供料修理；在 Mod 设置中可切换正义模式或稍微平衡模式。
 
-V0.0.23 · Expands IRBM 1.7 with space-based missile defense, infrared early warning, and orbital strike platforms. Following Orbital Strike, research Orbital Interception Preparations to deploy the low-orbit Early Warning Satellite and Shiyan-33, then advance through High-Orbit Synchronous Satellite Systems and the Rim Dome Project for synchronous station-keeping platforms that can transfer once per day.
+V0.0.24 · Expands IRBM 1.7 with space-based missile defense, infrared early warning, and orbital strike platforms. Following Orbital Strike, research Orbital Interception Preparations to deploy the low-orbit Early Warning Satellite and Shiyan-33, then advance through High-Orbit Synchronous Satellite Systems and the Rim Dome Project for synchronous station-keeping platforms that can transfer once per day.
 • Early Warning Satellite: Global Level-2 missile identification without ground radar, cyan trajectory overlays, and Global Tracks for missiles, satellites, and supported air contacts.
 • Shiyan-33 (LEO / Synchronous): Manual kinetic interception against missiles or supported aircraft of any faction. Each satellite carries six rounds and reloads the full magazine 12 hours after the first shot. Direct anti-satellite strikes have a separate three-day cooldown.
 • Dome Satellite Strike Group: Six-satellite synchronous constellation with 95% coverage, switchable kinetic/laser defense (self-defense in all modes, then nuclear priority), manual anti-satellite fire, kinetic or orbital beam ground strikes, and beacon-supplied orbital tactical, strategic and anti-air missiles including optional HADES.

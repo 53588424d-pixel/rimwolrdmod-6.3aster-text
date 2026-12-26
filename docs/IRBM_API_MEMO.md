@@ -3,6 +3,13 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.24 · GD-X14 工坊上传边界
+
+本机 RimWorld 1.7.5041 rev1065 定向检查 `Verse.Steam.Workshop`、`Verse.ModMetaData`、`Verse.ModLoadFolders` 和 `RimWorld.Page_ModsConfig`。开发者模式下，Steam 已初始化时可在本地 Mod 的「更多操作」中上传。创建时写入 `About/PublishedFileId.txt`，存在有效编号时按该编号更新。游戏会检查 LoadFolders 引用的目录是否存在，包括条件目录。
+
+- 创建和更新都会提交标题，只有创建时提交简介。页面上另写的介绍在该版本更新时保留。上传内容取自本地 Mod 文件夹或游戏生成的暂存目录。
+- 找不到 `About/Preview.png` 时游戏记录警告并跳过封面。预检可提示，不因缺图阻止本轮技术打包。脚本不调用 Steam，不替换安装目录。
+
 ## V0.0.23 · GD-X13 在途弹道与防空改锁
 
 - 本机 IRBM 1.7 的 `WorldObjectComp_Missile.PostExposeData` 在 PostLoadInit 调用私有无参 `void PrecomputeArcLength()`。未保存的 `cachedStartVec` 此时可能按地表恢复。还原轨道起点并使 `cachedSphericalDistance` 失效后，重新调用此方法会通过 `TotalSphericalDistance` 刷新高度差、弧长表及分段数据。仅处理本模组记录的非防空弹，保留射程比例、已飞距离和阶段，不重跑 InitializeFlight。
