@@ -69,6 +69,7 @@ class VerifyHits
         CheckGroundStrike(assembly);
         var irbm = Assembly.Load("IRBM");
         MagazineChecks.Run(assembly, irbm);
+        RepairChecks.Run(assembly, irbm, defs);
         CompatibilityChecks.Catalog(mods, assembly, irbm);
         foreach (var warheadXml in defs.Elements("IRBM.MissileWarheadDef"))
         {

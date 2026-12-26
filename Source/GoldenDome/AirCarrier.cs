@@ -8,11 +8,18 @@ using Verse;
 
 namespace GoldenDome;
 
-public sealed partial class AirCarrier : DomeSatellite
+public sealed partial class AirCarrier : RepairableSatellite
 {
     internal override bool UsesSyncOrbit => true;
     public override string Label => $"{base.Label} #{ID:D2}";
-    private int hull = 3;
+    private const int HullCapacity = 3;
+    private int hull = HullCapacity;
+    internal override string PayloadId => "GD_Warhead_AirCarrier";
+    internal override int Integrity => hull;
+    internal override int IntegrityLimit => HullCapacity;
+    internal override string StatusReport() => GetInspectString();
+    protected override void RestoreIntegrity(int level) => hull = level;
+
     internal bool AbsorbHit()
     {
         if (Destroyed || hull <= 0) return true;
@@ -34,8 +41,8 @@ public sealed partial class AirCarrier : DomeSatellite
     public override void ExposeData()
     {
         base.ExposeData();
-        Scribe_Values.Look(ref hull, "gdHull", 3);
-        if (Scribe.mode == LoadSaveMode.PostLoadInit) hull = Math.Clamp(hull, 1, 3);
+        Scribe_Values.Look(ref hull, "gdHull", HullCapacity);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit) hull = Math.Clamp(hull, 1, HullCapacity);
         if (Scribe.mode == LoadSaveMode.Saving)
         {
             if (!Away) { wing = null; battleGroup = null; }
@@ -133,6 +140,7 @@ public sealed partial class AirCarrier : DomeSatellite
                     yield return Button("GD_LaunchWing", Launch, Moving || !HasSyncOrbit ? "GD_NeedAnchor" : null);
             }
         }
+        yield return StatusCommand();
         yield return Button("GD_RetireStation", () => Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
             "GD_ConfirmStation".Translate(Label), () => { if (Owned && !Away) Destroy(); }, destructive: true)),
             TransferBlock);

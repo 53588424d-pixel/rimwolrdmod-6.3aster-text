@@ -23,8 +23,12 @@
     <researchPrerequisites><li>GD_RimDomeProject</li></researchPrerequisites>
     <uiIconPath>UI/Icons/GD_CombatGroup</uiIconPath>
     <costList>
-      <Plasteel>150</Plasteel>
-      <ComponentSpacer>12</ComponentSpacer>
+      <Plasteel>600</Plasteel>
+      <Uranium>120</Uranium>
+      <ComponentSpacer>50</ComponentSpacer>
+      <ComponentIndustrial>30</ComponentIndustrial>
+      <AIPersonaCore>1</AIPersonaCore>
+      <OrbitalTargeterPowerBeam>1</OrbitalTargeterPowerBeam>
     </costList>
     <payloadComps>
       <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
@@ -55,8 +59,9 @@
     <researchPrerequisites><li>GD_OrbitalInterceptionPrep</li></researchPrerequisites>
     <uiIconPath>UI/Icons/GD_Shiyan33</uiIconPath>
     <costList>
-      <Plasteel>90</Plasteel>
-      <ComponentSpacer>7</ComponentSpacer>
+      <Plasteel>130</Plasteel>
+      <Uranium>30</Uranium>
+      <ComponentSpacer>15</ComponentSpacer>
     </costList>
     <payloadComps>
       <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
@@ -87,8 +92,9 @@
     <researchPrerequisites><li>GD_OrbitalInterceptionPrep</li></researchPrerequisites>
     <uiIconPath>UI/Icons/GD_WarningSat</uiIconPath>
     <costList>
-      <Plasteel>70</Plasteel>
-      <ComponentSpacer>5</ComponentSpacer>
+      <Plasteel>160</Plasteel>
+      <Uranium>30</Uranium>
+      <ComponentSpacer>20</ComponentSpacer>
     </costList>
     <payloadComps>
       <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
@@ -119,8 +125,9 @@
     <researchPrerequisites><li>GD_SynchronousOrbit</li></researchPrerequisites>
     <uiIconPath>UI/Icons/GD_Shiyan33</uiIconPath>
     <costList>
-      <Plasteel>90</Plasteel>
-      <ComponentSpacer>7</ComponentSpacer>
+      <Plasteel>160</Plasteel>
+      <Uranium>30</Uranium>
+      <ComponentSpacer>20</ComponentSpacer>
     </costList>
     <payloadComps>
       <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
@@ -187,8 +194,10 @@
     </researchPrerequisites>
     <uiIconPath>UI/Icons/GD_AirCarrier</uiIconPath>
     <costList>
-      <Plasteel>200</Plasteel>
-      <ComponentSpacer>16</ComponentSpacer>
+      <Plasteel>400</Plasteel>
+      <Uranium>120</Uranium>
+      <ComponentSpacer>60</ComponentSpacer>
+      <AIPersonaCore>1</AIPersonaCore>
     </costList>
     <payloadComps>
       <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">

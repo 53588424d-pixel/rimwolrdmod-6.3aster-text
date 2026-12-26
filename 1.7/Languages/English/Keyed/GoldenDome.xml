@@ -5,7 +5,7 @@
   <GD_Reduced>Reduced strength</GD_Reduced>
   <GD_Damaged>Damaged</GD_Damaged>
   <GD_View>View status</GD_View>
-  <GD_ViewDesc>Inspect surviving satellites and orbital status.</GD_ViewDesc>
+  <GD_ViewDesc>Inspect orbital status and repair damage using supplies from powered trade beacons.</GD_ViewDesc>
   <GD_Retire>Retire group</GD_Retire>
   <GD_RetireDesc>Permanently remove this entire satellite group.</GD_RetireDesc>
   <GD_Confirm>Retire {0}? All {1} remaining satellites will be lost. All missiles and pending orders will also be lost.</GD_Confirm>
@@ -207,4 +207,14 @@
   <GD_SameWing>Scrap the stored wing to change aircraft type.</GD_SameWing>
   <GD_WingFull>Stored wing at full strength.</GD_WingFull>
   <GD_Reserve>Legacy reserve ×{0}</GD_Reserve>
+  <GD_RepairHeader>Orbital repair   ·   Integrity {0} / {1}</GD_RepairHeader>
+  <GD_RepairFull>Full integrity. No repairs needed.</GD_RepairFull>
+  <GD_RepairPoints>Repair {0}  →  {1} / {2}</GD_RepairPoints>
+  <GD_RepairMax>Max</GD_RepairMax>
+  <GD_RepairHint>Powered beacons supply 120% of the proportional cost. No persona core or orbital power beam targeter required.</GD_RepairHint>
+  <GD_RepairUnavailable>Payload recipe unavailable.</GD_RepairUnavailable>
+  <GD_Repair>Repair</GD_Repair>
+  <GD_RepairConfirm>Repair {0}?\nIntegrity   {1} → {2}\nSupply base   {3}\n\n{4}\n\nConfirm to spend these materials and repair immediately.</GD_RepairConfirm>
+  <GD_Repaired>{0} repaired. Integrity {1} / {2}.</GD_Repaired>
+  <GD_RepairFailed>Platform or supply conditions changed. No materials spent.</GD_RepairFailed>
 </LanguageData>

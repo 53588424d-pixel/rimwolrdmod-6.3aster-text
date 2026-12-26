@@ -6,7 +6,7 @@ using Verse;
 
 namespace GoldenDome;
 
-public sealed partial class CombatGroup : DomeSatellite
+public sealed partial class CombatGroup : RepairableSatellite
 {
     internal override bool UsesSyncOrbit => true;
     private int remaining = GroupIntegrity.Capacity;
@@ -25,6 +25,19 @@ public sealed partial class CombatGroup : DomeSatellite
             remaining = Math.Clamp(remaining, 1, GroupIntegrity.Capacity);
             magazine.Resize(remaining, null);
         }
+    }
+
+    internal override string PayloadId => "GD_Warhead_CombatGroup";
+    internal override int Integrity => remaining;
+    internal override int IntegrityLimit => GroupIntegrity.Capacity;
+    internal override string StatusReport() => Status() + "\n" + StrikeStatus() + "\n" + MagazineStatus()
+        + ChannelDetails() + "\n\n" + "GD_Details".Translate(Faction.Name);
+
+    protected override void RestoreIntegrity(int level)
+    {
+        // Existing slots retain their ammunition, reload deadlines and firing delays.
+        magazine.Resize(level, null);
+        remaining = level;
     }
 
     private string Status()
@@ -59,14 +72,7 @@ public sealed partial class CombatGroup : DomeSatellite
         yield return MagazineCommand(false);
         yield return MagazineCommand(true);
         if (HasSyncOrbit) yield return TransferCommand();
-        yield return new Command_Action
-        {
-            defaultLabel = "GD_View".Translate(),
-            defaultDesc = "GD_ViewDesc".Translate(),
-            icon = ContentFinder<Texture2D>.Get("UI/Icons/GD_CombatGroup"),
-            action = () => Find.WindowStack.Add(new Dialog_MessageBox(
-                Status() + "\n" + StrikeStatus() + "\n" + MagazineStatus() + ChannelDetails() + "\n\n" + "GD_Details".Translate(Faction.Name), title: Label))
-        };
+        yield return StatusCommand();
         yield return new Command_Action
         {
             defaultLabel = "GD_Retire".Translate(),

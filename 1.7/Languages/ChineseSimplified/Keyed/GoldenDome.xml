@@ -5,7 +5,7 @@
   <GD_Reduced>部分损失</GD_Reduced>
   <GD_Damaged>受损</GD_Damaged>
   <GD_View>查看状态</GD_View>
-  <GD_ViewDesc>查看编组剩余卫星数量和运行状态。</GD_ViewDesc>
+  <GD_ViewDesc>查看在轨状态，使用通电轨道交易信标范围内的物资修理。</GD_ViewDesc>
   <GD_Retire>主动退役</GD_Retire>
   <GD_RetireDesc>永久移除该编组的所有在轨卫星。</GD_RetireDesc>
   <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。 成品导弹和未完成订单也将丢失。</GD_Confirm>
@@ -207,4 +207,14 @@
   <GD_SameWing>已有其他机型。换装前请先拆解在库机群。</GD_SameWing>
   <GD_WingFull>在库机群已满编。</GD_WingFull>
   <GD_Reserve>旧档备弹 {0} 枚</GD_Reserve>
+  <GD_RepairHeader>在轨修理　耐久 {0} / {1}</GD_RepairHeader>
+  <GD_RepairFull>耐久已满，无需修理。</GD_RepairFull>
+  <GD_RepairPoints>修复 {0} 点  →  {1} / {2}</GD_RepairPoints>
+  <GD_RepairMax>修至满值</GD_RepairMax>
+  <GD_RepairHint>通电交易信标供料。按修复比例收取造价的 120%，不消耗人格核心或轨道能量束靶向器。</GD_RepairHint>
+  <GD_RepairUnavailable>载荷配方不可用，无法修理。</GD_RepairUnavailable>
+  <GD_Repair>修理</GD_Repair>
+  <GD_RepairConfirm>确认修理「{0}」？\n耐久　{1} → {2}\n供料基地　{3}\n\n{4}\n\n确认后立即扣料并修复。</GD_RepairConfirm>
+  <GD_Repaired>{0} 修理完成，当前耐久 {1} / {2}。</GD_Repaired>
+  <GD_RepairFailed>平台状态或供料条件已改变，未扣料。</GD_RepairFailed>
 </LanguageData>

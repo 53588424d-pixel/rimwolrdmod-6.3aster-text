@@ -3,6 +3,10 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.17 · GD-X07 造价与在轨维修
+
+2026-12-26，本机 1.7.5041 rev1065。核对 Core Def、简中语言包与 IRBM.CompMissileAssembler。玻璃钢、铀、高级零部件、零部件对应 Plasteel、Uranium、ComponentSpacer、ComponentIndustrial。人格核心和轨道能量束靶向器分别为 AIPersonaCore、OrbitalTargeterPowerBeam。IRBM 装配合计弹体与载荷 costList，维修仅取载荷部分并剔除两件特殊物品。沿用 OrbitalSupply.Pay 的单基地信标扣料和失败回滚。
+
 ## V0.0.16 · GD-X06 轨迹与航空接口
 
 基线 1.7.5041 rev1065。核对本机 IRBM.dll 与扩展 DLL、机巢源码和 XML。StrategicMissileWorldTargetOverlayManager 仅绘制带战略载荷的非防空弹，敌方需二级探测。IRBM_TargetVisualUtility.DrawTrajectoryCurve 在进度 0.99 停画。WorldObject_Missile.GetPositionAt(float) 可沿实际轨迹采样。未确认玩家遇到的缺线是否由载荷筛选引起。

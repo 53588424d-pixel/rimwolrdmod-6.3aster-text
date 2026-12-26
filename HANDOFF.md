@@ -1,14 +1,16 @@
 # 接手边缘穹顶计划
 
-**交接点 V0.0.16 · GD-X06 / M4-23 至 M4-26 · 2026-12-26**
+**交接点 V0.0.17 · GD-X07 / M4-27 至 M4-28 · 2026-12-26**
 
-主线 `main`。先读 [V0.0.16 玩法与存档](docs/V0.0.16.md)。玩家确认 V0.0.15 航母放飞返航可用，反馈缺少弹道和手动选不中轰炸机。新版本待实机验证。
+主线 `main`。先读 [V0.0.17 价格表与操作](docs/V0.0.17.md)。玩家反馈 V0.0.16 测试正常，未逐项列出。V0.0.17 尚待游戏内验证。
+
+1.7/Defs/GoldenDome.xml 维护五种载荷造价。RepairableSatellite.cs 是 CombatGroup 与 AirCarrier 的共用基类，负责状态面板、按载荷计价和确认。确认复用 OrbitalSupply.Pay。CombatGroup.RestoreIntegrity 调用 magazine.Resize 恢复管位，AirCarrier 仅改 hull。没有新增存档键。RepairChecks.cs 从 XML 读取配方，覆盖维修用量和修复后的状态。
 
 WarningNetwork.cs 按 PostAdd 与读档索引导弹，星球视图补绘轨迹。Shiyan33.cs、DomeWeapons.cs、KineticInterceptor.cs 共用目标类型和手动命中规则。AirContacts.cs 处理轰炸机击落。DamagePatches.cs 分派航母与穹顶伤害。OrbitalConsole.cs 与 HangarWindow.cs 共享材料清单。OrbitalMagazine.cs 按成员数限制管位，OrbitalLauncher.cs 再核对弹药是否在管内。
 
 NuclearPayload.cs 维护 15 个核弹头 ID。DomeScheduler.cs 先统计全部锁定，再由 FireControl.cs 腾出未发射通道。AirContacts.cs 对接减员。AirCarrier.cs 保存机库、机群或战斗引用，CarrierBridge.cs 处理可选接口、空战重建和返航。OrbitalMagazine.cs 内的 OrbitalSupply 共用信标扣料。
 
-本机基线、Build-TestPackage.ps1、VerifyHits 的 --air、207 对语言键和解压后 18 项哈希均通过。包与 InstallTest-0.0.16-final 在 artifacts。未修改游戏和工坊。
+本机基线、Build-TestPackage.ps1、VerifyHits 的 --air、217 对语言键和解压后 18 项哈希均通过。包与 InstallTest-0.0.17 在 artifacts。未修改游戏和工坊。
 
 既有功能参阅 [V0.0.11 操作和存档](docs/V0.0.11.md) 和 [V0.0.10 导弹库](docs/V0.0.10.md)。OrbitalConsole.cs 负责窗口，OrbitalMagazine.cs 负责材料、订单和库存，OrbitalLauncher.cs 对接 IRBM 瞄准、生成在途弹并保存起点。DomeScheduler.cs 调度装配。GroundStrike.cs 负责选择地图、落点预览、二次确认与两种对地效果。拦截规则见 [V0.0.7](docs/V0.0.7.md)，手动间隔现为 30 Tick。DomeMod.cs 负责全局设置，FireControl.cs 统一扣弹、补充和发射间隔。GroupDefense.cs 保存编组和各单元状态，DomeWeapons.cs 负责手动瞄准、武器切换和激光显示。DomeScheduler.cs 对导弹及可选敌机自动开火。KineticInterceptor.cs 兼容导弹、卫星与敌机，OrbitMath.cs 共享射程圈，试验-33号原参数不变。
 
@@ -39,11 +41,13 @@ dotnet --list-sdks
 
 ## 可以直接转交的任务
 
-### 给 Antigravity 或本地工程执行者 · 实机验收 V0.0.16
+### 给 Antigravity 或本地工程执行者 · 实机验收 V0.0.17
 
-> 优先跑 T59–64，再补 T54–58，保留升级前副本。重点测试来袭核弹插队、同地块两站与地面机巢、空战中存读档、返航和母站被毁。记录各队架数、弹药、材料及脱敏错误栈。
+> 优先跑 T65–69。备份旧档，记录五种载荷单价与载体附加费用。核对核心和靶向器能否运到井内、信标物资增减、修复后的通道与在建订单，以及机群在外时修复和返航。
 
-### 给 DSH 或逻辑开发者 · 弹道与机库
+### 给 DSH 或逻辑开发者 · 维修与回归
+
+> 调价时同步维护 RepairChecks 的预期清单。修理扣料前后检查同一个耐久快照，避免状态变化时重复付款。回归测试中确认修理只恢复管位，旧备弹及付费订单仍由 OrbitalMagazine 管理。
 
 > 若缺线，记录导弹本体和弹头定义、所属派系、进度、预警在线状态及开关前后的差异。检查目标地块是否有效，对照 IRBM 自带轨迹。
 
