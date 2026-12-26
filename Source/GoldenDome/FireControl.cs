@@ -234,6 +234,8 @@ internal sealed class FireControl
             Scope == DefenseScope.Sites && t.Incoming || Escort && t.ThreatensAircraft;
     }
 
+    private int TargetLimit => Mode == FireMode.Salvo ? 2 : 1;
+
     // Validate existing locks first. All groups finish this phase before any new assignment.
     internal void Refresh(Dictionary<int, Track> detected, int layer, int count, int now,
         Func<Track, bool> covered = null, Action<Track> fire = null, bool deferFire = false)
@@ -243,7 +245,8 @@ internal sealed class FireControl
         {
             var slot = Slots[i];
             if (slot.Target < 0) continue;
-            if (!detected.TryGetValue(slot.Target, out var t) || !Accept(t, layer) ||
+            // The new scan already includes shots launched elsewhere during our aim.
+            if (!detected.TryGetValue(slot.Target, out var t) || t.Committed >= TargetLimit || !Accept(t, layer) ||
                 (covered != null && !covered(t)) || !HasRound(slot))
             {
                 slot.Release();
@@ -260,7 +263,7 @@ internal sealed class FireControl
         int layer, int count, int now, Func<Track, bool> covered = null)
     {
         if (sorted.Count == 0) return;
-        int limit = Mode == FireMode.Salvo ? 2 : 1;
+        int limit = TargetLimit;
         // Only the group under attack may bypass scope, standby and detection.
         for (int pass = 0; pass < 2; pass++)
         foreach (var t in sorted)
@@ -307,7 +310,7 @@ internal sealed class FireControl
     internal void Assign(IReadOnlyList<Track> sorted, int layer, int count, int now,
         Func<Track, bool> covered = null)
     {
-        int limit = Mode == FireMode.Salvo ? 2 : 1;
+        int limit = TargetLimit;
         int index = 0;
         for (int i = 0; i < count; i++)
         {

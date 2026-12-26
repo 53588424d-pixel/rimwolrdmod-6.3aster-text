@@ -16,14 +16,16 @@ public sealed partial class OrbitalSatellite : DomeSatellite
     public override void ExposeData()
     {
         base.ExposeData();
-        if (IsShiyan)
-        {
-            Scribe_Values.Look(ref missileSpent, "gdShiyanSpent", 0);
-            Scribe_Values.Look(ref missileReadyAt, "gdMissileReadyAt", 0);
-            Scribe_Values.Look(ref satelliteReadyAt, "gdSatelliteReadyAt", 0);
-            if (Scribe.mode == LoadSaveMode.PostLoadInit)
-                MissileRounds(Find.TickManager.TicksGame);
-        }
+        if (IsShiyan) SaveWeapons();
+    }
+
+    private void SaveWeapons()
+    {
+        Scribe_Values.Look(ref missileSpent, "gdShiyanSpent", 0);
+        Scribe_Values.Look(ref missileReadyAt, "gdMissileReadyAt", 0);
+        Scribe_Values.Look(ref satelliteReadyAt, "gdSatelliteReadyAt", 0);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            MissileRounds(Find.TickManager.TicksGame);
     }
 
     public override void PostAdd()

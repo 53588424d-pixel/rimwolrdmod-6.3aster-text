@@ -105,16 +105,39 @@ internal static class CompatibilityChecks
     }
 
     // Explicit opt-in offline check against the locally installed workshop DLLs.
+    private static readonly string[] AirFiles =
+    {
+        "3843324941/1.7/Assemblies/LDR_Air.dll",
+        "3843324941/1.7/IRBMAdapter/Assemblies/LDR_Air_IRBM.dll",
+        "3722200231/Assemblies/IRBMpach(harmony2).dll",
+        "3847889761/Assemblies/IRBM_AA_LostLock.dll",
+        "3859576109/Assemblies/IRBM_AA_Overhaul.dll"
+    };
+
+    // Optional integrations resolve once per process. Test each independently.
+    internal static void SingleAir(string mods, Assembly mod, bool terra)
+    {
+        Assembly Load(int index) => Assembly.LoadFrom(Path.Combine(mods, AirFiles[index]));
+        var addon = Load(terra ? 0 : 2);
+        if (terra) Load(1);
+        var air = mod.GetType("GoldenDome.AirContacts", true);
+        var bridge = mod.GetType("GoldenDome.CarrierBridge", true);
+        bool Flag(Type type, string key) => (bool)AccessTools.Property(type, key).GetValue(null);
+        Require(Flag(air, "CanAim") && Flag(air, "CanEscort") && Flag(air, "CanEngage") == terra &&
+                Flag(bridge, "Ready") == terra, "isolated aircraft capabilities");
+        var craft = RuntimeHelpers.GetUninitializedObject(addon.GetType(terra
+            ? "LDR_Air.WorldObject_AircraftSwarm" : "YQYIRBMpack.WorldObject_StrategicBomber", true));
+        if (terra) AccessTools.Field(craft.GetType(), "swarmCount").SetValue(craft, 2);
+        var missile = RuntimeHelpers.GetUninitializedObject(Assembly.Load("IRBM").GetType("IRBM.WorldObject_Missile", true));
+        Require((bool)AccessTools.Method(air, "Guide").Invoke(null, new[] { missile, craft }) &&
+                (bool)AccessTools.Method(air, "StillTracking").Invoke(null, new[] { missile, craft }),
+                "air guidance without LostLock");
+        Console.WriteLine(terra ? "PASS Terra alone, carrier and guidance" : "PASS bombers alone, guidance without carrier");
+    }
+
     internal static void Air(string mods, Assembly mod)
     {
-        var files = new[] {
-            "3843324941/1.7/Assemblies/LDR_Air.dll",
-            "3843324941/1.7/IRBMAdapter/Assemblies/LDR_Air_IRBM.dll",
-            "3722200231/Assemblies/IRBMpach(harmony2).dll",
-            "3847889761/Assemblies/IRBM_AA_LostLock.dll",
-            "3859576109/Assemblies/IRBM_AA_Overhaul.dll"
-        };
-        var loaded = files.Select(f => Assembly.LoadFrom(Path.Combine(mods, f))).ToArray();
+        var loaded = AirFiles.Select(f => Assembly.LoadFrom(Path.Combine(mods, f))).ToArray();
         var air = mod.GetType("GoldenDome.AirContacts", true);
         Require((bool)AccessTools.Property(air, "CanEscort").GetValue(null), "escort enabled");
         var bridge = mod.GetType("GoldenDome.CarrierBridge", true);

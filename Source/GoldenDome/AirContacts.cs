@@ -187,7 +187,7 @@ internal static class AirContacts
         }
     }
 
-    internal static WorldObject SavedAircraft(WorldObject_Missile missile)
+    internal static WorldObject TrackedAircraft(WorldObject_Missile missile)
     {
         if (!missile.isAntiAir || missile.targetMissile != null || missile.targetSatellite != null) return null;
         try
@@ -197,7 +197,7 @@ internal static class AirContacts
         }
         catch (Exception ex)
         {
-            Log.WarningOnce("[GoldenDome] Cannot save aircraft guidance: " + ex.Message, 7130098);
+            Log.WarningOnce("[GoldenDome] Cannot resolve aircraft guidance: " + ex.Message, 7130098);
             return null;
         }
     }

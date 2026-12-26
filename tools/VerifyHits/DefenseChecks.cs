@@ -12,6 +12,7 @@ internal static class DefenseChecks
 
     internal static void Run()
     {
+        CheckLateInterceptors();
         CheckSelfDefense();
         CheckPriorities();
         CheckEscort();
@@ -31,8 +32,10 @@ internal static class DefenseChecks
               other.Locks(7) == 1 && traces.All(t => t.Committed == 1), "six channels, ground and second group");
         first.Trim(3);
         Check(first.Locks(4) == 0, "damage cancels lost channels");
+        foreach (var t in traces) t.Committed = 0;
         first.Refresh(byId, 1, 3, 30);
         Check(traces[1].Attempts == 0, "lock delay");
+        foreach (var t in traces) t.Committed = 0;
         first.Refresh(byId, 1, 3, 40);
         first.Refresh(byId, 1, 3, 40);
         Check(traces[1].Attempts == 1 && first.Slots[0].Until == 100, "single settlement");
@@ -64,6 +67,7 @@ internal static class DefenseChecks
         Check(salvo.Locks(foe.Id) == 0 && salvo.Slots[0].Until == 0, "lost contact releases");
         foe.Committed = 0;
         salvo.Assign(choices, 1, 6, 160);
+        foreach (var t in choices) t.Committed = 0;
         salvo.Refresh(choices.ToDictionary(t => t.Id), 1, 6, 190);
         Check(foe.Attempts == 2 && salvo.Slots[1].Until == 250, "two charges");
         var priority = new List<Track> { new(55, 1, true, false, false, .99f),
@@ -195,6 +199,7 @@ internal static class DefenseChecks
         Check(mixed.Stock(6, 30) == 36 && mixed.Locks(10) == 0, "range lost before fire");
         track.Committed = 0;
         mixed.Assign(input, 1, 6, 40);
+        track.Committed = 0;
         mixed.Refresh(input.ToDictionary(t => t.Id), 1, 6, 70);
         Check(mixed.Manual(true, 6, 70) && mixed.Stock(6, 70) == 33, "paired auto plus manual");
         mixed.Mode = FireMode.Standby;
@@ -224,6 +229,7 @@ internal static class DefenseChecks
         threat.ThreatensAircraft = true;
         threat.Committed = 0;
         c.Assign(tracks, 1, 1, 40);
+        threat.Committed = 0;
         c.Refresh(lookup, 1, 1, 70);
         Check(threat.Attempts == 1 && c.Stock(1, 70) == 5, "escort shares ammunition");
         var own = new Track(902, 1, true, false, true, 0) { ThreatensAircraft = true };
@@ -231,6 +237,24 @@ internal static class DefenseChecks
         c.Assign(new[] { own, otherLayer }, 1, 1, 160);
         Check(c.Locks(902) + c.Locks(903) == 0, "escort isolation");
         Console.WriteLine("PASS escort default, standby, acquire, loss, shared ammo, layer, faction");
+    }
+
+    private static void CheckLateInterceptors()
+    {
+        foreach (var mode in new[] { FireMode.Spread, FireMode.Salvo })
+        foreach (var inFlight in new[] { 0, 1, 2 })
+        {
+            var c = new FireControl { Mode = mode, Scope = DefenseScope.All, Balanced = true };
+            var t = new Track(900, 1, true, true, false, 0);
+            c.Assign(new[] { t }, 1, 2, 0);
+            // Next scan: a manual or ground launch happened during the 30-tick aim.
+            t.Committed = inFlight;
+            c.Refresh(new Dictionary<int, Track> { [t.Id] = t }, 1, 2, 30);
+            int needed = Math.Max(0, (mode == FireMode.Salvo ? 2 : 1) - inFlight);
+            Check(t.Attempts == needed && c.Stock(2, 30) == 12 - needed && c.Locks(t.Id) == 0,
+                $"late assignment during {mode} aim with {inFlight} in flight");
+        }
+        Console.WriteLine("PASS late manual and ground interceptors reduce pending automatic shots");
     }
 
     private static void CheckSelfDefense()
@@ -278,6 +302,7 @@ internal static class DefenseChecks
         var b = new Track(602, 1, true, true, false, 0);
         var targets = new[] { a, b };
         c.Assign(targets, 1, 2, 0);
+        a.Committed = b.Committed = 0;
         c.Refresh(targets.ToDictionary(t => t.Id), 1, 2, 30);
         Check(c.Slots.Take(2).All(s => s.Rounds == 5 && s.ReloadAt == 30030),
             "simultaneous launchers each start a clock");

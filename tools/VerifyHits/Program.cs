@@ -23,9 +23,11 @@ class VerifyHits
             // Forwarders are for compilation and this offline process only.
             return file == null ? null : context.LoadFromAssemblyPath(Path.GetFullPath(file));
         };
-        if (args.Length > 2 && args[2] == "--air")
+        if (args.Length > 2 && args[2] is "--air" or "--terra-only" or "--bomber-only")
         {
-            CompatibilityChecks.Air(mods, Assembly.LoadFrom(Path.GetFullPath("1.7/Assemblies/GoldenDome.dll")));
+            var mod = Assembly.LoadFrom(Path.GetFullPath("1.7/Assemblies/GoldenDome.dll"));
+            if (args[2] == "--air") CompatibilityChecks.Air(mods, mod);
+            else CompatibilityChecks.SingleAir(mods, mod, args[2] == "--terra-only");
             return;
         }
         DefenseChecks.Run();
@@ -141,5 +143,6 @@ class VerifyHits
         }
         if (total != 3) throw new Exception("Expected three methods");
         SyncOrbitChecks.Run(assembly, irbm);
+        SaveChecks.Run(assembly);
     }
 }

@@ -246,7 +246,7 @@ internal sealed class OrbitalOrigin : IExposable
     {
         Scribe_References.Look(ref Missile, "missile");
         Scribe_Values.Look(ref Position, "position");
-        if (Scribe.mode == LoadSaveMode.Saving) Aircraft = Missile == null ? null : AirContacts.SavedAircraft(Missile);
+        if (Scribe.mode == LoadSaveMode.Saving) Aircraft = Missile == null ? null : AirContacts.TrackedAircraft(Missile);
         Scribe_References.Look(ref Aircraft, "gdOrbitalAirTarget");
         if (Scribe.mode == LoadSaveMode.Saving) Aircraft = null;
     }

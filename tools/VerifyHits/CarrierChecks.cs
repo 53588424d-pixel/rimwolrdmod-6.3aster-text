@@ -56,6 +56,45 @@ internal static class CarrierChecks
         Mock(AccessTools.PropertyGetter(Game("Verse.Find"), "WorldObjects"), nameof(Objects));
         Mock(AccessTools.PropertySetter(Game("RimWorld.Planet.WorldObject"), "Tile"), nameof(Move));
         Mock(AccessTools.Method(holder.GetType(), "Remove"), nameof(Remove));
+        var missile = Blank(Assembly.Load("IRBM").GetType("IRBM.WorldObject_Missile", true));
+        Set(missile, "isAntiAir", true);
+        Set(missile, "targetSatellite", station);
+        var index = Blank(mod.GetType("GoldenDome.InterceptorIndex", true));
+        bool Incoming() => (bool)AccessTools.Method(index.GetType(), "ThreatensSite")
+            .Invoke(index, new[] { missile, faction });
+        var state = Assembly.Load("IRBM_AA_LostLock").GetType("IRBM_AA_LostLock.LostLockStates", true)
+            .GetMethod("Get").Invoke(null, new[] { missile });
+        Set(state, "lost", false);
+        Set(state, "externalTarget", null);
+        Require(Incoming(), "incoming anti-satellite missile");
+        Set(state, "lost", true);
+        Require(!Incoming(), "lost lock still counted as incoming");
+        Set(state, "lost", false);
+        Set(state, "externalTarget", Air("WorldObject_AircraftSwarm"));
+        Require(!Incoming(), "redirected missile still counted as incoming");
+        Set(state, "externalTarget", null);
+        var target = Blank(missile.GetType());
+        Set(missile, "targetSatellite", null);
+        Set(missile, "targetMissile", target);
+        object Tracked() => AccessTools.Method(index.GetType(), "ReservedTarget").Invoke(null, new[] { missile });
+        Require(Tracked() == target, "valid in-flight reservation");
+        Set(state, "lost", true);
+        Require(Tracked() == null, "lost lock prevents fresh interception");
+        Set(state, "lost", false);
+        Set(state, "externalTarget", station);
+        Require(Tracked() == null, "redirected flight reserves old target");
+        Set(state, "externalTarget", null);
+        Set(missile, "targetMissile", null);
+        var aircraft = Air("WorldObject_AircraftSwarm");
+        Set(aircraft, "swarmCount", 2);
+        Add(aircraft);
+        var guide = AccessTools.Method(mod.GetType("GoldenDome.AirContacts", true), "Guide");
+        Require((bool)guide.Invoke(null, new[] { missile, aircraft }) && Tracked() == aircraft,
+            "registered aircraft target reserves an interception");
+        Set(state, "lost", true);
+        Require(Tracked() == null, "lost flight must not reserve aircraft");
+        Remove(aircraft);
+        Console.WriteLine("PASS satellite protection and in-flight reservations recheck lost and redirected targets");
         var defType = Game("RimWorld.WorldObjectDef");
         Mock(AccessTools.Method(Game("RimWorld.Planet.WorldObjectMaker"), "MakeWorldObject", new[] { defType }), nameof(Make));
         var kinds = XDocument.Load(Path.Combine(mods, "3843324941/1.7/Defs/Carrier/Carrier_Kinds_Factions.xml")).Root;

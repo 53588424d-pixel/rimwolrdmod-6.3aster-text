@@ -3,6 +3,10 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.22 · GD-X12 火控复核与存档自检
+
+2026-12-26，1.7.5041 rev1065。用工坊 IRBM_AA_LostLock.dll 的 LostLockStates.Get 和实际 WorldObject_Missile 复现 lost 为真时仍保留 targetSatellite 的情形。设施保护、编组自卫和友方在途占用须统一核对当前锁定。分散与饱和的目标占用上限在开火前复核。用 ilspycmd 核对 Verse.ScribeSaver.InitSaving、FinalizeSaving、ScribeLoader.InitLoading 及 Scribe_Values.Look，离线检测只对工作区临时 XML 操作。
+
 ## V0.0.21 · GD-X11 空天航母条件加载
 
 2026-12-26，在 1.7.5041 rev1065 用 ilspycmd 核对 Assembly-CSharp.dll。Verse.ModLoadFolders.LoadDataFromXmlCustom 读取 IfModActive，LoadFolder.ShouldLoad 按已启用的包 ID 选择目录。DefInjectionPackage 在找不到目标定义时可能记录翻译错误。将空天航母的两项定义与对应的中文 DefInjected 一起放进条件目录，避免只过滤研究条目后留下空前置载荷。航母载体追加补丁也在同一条件目录，TerraCarriers 已检查 ModsConfig.IsActive。
