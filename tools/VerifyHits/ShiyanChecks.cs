@@ -35,25 +35,30 @@ internal static class ShiyanChecks
         ready.SetValue(sat, 2550);
         Require(Rounds(50) == 6 && Remaining(false, 50) == 0 && (int)ready.GetValue(sat) == 0,
             "legacy single-shot deadline cleared");
+        Fire(false, 50);
+        Require(Rounds(50) == 5 && Remaining(false, 50) == 0 && (int)ready.GetValue(sat) == 30050,
+            "first round starts background timer");
+        ReloadSave();
+        Require(Rounds(30049) == 5 && Rounds(30050) == 6, "partial refill survives save");
         for (int i = 1; i <= 5; i++)
         {
-            Fire(false, 50);
-            Require(Rounds(50) == 6 - i && Remaining(false, 50) == 0, "immediate manual follow-up");
+            Fire(false, 60000);
+            Require(Rounds(60000) == 6 - i && Remaining(false, 60000) == 0, "immediate manual follow-up");
         }
+        Fire(false, 87500);
+        Require(Rounds(87500) == 0 && Remaining(false, 87500) == 2500, "last round inherits first deadline");
+        Fire(true, 87501);
+        Fire(false, 88000);
         ReloadSave();
-        Require(Rounds(60000) == 1 && Remaining(true, 60000) == 0, "partial magazine does not refill");
-        Fire(false, 60000);
-        Require(Rounds(60000) == 0 && Remaining(false, 60000) == 30000, "sixth shot starts 12h reload");
-        Fire(true, 60001);
-        Fire(false, 61000);
-        ReloadSave();
-        Require(Rounds(89999) == 0 && Remaining(false, 89999) == 1 && Remaining(true, 89999) == 150002,
+        Require(Rounds(89999) == 0 && Remaining(false, 89999) == 1 && Remaining(true, 89999) == 177502,
             "empty fire ignored, saved reload and independent satellite attack");
         Require(Rounds(90000) == 6 && Remaining(false, 90000) == 0, "whole magazine refilled at deadline");
         Fire(false, 90000);
-        Require(Rounds(90000) == 5 && Remaining(true, 240000) == 1 && Remaining(true, 240001) == 0,
-            "second magazine, independent three-day deadline");
-        Console.WriteLine("PASS Shiyan-33 six rounds, no trickle refill, 12h reload, legacy and saved state");
+        Require(Rounds(90000) == 5 && (int)ready.GetValue(sat) == 120000 &&
+            Remaining(true, 267500) == 1 && Remaining(true, 267501) == 0, "new cycle and independent satellite timer");
+        ready.SetValue(sat, 0);
+        Require(Rounds(91000) == 5 && (int)ready.GetValue(sat) == 121000, "legacy partial starts on load");
+        Console.WriteLine("PASS Shiyan-33 first-shot timer, partial and empty refill, legacy and saved state");
 
         var math = mod.GetType("GoldenDome.OrbitMath", true);
         T Bind<T>(string name) where T : Delegate => AccessTools.Method(math, name).CreateDelegate<T>();

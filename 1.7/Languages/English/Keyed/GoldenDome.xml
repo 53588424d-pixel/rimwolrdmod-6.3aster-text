@@ -31,7 +31,7 @@
   <GD_TrackLost>Target lost or early warning offline.</GD_TrackLost>
   <GD_InterceptMissile>Intercept missile</GD_InterceptMissile>
   <GD_InterceptSatellite>Intercept satellite</GD_InterceptSatellite>
-  <GD_InterceptMissileDesc>{0} · Select any missile or supported aircraft, including friendly targets. Kinetic contact destroys a missile or downs one aircraft.\n35% surface coverage · Six rounds shared against missiles and aircraft. The entire magazine reloads 12 hours after it empties.</GD_InterceptMissileDesc>
+  <GD_InterceptMissileDesc>{0} · Select any missile or supported aircraft, including friendly targets. Kinetic contact destroys a missile or downs one aircraft.\n35% surface coverage · Six rounds shared against missiles and aircraft. The magazine refills 12 hours after the first shot. Further shots do not reset the timer.</GD_InterceptMissileDesc>
   <GD_ShiyanRounds>{0}/{1} rounds</GD_ShiyanRounds>
   <GD_InterceptSatelliteDesc>{0} · Select a satellite of any faction. Instant strike with a 90% success chance. A miss also consumes the charge.\n60% surface coverage · Independent 3-day cooldown</GD_InterceptSatelliteDesc>
   <GD_WeaponStatus>Missile defense · {0}\nAnti-satellite · {1}</GD_WeaponStatus>
@@ -76,7 +76,7 @@
   <GD_Justice>Justice</GD_Justice>
   <GD_JusticeInfo>Up to 6 ready shots. Each surviving member recovers its shot in 60 ticks after automatic fire or 30 after manual fire. No extra reload.</GD_JusticeInfo>
   <GD_Balanced>Slightly balanced</GD_Balanced>
-  <GD_BalancedInfo>36 shots in six packs at full strength. Each empty pack of six reloads independently in 12 game hours. Each member lost removes one pack.</GD_BalancedInfo>
+  <GD_BalancedInfo>Six launchers with six rounds each at full strength. Each launcher refills 12 game hours after its first shot. Further shots, even the last one, do not reset its timer.</GD_BalancedInfo>
   <GD_RulesShared>Ground strikes cost one shared interceptor round and have a separate one-day cooldown. Automatic fire is spaced 60 ticks per member. Manual interceptions are spaced 30 ticks per group. Switching rules preserves balanced magazine progress.</GD_RulesShared>
   <GD_WeaponButton>Intercept · {0}</GD_WeaponButton>
   <GD_Kinetic>Kinetic</GD_Kinetic>
@@ -86,7 +86,8 @@
   <GD_ManualSat>{0} · {1}\nManually select a satellite of any faction in any mode. 95% coverage. Costs one shot. No automatic satellite attacks.</GD_ManualSat>
   <GD_Stock>{0} · Ammo {1}/{2}</GD_Stock>
   <GD_Pack>Pack {0}/6</GD_Pack>
-  <GD_PackReload>Reloading · {0}</GD_PackReload>
+  <GD_PackEmpty>Empty</GD_PackEmpty>
+  <GD_PackReload>Full in {0}</GD_PackReload>
   <GD_WaitTicks>Ready in {0} ticks</GD_WaitTicks>
   <GD_DomeBusy>Cannot fire. Check mode, ammunition and firing interval.</GD_DomeBusy>
   <GD_LaserHit>{0} destroyed {1} with a laser.</GD_LaserHit>

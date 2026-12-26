@@ -64,7 +64,7 @@ class VerifyHits
     static void Check(string mods)
     {
         var assembly = Assembly.LoadFrom(Path.GetFullPath("1.7/Assemblies/GoldenDome.dll"));
-        var defs = XDocument.Load("1.7/Defs/GoldenDome.xml").Root;
+        var defs = ContentChecks.LoadSatelliteDefs();
         ContentChecks.Run(mods, defs);
         CheckGroundStrike(assembly);
         var irbm = Assembly.Load("IRBM");

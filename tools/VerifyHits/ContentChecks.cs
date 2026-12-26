@@ -16,6 +16,30 @@ internal static class ContentChecks
         if (!ok) throw new InvalidDataException(label);
     }
 
+    public static XElement LoadSatelliteDefs()
+    {
+        var xml = new XmlDocument();
+        xml.Load("LoadFolders.xml");
+        var type = Assembly.Load("Assembly-CSharp").GetType("Verse.ModLoadFolders", true);
+        var parser = Activator.CreateInstance(type);
+        type.GetMethod("LoadDataFromXmlCustom").Invoke(parser, new object[] { xml.DocumentElement });
+        var list = (System.Collections.IEnumerable)type.GetMethod("FoldersForVersion").Invoke(parser, new object[] { "1.7" });
+        var folders = list.Cast<object>().ToDictionary(f => (string)AccessTools.Field(f.GetType(), "folderName").GetValue(f),
+            f => (System.Collections.Generic.List<string>)AccessTools.Field(f.GetType(), "requiredAnyOfPackageIds").GetValue(f));
+        Require(folders.Count == 2 && folders["1.7"] == null &&
+            folders["Terra"].SequenceEqual(new[] { "nekotee.irbmldr2" }), "Terra conditional folder");
+        var defs = XDocument.Load("1.7/Defs/GoldenDome.xml").Root;
+        Require(defs.Elements().Count() == 10 && !defs.ToString().Contains("AirCarrier") &&
+            !Directory.GetFiles("1.7/Languages/ChineseSimplified/DefInjected", "*.xml", SearchOption.AllDirectories)
+                .Any(p => File.ReadAllText(p).Contains("AirCarrier")), "no carrier defs or injections in core");
+        var optional = XDocument.Load("Terra/Defs/AirCarrier.xml").Root;
+        Require(optional.Elements().Count() == 2 && optional.Elements().All(d =>
+            ((string)d.Element("defName")).Contains("AirCarrier")), "carrier-only optional definitions");
+        defs.Add(optional.Elements());
+        Console.WriteLine("PASS RimWorld LoadFolders parser, optional Terra carrier and core isolation");
+        return defs;
+    }
+
     public static void Run(string mods, XElement defs)
     {
         string root = Path.Combine(mods, "3854506822/1.7/Defs");
@@ -40,7 +64,8 @@ internal static class ContentChecks
         }
         foreach (var def in defs.Elements().Concat(research.Elements()))
         {
-            var lang = Directory.GetFiles("1.7/Languages/ChineseSimplified/DefInjected/" + def.Name, "*.xml")
+            string folder = def.Element("defName").Value.Contains("AirCarrier") ? "Terra" : "1.7";
+            var lang = Directory.GetFiles(folder + "/Languages/ChineseSimplified/DefInjected/" + def.Name, "*.xml")
                 .SelectMany(path => XDocument.Load(path).Root.Elements()).ToDictionary(x => x.Name.LocalName, x => x.Value);
             var id = def.Element("defName").Value;
             string expected = id switch {
@@ -60,8 +85,7 @@ internal static class ContentChecks
         Require(payloads.Length == 6 && defs.Elements("WorldObjectDef").Count() == 6, "Four core, carrier and legacy probe");
         var station = payloads.Single(d => (string)d.Element("defName") == "GD_Warhead_AirCarrier");
         var prerequisites = station.Element("researchPrerequisites").Elements("li").ToList();
-        Require(prerequisites.All(x => (string)x.Attribute("MayRequire") == "nekotee.irbmldr2") &&
-            prerequisites.Select(x => x.Value).SequenceEqual(new[] { Dome, "LDR_AIR_CarrierDoctrine" }) &&
+        Require(prerequisites.Select(x => x.Value).SequenceEqual(new[] { Dome, "LDR_AIR_CarrierDoctrine" }) &&
             station.Descendants("satelliteWorldObjectDef").Single().Value == "GD_AirCarrier_Object",
             "Carrier requires Terra and both projects");
         foreach (var id in new[] { "CombatGroup", "Shiyan33", "WarningSat", "SyncShiyan33", "SyncProbe" })
@@ -83,7 +107,11 @@ internal static class ContentChecks
             .Select(d => d.Element("defName").Value).ToArray();
         VerifyCarriers(baseFile, null, ids, false);
         VerifyCarriers(baseFile, null, ids, true);
-        if (File.Exists(extraFile)) VerifyCarriers(baseFile, extraFile, ids, true);
+        if (File.Exists(extraFile))
+        {
+            VerifyCarriers(baseFile, extraFile, ids, false);
+            VerifyCarriers(baseFile, extraFile, ids, true);
+        }
         else Console.WriteLine("SKIP optional 3722200231 absent");
     }
 
@@ -103,6 +131,14 @@ internal static class ContentChecks
         }
         var patch = new XmlDocument();
         patch.Load("1.7/Patches/DF61.xml");
+        Require(!patch.InnerXml.Contains("GD_Warhead_AirCarrier"), "no carrier registration in core");
+        if (terra)
+        {
+            var optional = new XmlDocument();
+            optional.Load("Terra/Patches/AirCarrier.xml");
+            foreach (XmlElement op in optional.SelectNodes("/Patch/Operation"))
+                patch.DocumentElement.AppendChild(patch.ImportNode(op, true));
+        }
         var game = Assembly.Load("Assembly-CSharp");
         var add = game.GetType("Verse.PatchOperationAdd", true);
         var container = game.GetType("Verse.XmlContainer", true);
@@ -118,9 +154,6 @@ internal static class ContentChecks
             Require((bool)apply.Invoke(operation, new object[]{xml}), "No matching carriers");
             Require(xml.SelectNodes(op["xpath"].InnerText).Count == 0, "Duplicate patch risk");
         }
-        if (!terra)
-            foreach (XmlNode node in xml.SelectNodes("//compatibleWarheads/li[@MayRequire='nekotee.irbmldr2']").Cast<XmlNode>().ToArray())
-                node.ParentNode.RemoveChild(node);
         foreach (XmlElement def in xml.SelectNodes("/Defs/IRBM.MissileBodyDef[defName]"))
         {
             string name = def["defName"].InnerText;

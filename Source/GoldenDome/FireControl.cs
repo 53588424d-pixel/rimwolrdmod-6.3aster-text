@@ -52,7 +52,10 @@ internal sealed class FireControl
         // Only the ammunition is shared. Ground fire has its own command clock.
         if (Balanced)
         {
-            if (!TakeRound(count, now)) return false;
+            var pack = StrikePack(count);
+            if (pack == null) return false;
+            pack.TakeRound(now);
+            if (pack.Rounds == 0) pack.Release();
         }
         else
         {
@@ -69,8 +72,14 @@ internal sealed class FireControl
     {
         internal int Target = -1;
         internal int FireAt, Until;
-        // Magazines are pooled. A depleted pack reloads independently of the launcher.
         internal int Rounds = PackSize, ReloadAt;
+
+        internal void TakeRound(int now)
+        {
+            if (Rounds == PackSize) ReloadAt = now + Reload;
+            Rounds--;
+        }
+
         internal void Release()
         {
             Target = -1;
@@ -78,7 +87,20 @@ internal sealed class FireControl
         }
     }
 
-    internal void Restore(int version, int count)
+    // V0.0.20 saves only had deadlines for empty magazines. Start partial ones on load.
+    internal static int RestorePack(int rounds, ref int deadline, int now)
+    {
+        rounds = Math.Clamp(rounds, 0, PackSize);
+        if (rounds == PackSize || (deadline > 0 && now >= deadline))
+        {
+            deadline = 0;
+            return PackSize;
+        }
+        if (deadline <= 0) deadline = now + Reload;
+        return rounds;
+    }
+
+    internal void Restore(int version, int count, int now)
     {
         if (!Enum.IsDefined(StrikeMode)) StrikeMode = GroundWeapon.Kinetic;
         if (!Enum.IsDefined(Weapon)) Weapon = DomeWeapon.Laser;
@@ -95,7 +117,7 @@ internal sealed class FireControl
                 slot.ReloadAt = 0;
             }
             if (slot.Target < 0 || slot.FireAt <= 0) slot.Release();
-            slot.Rounds = slot.ReloadAt > 0 ? 0 : Math.Clamp(slot.Rounds, 1, PackSize);
+            slot.Rounds = RestorePack(slot.Rounds, ref slot.ReloadAt, now);
         }
         Trim(Math.Clamp(count, 1, Slots.Length));
     }
@@ -119,7 +141,7 @@ internal sealed class FireControl
         return available;
     }
 
-    private bool TakeRound(int count, int now)
+    private Channel StrikePack(int count)
     {
         Channel pack = null;
         for (int i = 0; i < count; i++)
@@ -127,14 +149,15 @@ internal sealed class FireControl
             var option = Slots[i];
             if (option.Rounds > 0 && (pack == null || option.Rounds < pack.Rounds)) pack = option;
         }
-        if (pack == null) return false;
-        if (--pack.Rounds == 0) pack.ReloadAt = now + Reload;
-        return true;
+        return pack;
     }
 
-    private bool Spend(Channel launcher, int count, int now, int interval)
+    internal bool HasRound(Channel slot) => !Balanced || slot.Rounds > 0;
+
+    private bool Spend(Channel launcher, int now, int interval)
     {
-        if (launcher.Until > now || (Balanced && !TakeRound(count, now))) return false;
+        if (launcher.Until > now || !HasRound(launcher)) return false;
+        if (Balanced) launcher.TakeRound(now);
         launcher.Release();
         launcher.Until = now + interval;
         return true;
@@ -142,13 +165,13 @@ internal sealed class FireControl
 
     internal int ManualDelay(int count, int now)
     {
-        int next = int.MaxValue, pack = int.MaxValue;
+        int next = int.MaxValue;
         for (int i = 0; i < count; i++)
         {
-            next = Math.Min(next, Slots[i].Until);
-            pack = Math.Min(pack, Slots[i].ReloadAt);
+            var slot = Slots[i];
+            int ready = HasRound(slot) ? slot.Until : Math.Max(slot.Until, slot.ReloadAt);
+            next = Math.Min(next, ready);
         }
-        if (Balanced) next = Math.Max(next, pack);
         return Math.Max(0, Math.Max(ManualAt, next) - now);
     }
 
@@ -158,7 +181,7 @@ internal sealed class FireControl
         for (int i = 0; i < count; i++)
         {
             var slot = Slots[i];
-            if (slot.Until > now) continue;
+            if (slot.Until > now || !HasRound(slot)) continue;
             chosen = slot;
             if (slot.Target < 0) break;
         }
@@ -169,7 +192,7 @@ internal sealed class FireControl
     {
         if ((!satellite && Mode != FireMode.Standby) || ManualDelay(count, now) > 0) return false;
         var chosen = ReadyChannel(count, now);
-        if (chosen == null || !Spend(chosen, count, now, ManualPeriod)) return false;
+        if (chosen == null || !Spend(chosen, now, ManualPeriod)) return false;
         ManualAt = now + ManualPeriod;
         return true;
     }
@@ -197,7 +220,7 @@ internal sealed class FireControl
     internal bool NeedsScan(int count, int now)
     {
         for (int i = 0; i < count; i++)
-            if (Slots[i].Target >= 0 || (Slots[i].Until <= now + AimTicks && (!Balanced || Stock(count, now) > 0))) return true;
+            if (Slots[i].Target >= 0 || (Slots[i].Until <= now + AimTicks && HasRound(Slots[i]))) return true;
         return false;
     }
 
@@ -221,7 +244,7 @@ internal sealed class FireControl
             var slot = Slots[i];
             if (slot.Target < 0) continue;
             if (!detected.TryGetValue(slot.Target, out var t) || !Accept(t, layer) ||
-                (covered != null && !covered(t)) || (Balanced && Stock(count, now) == 0))
+                (covered != null && !covered(t)) || !HasRound(slot))
             {
                 slot.Release();
                 continue;
@@ -238,8 +261,6 @@ internal sealed class FireControl
     {
         if (sorted.Count == 0) return;
         int limit = Mode == FireMode.Salvo ? 2 : 1;
-        int free = Balanced ? Stock(count, now) : count;
-        for (int i = 0; i < count; i++) if (Slots[i].Target >= 0) free--;
         // Only the group under attack may bypass scope, standby and detection.
         for (int pass = 0; pass < 2; pass++)
         foreach (var t in sorted)
@@ -255,19 +276,14 @@ internal sealed class FireControl
                 for (int i = 0; i < count; i++)
                 {
                     var slot = Slots[i];
-                    if (slot.Until > now + AimTicks) continue;
-                    if (slot.Target < 0)
-                    {
-                        if (free > 0) { chosen = slot; break; }
-                        continue;
-                    }
+                    if (slot.Until > now + AimTicks || !HasRound(slot)) continue;
+                    if (slot.Target < 0) { chosen = slot; break; }
                     var old = detected[slot.Target];
                     if (old.Defends != this && (direct || !old.Nuclear) && (chosen == null || Track.Priority(old, detected[chosen.Target]) > 0))
                         chosen = slot;
                 }
                 if (chosen == null) return;
                 if (chosen.Target >= 0) detected[chosen.Target].Committed--;
-                else free--;
                 chosen.Target = t.Id;
                 chosen.FireAt = now + AimTicks;
                 t.Committed++;
@@ -282,7 +298,7 @@ internal sealed class FireControl
             var slot = Slots[i];
             if (slot.Target < 0 || slot.FireAt > now) continue;
             var t = detected[slot.Target];
-            if (!Spend(slot, count, now, Period)) continue;
+            if (!Spend(slot, now, Period)) continue;
             t.Attempts++;
             fire?.Invoke(t);
         }
@@ -292,14 +308,11 @@ internal sealed class FireControl
         Func<Track, bool> covered = null)
     {
         int limit = Mode == FireMode.Salvo ? 2 : 1;
-        int free = Balanced ? Stock(count, now) : count;
-        for (int i = 0; i < count; i++) if (Slots[i].Target >= 0) free--;
         int index = 0;
         for (int i = 0; i < count; i++)
         {
             var slot = Slots[i];
-            if (free <= 0) break;
-            if (slot.Target >= 0 || slot.Until > now + AimTicks) continue;
+            if (slot.Target >= 0 || slot.Until > now + AimTicks || !HasRound(slot)) continue;
             while (index < sorted.Count)
             {
                 var t = sorted[index];
@@ -311,7 +324,6 @@ internal sealed class FireControl
                 }
                 slot.Target = t.Id;
                 slot.FireAt = now + AimTicks;
-                free--;
                 t.Committed++;
                 break;
             }

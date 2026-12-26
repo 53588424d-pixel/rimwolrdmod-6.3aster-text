@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD_AirCarrier_Object.label>空天航母空间站</GD_AirCarrier_Object.label>
+  <GD_AirCarrier_Object.description>悬停于高轨同步轨位的空天航母空间站，第三次有效命中时摧毁。机库可调取地面机巢全部机型目录，使用通电交易信标物资装配或补员一支编队，放飞后在星球地图指挥作战并回收幸存飞机。转移轨位前须先召回机群；机体受损可在「查看状态」中通过信标供料修复。</GD_AirCarrier_Object.description>
+</LanguageData>

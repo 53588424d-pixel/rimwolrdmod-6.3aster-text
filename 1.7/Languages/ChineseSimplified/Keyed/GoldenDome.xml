@@ -31,7 +31,7 @@
   <GD_TrackLost>目标已消失或预警信号已中断。</GD_TrackLost>
   <GD_InterceptMissile>拦截导弹</GD_InterceptMissile>
   <GD_InterceptSatellite>拦截卫星</GD_InterceptSatellite>
-  <GD_InterceptMissileDesc>{0}　手动指定任意派系的在途导弹或兼容飞机。动能弹接触时摧毁导弹或击落一架飞机。\n覆盖星球面积 35% · 反导与反机共用 6 发，耗尽后整组装填 12 小时。</GD_InterceptMissileDesc>
+  <GD_InterceptMissileDesc>{0}　手动指定任意派系的在途导弹或兼容飞机。动能弹接触时摧毁导弹或击落一架飞机。\n覆盖星球面积 35% · 反导与反机共用 6 发，首发后 12 小时整组补满，期间继续发射不重置计时。</GD_InterceptMissileDesc>
   <GD_ShiyanRounds>余弹 {0}/{1}</GD_ShiyanRounds>
   <GD_InterceptSatelliteDesc>{0}　手动指定任意派系的卫星，立即判定一次，成功率 90%。落空也进入冷却。\n覆盖星球面积 60% · 独立冷却 3 天</GD_InterceptSatelliteDesc>
   <GD_WeaponStatus>反导　{0}\n反卫星　{1}</GD_WeaponStatus>
@@ -76,7 +76,7 @@
   <GD_Justice>正义模式</GD_Justice>
   <GD_JusticeInfo>满编最多备好 6 发，每颗存活卫星提供 1 发，自动拦截后 60 Tick 恢复，手动拦截后 30 Tick 恢复。无额外装填时间。</GD_JusticeInfo>
   <GD_Balanced>稍微平衡模式</GD_Balanced>
-  <GD_BalancedInfo>满编 36 发，分为 6 组。每消耗 6 发，该组独立装填 12 游戏小时。损失一颗卫星会损失一个弹组。</GD_BalancedInfo>
+  <GD_BalancedInfo>满编 6 个发射单元，每单元 6 发。各单元从首发起独立计时，12 游戏小时后补满。继续发射或打空都不重置计时。</GD_BalancedInfo>
   <GD_RulesShared>拦截与对地打击共用弹药。对地每次消耗 1 发，另有 1 天冷却。每个单元自动发射间隔 60 Tick，全群手动拦截间隔 30 Tick。切换规则会保留稍微平衡模式的剩余弹药和装填进度。</GD_RulesShared>
   <GD_WeaponButton>拦截 · {0}</GD_WeaponButton>
   <GD_Kinetic>动能</GD_Kinetic>
@@ -86,7 +86,8 @@
   <GD_ManualSat>{0} · {1}\n所有模式下均可手动指定任意派系卫星。覆盖 95%，消耗 1 发。不会自动攻击卫星。</GD_ManualSat>
   <GD_Stock>{0}　弹药 {1} / {2}</GD_Stock>
   <GD_Pack>弹组 {0}/6</GD_Pack>
-  <GD_PackReload>装填剩余 {0}</GD_PackReload>
+  <GD_PackEmpty>弹药耗尽</GD_PackEmpty>
+  <GD_PackReload>距补满 {0}</GD_PackReload>
   <GD_WaitTicks>还需等待 {0} Tick</GD_WaitTicks>
   <GD_DomeBusy>当前无法开火，请检查模式、弹药和发射间隔。</GD_DomeBusy>
   <GD_LaserHit>{0} 的激光摧毁了 {1}。</GD_LaserHit>

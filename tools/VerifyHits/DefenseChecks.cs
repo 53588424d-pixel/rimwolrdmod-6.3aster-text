@@ -129,7 +129,7 @@ internal static class DefenseChecks
         old.Slots[0].Target = 12;
         old.Slots[0].Until = 4420;
         old.Slots[1].Until = 7000;
-        old.Restore(0, 6);
+        old.Restore(0, 6, 0);
         Check(old.Locks(12) == 0 && old.Stock(6, 0) == 6 && old.Mode == FireMode.Salvo &&
             old.Scope == DefenseScope.All, "0.0.6 migration");
         var manual = new FireControl();
@@ -150,6 +150,7 @@ internal static class DefenseChecks
                 "last surviving satellite still accepts orders at tick 30");
         }
         CheckGroundAmmo();
+        CheckBackgroundReload();
         var balanced = new FireControl();
         balanced.Sync(true, 0);
         for (int i = 0; i < 36; i++)
@@ -158,15 +159,15 @@ internal static class DefenseChecks
             Check(balanced.Manual(i % 3 == 0, 6, i * 60), "36 shared shots");
             Check(balanced.Stock(6, i * 60) == 35 - i, "one debit per shot");
         }
-        balanced.Restore(1, 6);
-        Check(!balanced.Manual(true, 6, 2160) && balanced.ManualDelay(6, 2160) == 30300 - 2160, "empty");
+        balanced.Restore(1, 6, 2160);
+        Check(!balanced.Manual(true, 6, 2160) && balanced.ManualDelay(6, 2160) == 30000 - 2160, "empty");
         balanced.Sync(false, 2160);
-        balanced.Sync(true, 30299);
-        Check(balanced.Stock(6, 30299) == 0, "no refill on settings switch");
-        balanced.Sync(true, 30300);
-        Check(balanced.Stock(6, 30300) == 6 && balanced.Manual(false, 6, 30300), "12-hour boundary");
-        balanced.Sync(true, 30660);
-        Check(balanced.Stock(6, 30660) == 11, "independent reloads");
+        balanced.Sync(true, 29999);
+        Check(balanced.Stock(6, 29999) == 0, "no refill on settings switch");
+        balanced.Sync(true, 30000);
+        Check(balanced.Stock(6, 30000) == 6 && balanced.Manual(false, 6, 30000), "12-hour boundary");
+        balanced.Sync(true, 30360);
+        Check(balanced.Stock(6, 30360) == 11, "independent reloads");
 
         foreach (bool limited in new[] { true, false })
         {
@@ -270,6 +271,36 @@ internal static class DefenseChecks
         Console.WriteLine("PASS direct self-defense in all modes and scopes, priority, retarget and shared ammo");
     }
 
+    private static void CheckBackgroundReload()
+    {
+        var c = new FireControl { Balanced = true, Mode = FireMode.Spread };
+        var a = new Track(601, 1, true, true, false, 0);
+        var b = new Track(602, 1, true, true, false, 0);
+        var targets = new[] { a, b };
+        c.Assign(targets, 1, 2, 0);
+        c.Refresh(targets.ToDictionary(t => t.Id), 1, 2, 30);
+        Check(c.Slots.Take(2).All(s => s.Rounds == 5 && s.ReloadAt == 30030),
+            "simultaneous launchers each start a clock");
+        c.Restore(1, 2, 4000);
+        Check(c.Manual(true, 2, 4000) && c.Stock(2, 4000) == 9, "active timers leave rounds usable");
+        c.Sync(true, 30029);
+        Check(c.Stock(2, 30029) == 9, "no early refill");
+        c.Sync(true, 30030);
+        Check(c.Stock(2, 30030) == 12 && c.Slots[0].ReloadAt == 0, "partial packs refill on first-shot deadline");
+        Check(c.TryStrike(GroundWeapon.Kinetic, 2, 31000) && c.Slots[0].ReloadAt == 61000, "new ground cycle");
+        c.Slots[0].Rounds = 0;
+        c.Slots[1].Rounds = 2;
+        c.Restore(1, 2, 32000);
+        Check(c.Slots[0].ReloadAt == 61000 && c.Slots[1].ReloadAt == 62000 && c.Stock(2, 32000) == 2,
+            "legacy partial starts now and empty keeps deadline");
+        a.Committed = a.Attempts = 0;
+        c.Assign(new[] { a }, 1, 2, 32000);
+        Check(c.Slots[0].Target < 0 && c.Slots[1].Target == a.Id, "empty launcher cannot reserve");
+        c.Sync(true, 61000);
+        Check(c.Stock(2, 61000) == 8, "staggered timer retained");
+        Console.WriteLine("PASS Dome partial and empty first-shot refill, independent launchers and saved deadlines");
+    }
+
     private static void CheckGroundAmmo()
     {
         Check(FireControl.KineticRadius == 32, "kinetic radius");
@@ -284,13 +315,13 @@ internal static class DefenseChecks
             Check(!c.TryStrike(other, 6, 10) && c.Stock(6, 10) == full && c.StrikeReadyAt == 0, "stale aim");
             Check(c.TryStrike(weapon, 6, 10) && c.Stock(6, 10) == full - 1 && c.ManualAt == 0, "one shared round");
             c.StrikeMode = other;
-            c.Restore(1, 6);
+            c.Restore(1, 6, 10);
             Check(!c.TryStrike(other, 6, 10) && c.Stock(6, 10) == full - 1 &&
                 c.Manual(true, 6, 10) && c.Stock(6, 10) == full - 2, "independent ground clock");
             Check(!c.TryStrike(other, 6, 60009) && c.TryStrike(other, 6, 60010) &&
                 c.StrikeDelay(60010) == 60000, "one day shared across weapons");
             c.StrikeMode = (GroundWeapon)99;
-            c.Restore(1, 6);
+            c.Restore(1, 6, 60010);
             Check(c.StrikeMode == GroundWeapon.Kinetic && !c.TryStrike(GroundWeapon.Kinetic, 6, 60011),
                 "invalid mode preserves deadline");
         }
@@ -305,9 +336,9 @@ internal static class DefenseChecks
         var pack = new FireControl { Balanced = true };
         for (int i = 0; i < 5; i++) Check(pack.Manual(false, 1, 30 * i), "use five rounds");
         Check(pack.TryStrike(GroundWeapon.Kinetic, 1, 150) && pack.Stock(1, 150) == 0 &&
-            pack.Slots[0].ReloadAt == 30150, "ground strike empties pack");
-        pack.Sync(true, 30150);
-        Check(pack.Manual(false, 1, 30150) && pack.StrikeDelay(30150) == 30000, "reload during ground cooldown");
+            pack.Slots[0].ReloadAt == 30000, "ground strike empties pack");
+        pack.Sync(true, 30000);
+        Check(pack.Manual(false, 1, 30000) && pack.StrikeDelay(30000) == 30150, "reload during ground cooldown");
         var empty = new FireControl { Balanced = true };
         for (int i = 0; i < 6; i++) Check(empty.Manual(false, 1, 30 * i), "use all rounds");
         Check(!empty.TryStrike(GroundWeapon.Kinetic, 1, 180) && empty.StrikeReadyAt == 0,

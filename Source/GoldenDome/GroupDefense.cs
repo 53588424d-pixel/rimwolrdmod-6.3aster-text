@@ -50,7 +50,7 @@ public sealed partial class CombatGroup
         }
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
-            Control.Restore(ammoVersion, remaining);
+            Control.Restore(ammoVersion, remaining, Find.TickManager.TicksGame);
             ammoVersion = 1;
         }
     }
@@ -67,7 +67,7 @@ public sealed partial class CombatGroup
         {
             var slot = Control.Slots[i];
             if (slot.Target >= 0) locked++;
-            else if (slot.Until <= Find.TickManager.TicksGame) ready++;
+            else if (slot.Until <= now && Control.HasRound(slot)) ready++;
         }
         return "\n" + "GD_DefenseStatus".Translate(ModeLabel, ScopeLabel).ToString() +
             "\n" + "GD_ChannelStatus".Translate(ready, locked, remaining - ready - locked).ToString() +
@@ -91,12 +91,14 @@ public sealed partial class CombatGroup
             var slot = Control.Slots[i];
             string state = slot.Target >= 0 ? "GD_Locked".Translate(slot.Target).ToString() :
                 slot.Until > now ? "GD_WaitTicks".Translate(slot.Until - now).ToString() :
-                "GD_Ready".Translate().ToString();
+                !Control.HasRound(slot) ? "GD_PackEmpty".Translate().ToString() : "GD_Ready".Translate().ToString();
             lines.Append("\n").Append(i + 1).Append("  ·  ").Append(state);
             if (Control.Balanced)
-                lines.Append("   |   ").Append(slot.Rounds > 0
-                    ? "GD_Pack".Translate(slot.Rounds).ToString()
-                    : "GD_PackReload".Translate(Math.Max(0, slot.ReloadAt - now).ToStringTicksToPeriod()).ToString());
+            {
+                lines.Append("   |   ").Append("GD_Pack".Translate(slot.Rounds).ToString());
+                if (slot.ReloadAt > now)
+                    lines.Append(" · ").Append("GD_PackReload".Translate((slot.ReloadAt - now).ToStringTicksToPeriod()).ToString());
+            }
         }
         return lines.ToString();
     }

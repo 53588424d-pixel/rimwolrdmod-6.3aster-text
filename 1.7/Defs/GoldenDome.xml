@@ -39,7 +39,7 @@
   <WorldObjectDef>
     <defName>GD_Shiyan33_Object</defName>
     <label>Shiyan-33</label>
-    <description>Single low-orbit experimental interceptor, officially catalogued for space-environment testing. Manually engage missiles or supported aircraft of any faction with kinetic interceptors (35% surface coverage, 6 rounds, 12h to reload the full magazine once empty), or strike satellites directly (60% coverage, 90% success, 3-day cooldown). Independent cooldowns; no ground strikes.</description>
+    <description>Single low-orbit experimental interceptor, officially catalogued for space-environment testing. Manually engage missiles or supported aircraft of any faction with kinetic interceptors (35% surface coverage, 6 rounds, full refill 12h after the first shot), or strike satellites directly (60% coverage, 90% success, 3-day cooldown). Independent cooldowns; no ground strikes.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -52,7 +52,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_Shiyan33</defName>
     <label>Shiyan-33</label>
-    <description>Officially logged as a low-orbit space-environment test craft, this compact platform carries gimballed thrusters and star trackers for orbital interception trials. Once deployed, manually launch kinetic interceptors against missiles or supported aircraft of any faction (35% coverage, 6 rounds, 12h to reload the full magazine once empty), or engage satellites directly (60% coverage, 90% hit rate, 3-day cooldown). Separate cooldowns; no ground strike.</description>
+    <description>Officially logged as a low-orbit space-environment test craft, this compact platform carries gimballed thrusters and star trackers for orbital interception trials. Once deployed, manually launch kinetic interceptors against missiles or supported aircraft of any faction (35% coverage, 6 rounds, full refill 12h after the first shot), or engage satellites directly (60% coverage, 90% hit rate, 3-day cooldown). Separate cooldowns; no ground strike.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -105,7 +105,7 @@
   <WorldObjectDef>
     <defName>GD_SyncShiyan33_Object</defName>
     <label>Shiyan-33 (synchronous)</label>
-    <description>Synchronous-orbit Shiyan-33 holding station over a designated tile, with one orbital transfer per day. Manually intercept missiles or supported aircraft of any faction (35% coverage, 6 rounds, 12h to reload the full magazine once empty) and satellites (60% coverage, 90% success, 3-day cooldown). Transfer and weapon cooldowns are independent; no ground strikes.</description>
+    <description>Synchronous-orbit Shiyan-33 holding station over a designated tile, with one orbital transfer per day. Manually intercept missiles or supported aircraft of any faction (35% coverage, 6 rounds, full refill 12h after the first shot) and satellites (60% coverage, 90% success, 3-day cooldown). Transfer and weapon cooldowns are independent; no ground strikes.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -118,7 +118,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_SyncShiyan33</defName>
     <label>Shiyan-33 (synchronous)</label>
-    <description>High-orbit station-keeping variant of Shiyan-33. Holds fixed position over the launch site for continuous coverage and can transfer to another tile once per day. Retains manual kinetic interception against missiles or supported aircraft of any faction (35% coverage, 6 rounds, 12h to reload the full magazine once empty) and anti-satellite strikes (60% coverage, 90% success, 3-day cooldown), all on separate cooldowns.</description>
+    <description>High-orbit station-keeping variant of Shiyan-33. Holds fixed position over the launch site for continuous coverage and can transfer to another tile once per day. Retains manual kinetic interception against missiles or supported aircraft of any faction (35% coverage, 6 rounds, full refill 12h after the first shot) and anti-satellite strikes (60% coverage, 90% success, 3-day cooldown), all on separate cooldowns.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -165,43 +165,6 @@
     <payloadComps>
       <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
         <satelliteWorldObjectDef>GD_SyncProbe_Object</satelliteWorldObjectDef>
-      </li>
-    </payloadComps>
-  </IRBM.MissileWarheadDef>
-  <WorldObjectDef>
-    <defName>GD_AirCarrier_Object</defName>
-    <label>Orbital carrier station</label>
-    <description>Synchronous orbital carrier station, destroyed on the third effective hit. Its hangar assembles or reinforces a squadron from the full ground nest catalog using powered trade beacons, launches it onto the world map, and recovers survivors. Recall the deployed wing before transferring orbit; repair hull damage from View status.</description>
-    <worldObjectClass>GoldenDome.AirCarrier</worldObjectClass>
-    <selectable>true</selectable>
-    <useDynamicDrawer>true</useDynamicDrawer>
-    <expandingIcon>true</expandingIcon>
-    <expandingIconTexture>UI/Icons/GD_AirCarrier</expandingIconTexture>
-    <expandingIconPriority>116</expandingIconPriority>
-    <texture>UI/Icons/GD_AirCarrier</texture>
-    <drawAltitudeOffset>0</drawAltitudeOffset>
-  </WorldObjectDef>
-  <IRBM.MissileWarheadDef>
-    <defName>GD_Warhead_AirCarrier</defName>
-    <label>Orbital carrier station</label>
-    <description>Reinforced synchronous orbital carrier station capable of absorbing two hits before destruction on the third. Houses a single hangar that draws supplies from powered trade beacons to assemble a fighter or bomber squadron from the ground nest catalog. Deployed wings operate under standard air commands with surviving craft recovered on return. Recall the wing before orbital transfers; repair hull damage via View status.</description>
-    <category>Satellite</category>
-    <techLevel>Archotech</techLevel>
-    <aiCanUse>false</aiCanUse>
-    <researchPrerequisites>
-      <li MayRequire="nekotee.irbmldr2">GD_RimDomeProject</li>
-      <li MayRequire="nekotee.irbmldr2">LDR_AIR_CarrierDoctrine</li>
-    </researchPrerequisites>
-    <uiIconPath>UI/Icons/GD_AirCarrier</uiIconPath>
-    <costList>
-      <Plasteel>400</Plasteel>
-      <Uranium>120</Uranium>
-      <ComponentSpacer>60</ComponentSpacer>
-      <AIPersonaCore>1</AIPersonaCore>
-    </costList>
-    <payloadComps>
-      <li Class="IRBM.WorldObjectCompProperties_SatellitePayload">
-        <satelliteWorldObjectDef>GD_AirCarrier_Object</satelliteWorldObjectDef>
       </li>
     </payloadComps>
   </IRBM.MissileWarheadDef>

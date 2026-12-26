@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD_Warhead_AirCarrier.label>空天航母空间站</GD_Warhead_AirCarrier.label>
+  <GD_Warhead_AirCarrier.description>高轨同步空天母站，采用分段加固结构，需累计三次有效命中才会彻底解体。站内配有一座独立机库，入轨后可通过地面通电交易信标调运物资，按地面机巢目录在轨装配战斗机或轰炸机编队。放飞后直接按机群指令作战，返航回收幸存机体；整站每日可转移一次（转移前须收回机群），受损后可在「查看状态」中修理。</GD_Warhead_AirCarrier.description>
+</LanguageData>

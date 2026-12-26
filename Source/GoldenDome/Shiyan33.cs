@@ -12,13 +12,11 @@ public sealed partial class OrbitalSatellite
     private bool IsShiyan => def?.defName is "GD_Shiyan33_Object" or "GD_SyncShiyan33_Object";
     private int missileSpent, missileReadyAt, satelliteReadyAt;
 
-    // Only an empty magazine has a deadline. Older saves have no spent count.
     internal int MissileRounds(int now)
     {
-        missileSpent = Math.Clamp(missileSpent, 0, FireControl.PackSize);
-        if (missileSpent == FireControl.PackSize && now >= missileReadyAt) missileSpent = 0;
-        if (missileSpent < FireControl.PackSize) missileReadyAt = 0;
-        return FireControl.PackSize - missileSpent;
+        int rounds = FireControl.RestorePack(FireControl.PackSize - missileSpent, ref missileReadyAt, now);
+        missileSpent = FireControl.PackSize - rounds;
+        return rounds;
     }
 
     internal int Remaining(bool satellite, int now)
@@ -31,18 +29,23 @@ public sealed partial class OrbitalSatellite
     {
         if (Remaining(satellite, now) > 0) return;
         if (satellite) satelliteReadyAt = now + 3 * GenDate.TicksPerDay;
-        else if (++missileSpent == FireControl.PackSize) missileReadyAt = now + FireControl.Reload;
+        else
+        {
+            if (missileSpent == 0) missileReadyAt = now + FireControl.Reload;
+            missileSpent++;
+        }
     }
 
     private string WeaponState(bool satellite)
     {
         int now = Find.TickManager.TicksGame;
-        int ticks = Remaining(satellite, now);
         if (!satellite)
         {
-            string stock = "GD_ShiyanRounds".Translate(FireControl.PackSize - missileSpent, FireControl.PackSize);
-            return ticks == 0 ? stock : stock + " · " + "GD_PackReload".Translate(ticks.ToStringTicksToPeriod());
+            string stock = "GD_ShiyanRounds".Translate(MissileRounds(now), FireControl.PackSize);
+            return missileReadyAt <= now ? stock : stock + " · " +
+                "GD_PackReload".Translate((missileReadyAt - now).ToStringTicksToPeriod());
         }
+        int ticks = Remaining(true, now);
         return ticks == 0 ? "GD_Ready".Translate().ToString() :
             "GD_Reloading".Translate(ticks.ToStringTicksToPeriod()).ToString();
     }

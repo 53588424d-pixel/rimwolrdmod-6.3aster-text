@@ -188,8 +188,8 @@ internal static class SyncOrbitChecks
         int Remaining(bool antiSat) => (int)AccessTools.Method(single, "Remaining")
             .Invoke(sync, new object[] { antiSat, 60500 });
         Require(Remaining(false) == 0 && Remaining(true) == 120000, "weapon timers independent of transfer");
-        Require((int)AccessTools.Method(single, "MissileRounds").Invoke(sync, new object[] { 60500 }) == 5,
-            "transfer and elapsed time preserve partially spent magazine");
+        Require((int)AccessTools.Method(single, "MissileRounds").Invoke(sync, new object[] { 60500 }) == 6,
+            "partial magazine refills during transfer cooldown");
         Console.WriteLine("PASS synchronous Shiyan and Dome transfers, independent weapons, damage and coverage");
         var ordinary = AccessTools.Field(single, "def").GetValue(probe);
         foreach (string name in new[] { "GD_WarningSat_Object", "GD_Shiyan33_Object" })

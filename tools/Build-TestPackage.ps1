@@ -41,7 +41,7 @@ try {
     $null = New-Item -ItemType Directory -Force -Path artifacts
     $path = Join-Path $PWD "artifacts/IRBM_GoldenDome-$version.zip"
     $files = @('About/About.xml','LoadFolders.xml','1.7/Assemblies/GoldenDome.dll')
-    $files += Get-ChildItem -Recurse -File -Path '1.7/Defs','1.7/Patches','1.7/Languages','1.7/Textures' |
+    $files += Get-ChildItem -Recurse -File -Path '1.7/Defs','1.7/Patches','1.7/Languages','1.7/Textures','Terra/Defs','Terra/Languages','Terra/Patches' |
         Where-Object { $_.Extension -in '.xml','.png' } |
         ForEach-Object { [IO.Path]::GetRelativePath($PWD.Path, $_.FullName).Replace('\','/') }
     $stage = Join-Path $PWD ("artifacts/" + [guid]::NewGuid().ToString() + ".zip")
