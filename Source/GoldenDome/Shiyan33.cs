@@ -10,23 +10,39 @@ namespace GoldenDome;
 public sealed partial class OrbitalSatellite
 {
     private bool IsShiyan => def?.defName is "GD_Shiyan33_Object" or "GD_SyncShiyan33_Object";
-    private int missileReadyAt, satelliteReadyAt;
+    private int missileSpent, missileReadyAt, satelliteReadyAt;
 
-    internal int Remaining(bool satellite, int now) =>
-        Math.Max(0, (satellite ? satelliteReadyAt : missileReadyAt) - now);
-
-    internal void BeginCooldown(bool satellite, int now)
+    // Only an empty magazine has a deadline. Older saves have no spent count.
+    internal int MissileRounds(int now)
     {
-        if (satellite) satelliteReadyAt = now + 3 * GenDate.TicksPerDay;
-        else missileReadyAt = now + GenDate.TicksPerHour;
+        missileSpent = Math.Clamp(missileSpent, 0, FireControl.PackSize);
+        if (missileSpent == FireControl.PackSize && now >= missileReadyAt) missileSpent = 0;
+        if (missileSpent < FireControl.PackSize) missileReadyAt = 0;
+        return FireControl.PackSize - missileSpent;
     }
 
-    internal static int LimitMissileDeadline(int deadline, int now) =>
-        Math.Min(deadline, now + GenDate.TicksPerHour);
+    internal int Remaining(bool satellite, int now)
+    {
+        if (satellite) return Math.Max(0, satelliteReadyAt - now);
+        return MissileRounds(now) == 0 ? missileReadyAt - now : 0;
+    }
+
+    internal void RecordShot(bool satellite, int now)
+    {
+        if (Remaining(satellite, now) > 0) return;
+        if (satellite) satelliteReadyAt = now + 3 * GenDate.TicksPerDay;
+        else if (++missileSpent == FireControl.PackSize) missileReadyAt = now + FireControl.Reload;
+    }
 
     private string WeaponState(bool satellite)
     {
-        int ticks = Remaining(satellite, Find.TickManager.TicksGame);
+        int now = Find.TickManager.TicksGame;
+        int ticks = Remaining(satellite, now);
+        if (!satellite)
+        {
+            string stock = "GD_ShiyanRounds".Translate(FireControl.PackSize - missileSpent, FireControl.PackSize);
+            return ticks == 0 ? stock : stock + " · " + "GD_PackReload".Translate(ticks.ToStringTicksToPeriod());
+        }
         return ticks == 0 ? "GD_Ready".Translate().ToString() :
             "GD_Reloading".Translate(ticks.ToStringTicksToPeriod()).ToString();
     }
@@ -41,7 +57,7 @@ public sealed partial class OrbitalSatellite
         {
             groupable = false,
             defaultLabel = (!satellite && AirContacts.CanAim ? "GD_ManualAir" : key).Translate(),
-            defaultDesc = (key + "Desc").Translate(Label),
+            defaultDesc = (key + "Desc").Translate(Label) + (satellite ? "" : "\n" + WeaponState(false)),
             icon = ContentFinder<Texture2D>.Get("UI/Icons/" + key),
             action = () => BeginSelection(satellite)
         };
@@ -97,12 +113,12 @@ public sealed partial class OrbitalSatellite
         if (!satellite)
         {
             KineticInterceptor.Launch(this, target);
-            BeginCooldown(false, now);
+            RecordShot(false, now);
             Messages.Message("GD_Launched".Translate(Label, target.Label), this, MessageTypeDefOf.NeutralEvent);
             return true;
         }
 
-        BeginCooldown(true, now);
+        RecordShot(true, now);
         string name = target.Label;
         if (!OrbitMath.SatelliteHit(Rand.Value))
             Messages.Message("GD_SatMiss".Translate(Label, name), target, MessageTypeDefOf.NegativeEvent);

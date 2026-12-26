@@ -18,10 +18,11 @@ public sealed partial class OrbitalSatellite : DomeSatellite
         base.ExposeData();
         if (IsShiyan)
         {
+            Scribe_Values.Look(ref missileSpent, "gdShiyanSpent", 0);
             Scribe_Values.Look(ref missileReadyAt, "gdMissileReadyAt", 0);
             Scribe_Values.Look(ref satelliteReadyAt, "gdSatelliteReadyAt", 0);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
-                missileReadyAt = LimitMissileDeadline(missileReadyAt, Find.TickManager.TicksGame);
+                MissileRounds(Find.TickManager.TicksGame);
         }
     }
 

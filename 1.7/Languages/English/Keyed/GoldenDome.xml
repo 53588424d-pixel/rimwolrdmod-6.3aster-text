@@ -31,7 +31,8 @@
   <GD_TrackLost>Target lost or early warning offline.</GD_TrackLost>
   <GD_InterceptMissile>Intercept missile</GD_InterceptMissile>
   <GD_InterceptSatellite>Intercept satellite</GD_InterceptSatellite>
-  <GD_InterceptMissileDesc>{0} · Select any missile or supported aircraft, including friendly targets. Kinetic contact destroys a missile or downs one aircraft.\n35% surface coverage · Independent 1-hour cooldown</GD_InterceptMissileDesc>
+  <GD_InterceptMissileDesc>{0} · Select any missile or supported aircraft, including friendly targets. Kinetic contact destroys a missile or downs one aircraft.\n35% surface coverage · Six rounds shared against missiles and aircraft. The entire magazine reloads 12 hours after it empties.</GD_InterceptMissileDesc>
+  <GD_ShiyanRounds>{0}/{1} rounds</GD_ShiyanRounds>
   <GD_InterceptSatelliteDesc>{0} · Select a satellite of any faction. Instant strike with a 90% success chance. A miss also consumes the charge.\n60% surface coverage · Independent 3-day cooldown</GD_InterceptSatelliteDesc>
   <GD_WeaponStatus>Missile defense · {0}\nAnti-satellite · {1}</GD_WeaponStatus>
   <GD_Ready>Ready</GD_Ready>

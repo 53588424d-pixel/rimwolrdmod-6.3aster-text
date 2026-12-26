@@ -166,7 +166,7 @@ internal static class SyncOrbitChecks
         Set(group, "remaining", 3);
         Require(Shiyan(sync), "synchronous Shiyan weapons");
         foreach (var antiSat in new[] { true, false })
-            AccessTools.Method(single, "BeginCooldown").Invoke(sync, new object[] { antiSat, 500 });
+            AccessTools.Method(single, "RecordShot").Invoke(sync, new object[] { antiSat, 500 });
         var anchor = Probe(1);
         var range = AccessTools.Method(groupType, "InRange");
         bool Covers() => (bool)range.Invoke(group, new[] { anchor });
@@ -188,6 +188,8 @@ internal static class SyncOrbitChecks
         int Remaining(bool antiSat) => (int)AccessTools.Method(single, "Remaining")
             .Invoke(sync, new object[] { antiSat, 60500 });
         Require(Remaining(false) == 0 && Remaining(true) == 120000, "weapon timers independent of transfer");
+        Require((int)AccessTools.Method(single, "MissileRounds").Invoke(sync, new object[] { 60500 }) == 5,
+            "transfer and elapsed time preserve partially spent magazine");
         Console.WriteLine("PASS synchronous Shiyan and Dome transfers, independent weapons, damage and coverage");
         var ordinary = AccessTools.Field(single, "def").GetValue(probe);
         foreach (string name in new[] { "GD_WarningSat_Object", "GD_Shiyan33_Object" })

@@ -20,17 +20,40 @@ internal static class ShiyanChecks
         var sat = RuntimeHelpers.GetUninitializedObject(type);
         int Remaining(bool weapon, int tick) => (int)AccessTools.Method(type, "Remaining")
             .Invoke(sat, new object[] { weapon, tick });
-        void Fire(bool weapon, int tick) => AccessTools.Method(type, "BeginCooldown")
+        void Fire(bool weapon, int tick) => AccessTools.Method(type, "RecordShot")
             .Invoke(sat, new object[] { weapon, tick });
-        Require(Remaining(false, 50) == 0 && Remaining(true, 50) == 0, "old save defaults");
-        Fire(false, 50);
-        Require(Remaining(false, 50) == 2500 && Remaining(true, 50) == 0, "one hour");
-        var cap = AccessTools.Method(type, "LimitMissileDeadline").CreateDelegate<Func<int, int, int>>();
-        Require(cap(30050, 50) == 2550 && cap(1050, 50) == 1050 && cap(0, 50) == 0, "legacy cooldown cap");
-        Fire(true, 90);
-        Require(Remaining(true, 90) == 180000 && Remaining(false, 2549) == 1 &&
-            Remaining(false, 2550) == 0 && Remaining(true, 180089) == 1 &&
-            Remaining(true, 180090) == 0, "independent deadlines");
+        int Rounds(int tick) => (int)AccessTools.Method(type, "MissileRounds").Invoke(sat, new object[] { tick });
+        var spent = AccessTools.Field(type, "missileSpent");
+        var ready = AccessTools.Field(type, "missileReadyAt");
+        void ReloadSave()
+        {
+            var copy = RuntimeHelpers.GetUninitializedObject(type);
+            foreach (var field in new[] { spent, ready, AccessTools.Field(type, "satelliteReadyAt") })
+                field.SetValue(copy, field.GetValue(sat));
+            sat = copy;
+        }
+        ready.SetValue(sat, 2550);
+        Require(Rounds(50) == 6 && Remaining(false, 50) == 0 && (int)ready.GetValue(sat) == 0,
+            "legacy single-shot deadline cleared");
+        for (int i = 1; i <= 5; i++)
+        {
+            Fire(false, 50);
+            Require(Rounds(50) == 6 - i && Remaining(false, 50) == 0, "immediate manual follow-up");
+        }
+        ReloadSave();
+        Require(Rounds(60000) == 1 && Remaining(true, 60000) == 0, "partial magazine does not refill");
+        Fire(false, 60000);
+        Require(Rounds(60000) == 0 && Remaining(false, 60000) == 30000, "sixth shot starts 12h reload");
+        Fire(true, 60001);
+        Fire(false, 61000);
+        ReloadSave();
+        Require(Rounds(89999) == 0 && Remaining(false, 89999) == 1 && Remaining(true, 89999) == 150002,
+            "empty fire ignored, saved reload and independent satellite attack");
+        Require(Rounds(90000) == 6 && Remaining(false, 90000) == 0, "whole magazine refilled at deadline");
+        Fire(false, 90000);
+        Require(Rounds(90000) == 5 && Remaining(true, 240000) == 1 && Remaining(true, 240001) == 0,
+            "second magazine, independent three-day deadline");
+        Console.WriteLine("PASS Shiyan-33 six rounds, no trickle refill, 12h reload, legacy and saved state");
 
         var math = mod.GetType("GoldenDome.OrbitMath", true);
         T Bind<T>(string name) where T : Delegate => AccessTools.Method(math, name).CreateDelegate<T>();

@@ -39,7 +39,7 @@
   <WorldObjectDef>
     <defName>GD_Shiyan33_Object</defName>
     <label>Shiyan-33</label>
-    <description>Single low-orbit experimental interceptor, officially catalogued for space-environment testing. Manually engage missiles or supported aircraft of any faction with kinetic interceptors (35% surface coverage, 1h cooldown), or strike satellites directly (60% coverage, 90% success, 3-day cooldown). Independent cooldowns; no ground strikes.</description>
+    <description>Single low-orbit experimental interceptor, officially catalogued for space-environment testing. Manually engage missiles or supported aircraft of any faction with kinetic interceptors (35% surface coverage, 6 rounds, 12h to reload the full magazine once empty), or strike satellites directly (60% coverage, 90% success, 3-day cooldown). Independent cooldowns; no ground strikes.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -52,7 +52,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_Shiyan33</defName>
     <label>Shiyan-33</label>
-    <description>Officially logged as a low-orbit space-environment test craft, this compact platform carries gimballed thrusters and star trackers for orbital interception trials. Once deployed, manually launch kinetic interceptors against missiles or supported aircraft of any faction (35% coverage, 1h cooldown), or engage satellites directly (60% coverage, 90% hit rate, 3-day cooldown). Separate cooldowns; no ground strike.</description>
+    <description>Officially logged as a low-orbit space-environment test craft, this compact platform carries gimballed thrusters and star trackers for orbital interception trials. Once deployed, manually launch kinetic interceptors against missiles or supported aircraft of any faction (35% coverage, 6 rounds, 12h to reload the full magazine once empty), or engage satellites directly (60% coverage, 90% hit rate, 3-day cooldown). Separate cooldowns; no ground strike.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -105,7 +105,7 @@
   <WorldObjectDef>
     <defName>GD_SyncShiyan33_Object</defName>
     <label>Shiyan-33 (synchronous)</label>
-    <description>Synchronous-orbit Shiyan-33 holding station over a designated tile, with one orbital transfer per day. Manually intercept missiles or supported aircraft of any faction (35% coverage, 1h cooldown) and satellites (60% coverage, 90% success, 3-day cooldown). Transfer and weapon cooldowns are independent; no ground strikes.</description>
+    <description>Synchronous-orbit Shiyan-33 holding station over a designated tile, with one orbital transfer per day. Manually intercept missiles or supported aircraft of any faction (35% coverage, 6 rounds, 12h to reload the full magazine once empty) and satellites (60% coverage, 90% success, 3-day cooldown). Transfer and weapon cooldowns are independent; no ground strikes.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -118,7 +118,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_SyncShiyan33</defName>
     <label>Shiyan-33 (synchronous)</label>
-    <description>High-orbit station-keeping variant of Shiyan-33. Holds fixed position over the launch site for continuous coverage and can transfer to another tile once per day. Retains manual kinetic interception against missiles or supported aircraft of any faction (35% coverage, 1h cooldown) and anti-satellite strikes (60% coverage, 90% success, 3-day cooldown), all on separate cooldowns.</description>
+    <description>High-orbit station-keeping variant of Shiyan-33. Holds fixed position over the launch site for continuous coverage and can transfer to another tile once per day. Retains manual kinetic interception against missiles or supported aircraft of any faction (35% coverage, 6 rounds, 12h to reload the full magazine once empty) and anti-satellite strikes (60% coverage, 90% success, 3-day cooldown), all on separate cooldowns.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>

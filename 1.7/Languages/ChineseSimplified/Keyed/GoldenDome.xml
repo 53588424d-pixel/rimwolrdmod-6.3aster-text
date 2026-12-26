@@ -31,7 +31,8 @@
   <GD_TrackLost>目标已消失或预警信号已中断。</GD_TrackLost>
   <GD_InterceptMissile>拦截导弹</GD_InterceptMissile>
   <GD_InterceptSatellite>拦截卫星</GD_InterceptSatellite>
-  <GD_InterceptMissileDesc>{0}　手动指定任意派系的在途导弹或兼容飞机。动能弹接触时摧毁导弹或击落一架飞机。\n覆盖星球面积 35% · 独立冷却 1 小时</GD_InterceptMissileDesc>
+  <GD_InterceptMissileDesc>{0}　手动指定任意派系的在途导弹或兼容飞机。动能弹接触时摧毁导弹或击落一架飞机。\n覆盖星球面积 35% · 反导与反机共用 6 发，耗尽后整组装填 12 小时。</GD_InterceptMissileDesc>
+  <GD_ShiyanRounds>余弹 {0}/{1}</GD_ShiyanRounds>
   <GD_InterceptSatelliteDesc>{0}　手动指定任意派系的卫星，立即判定一次，成功率 90%。落空也进入冷却。\n覆盖星球面积 60% · 独立冷却 3 天</GD_InterceptSatelliteDesc>
   <GD_WeaponStatus>反导　{0}\n反卫星　{1}</GD_WeaponStatus>
   <GD_Ready>就绪</GD_Ready>
