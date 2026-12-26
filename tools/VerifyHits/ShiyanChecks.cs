@@ -24,10 +24,12 @@ internal static class ShiyanChecks
             .Invoke(sat, new object[] { weapon, tick });
         Require(Remaining(false, 50) == 0 && Remaining(true, 50) == 0, "old save defaults");
         Fire(false, 50);
-        Require(Remaining(false, 50) == 30000 && Remaining(true, 50) == 0, "12 hours");
+        Require(Remaining(false, 50) == 2500 && Remaining(true, 50) == 0, "one hour");
+        var cap = AccessTools.Method(type, "LimitMissileDeadline").CreateDelegate<Func<int, int, int>>();
+        Require(cap(30050, 50) == 2550 && cap(1050, 50) == 1050 && cap(0, 50) == 0, "legacy cooldown cap");
         Fire(true, 90);
-        Require(Remaining(true, 90) == 180000 && Remaining(false, 30049) == 1 &&
-            Remaining(false, 30050) == 0 && Remaining(true, 180089) == 1 &&
+        Require(Remaining(true, 90) == 180000 && Remaining(false, 2549) == 1 &&
+            Remaining(false, 2550) == 0 && Remaining(true, 180089) == 1 &&
             Remaining(true, 180090) == 0, "independent deadlines");
 
         var math = mod.GetType("GoldenDome.OrbitMath", true);

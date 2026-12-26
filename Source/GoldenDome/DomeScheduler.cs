@@ -38,7 +38,7 @@ public sealed partial class InterceptorIndex
             bool valid = !group.Destroyed && world.worldObjects.Contains(group) &&
                 group.Faction == player && group.Tile.Valid;
             if (valid) group.UpdateMagazine(now);
-            if (!valid || group.Control.Mode == FireMode.Standby)
+            if (!valid)
             {
                 group.Control.Cancel();
                 continue;
@@ -48,8 +48,9 @@ public sealed partial class InterceptorIndex
         }
         if (active.Count == 0) return;
 
-        Collect(player, active.Exists(group => group.Control.Escort),
-            AirContacts.CanEngage && active.Exists(group => group.Control.EngageAircraft));
+        bool general = active.Exists(group => group.Control.Mode != FireMode.Standby);
+        Collect(player, general, general && active.Exists(group => group.Control.Escort),
+            general && AirContacts.CanEngage && active.Exists(group => group.Control.EngageAircraft));
         if (ordered.Count > 0) CountGroundAssignments(player);
         foreach (var group in active)
             group.Control.Refresh(detected, group.Tile.Layer.LayerID, group.Members, now,
@@ -57,9 +58,9 @@ public sealed partial class InterceptorIndex
         if (ordered.Count > 0)
         {
             ordered.Sort(Track.Priority);
-            if (ordered[0].Nuclear)
+            if (ordered[0].Nuclear || ordered.Exists(t => t.Defends != null))
                 foreach (var group in active)
-                    group.Control.PrioritizeNuclear(ordered, detected, group.Tile.Layer.LayerID, group.Members, now,
+                    group.Control.Prioritize(ordered, detected, group.Tile.Layer.LayerID, group.Members, now,
                         track => group.InRange(targets[track.Id]));
             foreach (var group in active)
                 group.Control.FireLocked(detected, group.Members, now,
@@ -78,17 +79,17 @@ public sealed partial class InterceptorIndex
         ordered.Clear();
     }
 
-    private void Collect(Faction player, bool escort, bool airDefense)
+    private void Collect(Faction player, bool general, bool escort, bool airDefense)
     {
-        foreach (var map in Find.Maps)
+        if (general) foreach (var map in Find.Maps)
             if (map.IsPlayerHome && map.Parent is { Destroyed: false } home && home.Faction != player && home.Tile.Valid)
                 sites.Add(home);
         foreach (var obj in world.worldObjects.AllWorldObjects)
         {
             if (obj.Destroyed || !obj.Tile.Valid) continue;
-            if (obj is MapParent site && site.Faction == player)
+            if (general && obj is MapParent site && site.Faction == player)
                 sites.Add(site);
-            if (obj is WorldObject_Missile missile) missiles.Add(missile);
+            if (obj is WorldObject_Missile missile && (general || missile.isAntiAir)) missiles.Add(missile);
             else if (airDefense && AirContacts.HostileFlight(obj, player))
             {
                 var flight = new Track(obj.ID, obj.Tile.Layer.LayerID, true, false, false, 0f) { Aircraft = true };
@@ -99,10 +100,15 @@ public sealed partial class InterceptorIndex
         }
         foreach (var missile in missiles)
         {
-            if (missile.Faction == player || !RadarUtility.IsMissileDetected(missile, out _)) continue;
+            if (missile.Faction == player) continue;
+            var defending = DirectThreat(missile, player);
+            bool seen = general && RadarUtility.IsMissileDetected(missile, out _);
+            if (!seen && defending == null) continue;
             var track = new Track(missile.ID, missile.Tile.Layer.LayerID,
                 missile.Faction?.HostileTo(player) == true, ThreatensSite(missile, player),
                 false, missile.MissileComp?.progress ?? 0f);
+            track.Defends = defending;
+            track.SensorHidden = !seen;
             track.Nuclear = NuclearPayload.IsNuclear(missile.MissileComp?.warheadDef);
             if (escort && missile.isAntiAir)
                 track.ThreatensAircraft = AirContacts.ThreatensPlayer(missile, player);
@@ -110,6 +116,14 @@ public sealed partial class InterceptorIndex
             detected.Add(track.Id, track);
             ordered.Add(track);
         }
+    }
+
+    internal static FireControl DirectThreat(WorldObject_Missile missile, Faction player)
+    {
+        if (!missile.isAntiAir || missile.Faction == player || missile.targetMissile != null ||
+            missile.targetSatellite is not CombatGroup { Destroyed: false } group || group.Faction != player ||
+            !AirContacts.StillTracking(missile, group)) return null;
+        return group.Control;
     }
 
     private bool ThreatensSite(WorldObject_Missile missile, Faction player)

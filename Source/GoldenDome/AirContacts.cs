@@ -163,6 +163,62 @@ internal static class AirContacts
         }
     }
 
+    private static readonly MethodInfo BindSwarm = FindType("LDR_Air_IRBM.SwarmAntiAirRegistry")
+        ?.GetMethod("Bind", new[] { typeof(WorldObject_Missile), typeof(WorldObject) });
+    private static readonly MethodInfo BindBomber = Bomber == null ? null : FindType("YQYIRBMpack.BomberAntiAirRegistry")
+        ?.GetMethod("Bind", new[] { typeof(WorldObject_Missile), Bomber });
+
+    internal static bool CanGuide(WorldObject target) =>
+        (IsFlight(target) && BindSwarm != null && SwarmTarget != null) ||
+        (IsBomber(target) && BindBomber != null && BomberTarget != null);
+
+    internal static bool Guide(WorldObject_Missile missile, WorldObject target)
+    {
+        if (!CanGuide(target)) return false;
+        try
+        {
+            (IsBomber(target) ? BindBomber : BindSwarm).Invoke(null, new object[] { missile, target });
+            return CurrentAircraft(missile) == target;
+        }
+        catch (Exception ex)
+        {
+            Log.WarningOnce("[GoldenDome] Aircraft guidance unavailable: " + ex.Message, 7130097);
+            return false;
+        }
+    }
+
+    internal static WorldObject SavedAircraft(WorldObject_Missile missile)
+    {
+        if (!missile.isAntiAir || missile.targetMissile != null || missile.targetSatellite != null) return null;
+        try
+        {
+            var target = CurrentAircraft(missile);
+            return target is { Destroyed: false, Spawned: true } ? target : null;
+        }
+        catch (Exception ex)
+        {
+            Log.WarningOnce("[GoldenDome] Cannot save aircraft guidance: " + ex.Message, 7130098);
+            return null;
+        }
+    }
+
+    internal static bool StillTracking(WorldObject_Missile missile, WorldObject expected)
+    {
+        try
+        {
+            if (Decoy?.Invoke(missile) == true) return false;
+            var state = LockState?.Invoke(missile);
+            if (state == null) return true;
+            if (Lost?.GetValue(state) is true) return false;
+            return External?.GetValue(state) is not WorldObject redirected || redirected == expected;
+        }
+        catch (Exception ex)
+        {
+            Log.WarningOnce("[GoldenDome] Cannot read optional lock status: " + ex.Message, 7130096);
+            return true;
+        }
+    }
+
     private static WorldObject CurrentAircraft(WorldObject_Missile missile)
     {
         if (Decoy?.Invoke(missile) == true) return null;

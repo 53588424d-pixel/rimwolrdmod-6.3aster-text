@@ -45,7 +45,13 @@ public sealed partial class CombatGroup
         private readonly List<ModContentPack> sources = new();
         private ModContentPack source;
         private string query = "";
-        private int category;
+        private MissileFilter category;
+        private bool sortRange;
+        private static readonly string[] Filters =
+        {
+            "GD_AllKinds", "GD_FilterAA", "GD_FilterTactical", "GD_FilterStrategic",
+            "GD_FilterNuclear", "GD_FilterHades", "GD_FilterSpecial"
+        };
         private bool stocked;
         private List<MissileWarheadDef> options;
         private MissileBodyDef body;
@@ -72,9 +78,9 @@ public sealed partial class CombatGroup
             home = Find.Maps.FirstOrDefault(m => OrbitalSupply.Home(m) && Building_OrbitalTradeBeacon.AllPowered(m).Any())
                 ?? Find.Maps.FirstOrDefault(OrbitalSupply.Home);
             var heads = DefDatabase<MissileWarheadDef>.AllDefsListForReading
-                .Where(h => OrbitalCatalog.AllowedHead(h.defName) && OrbitalSupply.GroundPayload(h)
+                .Where(h => (OrbitalSupply.AirPayload(h) || OrbitalSupply.GroundPayload(h))
                     && OrbitalSupply.Researched(h.researchPrerequisites))
-                .OrderBy(IsStrategic).ToList();
+                .OrderBy(Kind).ThenBy(h => h.label, StringComparer.CurrentCultureIgnoreCase).ToList();
             foreach (var candidate in DefDatabase<MissileBodyDef>.AllDefsListForReading.Where(OrbitalSupply.BodySupported))
             {
                 var compatible = heads.Where(h => OrbitalSupply.Compatible(candidate, h)).ToList();
@@ -88,12 +94,12 @@ public sealed partial class CombatGroup
 
         private void Index(Def def)
         {
-            if (!names.TryAdd(def, def.label + " " + def.defName)) return;
+            if (names.ContainsKey(def)) return;
+            string tags = def is MissileWarheadDef h ? Kind(h) : "";
+            if (def.defName is "IRBM_HADES" or "IRBM_Warhead_HADES") tags += " 冥王 HADES";
+            names.Add(def, OrbitalCatalog.SearchKey($"{def.label} {def.defName} {tags} {def.modContentPack?.Name}"));
             if (def.modContentPack != null && !sources.Contains(def.modContentPack)) sources.Add(def.modContentPack);
         }
-
-        private static bool IsStrategic(MissileWarheadDef h) =>
-            h.payloadComps.Any(c => c.compClass == typeof(WorldObjectComp_StrategicPayload));
 
         private void RefreshStock()
         {
@@ -110,15 +116,15 @@ public sealed partial class CombatGroup
         {
             visible.Clear();
             bodies.Clear();
-            string term = query.Trim();
+            var terms = query.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)
+                .Select(OrbitalCatalog.SearchKey).ToArray();
             foreach (var (candidate, compatible) in pairs)
             {
-                bool match = names[candidate].Contains(term, StringComparison.OrdinalIgnoreCase);
                 foreach (var h in compatible)
                 {
                     if (source != null && candidate.modContentPack != source && h.modContentPack != source) continue;
-                    if (!match && !names[h].Contains(term, StringComparison.OrdinalIgnoreCase)) continue;
-                    if (category != 0 && (category == 2) != IsStrategic(h)) continue;
+                    if (!OrbitalCatalog.Matches(category, candidate, h) ||
+                        !OrbitalCatalog.Search(names[candidate], names[h], terms)) continue;
                     if (stocked && !CanPay(OrbitalSupply.Bill(candidate, h, count))) continue;
                     if (!visible.TryGetValue(candidate, out var list))
                     {
@@ -128,6 +134,11 @@ public sealed partial class CombatGroup
                     list.Add(h);
                 }
             }
+            bodies.Sort((a, b) =>
+            {
+                int byRange = sortRange ? b.maxRange.CompareTo(a.maxRange) : 0;
+                return byRange != 0 ? byRange : StringComparer.CurrentCultureIgnoreCase.Compare(a.label, b.label);
+            });
             bodyScroll = Vector2.zero;
             SelectBody(body != null && visible.ContainsKey(body) ? body : bodies.FirstOrDefault());
         }
@@ -150,14 +161,17 @@ public sealed partial class CombatGroup
 
         private void DrawFilters(float w)
         {
-            float unit = (w - 42) / 4;
-            Widgets.Label(new Rect(0, 112, 62, 26), "GD_Search".Translate());
-            string text = Widgets.TextField(new Rect(62, 106, unit - 62, 30), query);
+            float unit = (w - 40) / 5;
+            var search = new Rect(0, 106, unit + 36, 32);
+            string text = Widgets.TextField(search, query);
             if (text != query) { query = text; Refilter(); }
+            if (query.Length == 0 && !Mouse.IsOver(search))
+                Widgets.Label(new Rect(10, 110, search.width - 15, 26), "GD_SearchHint".Translate().ToString().Colorize(Color.gray));
+            TooltipHandler.TipRegion(search, "GD_SourceHelp".Translate());
             string sourceName = source == null ? "GD_AllSources".Translate().ToString() : source.Name;
-            var region = new Rect(unit + 14, 106, unit, 30);
+            var region = new Rect(unit + 46, 106, unit - 20, 32);
             TooltipHandler.TipRegion(region, sourceName + "\n" + "GD_SourceHelp".Translate());
-            if (Widgets.ButtonText(region, sourceName.Truncate(unit - 20)))
+            if (Widgets.ButtonText(region, sourceName.Truncate(region.width - 18)))
             {
                 var choices = new List<FloatMenuOption>
                 {
@@ -167,15 +181,35 @@ public sealed partial class CombatGroup
                     choices.Add(new FloatMenuOption(mod.Name, () => { source = mod; Refilter(); }));
                 Find.WindowStack.Add(new FloatMenu(choices));
             }
-            string label = category == 0 ? "GD_AllKinds" : category == 1 ? "GD_FilterTactical" : "GD_FilterStrategic";
-            if (Widgets.ButtonText(new Rect(2 * unit + 28, 106, unit, 30), label.Translate()))
+            if (Widgets.ButtonText(new Rect(2 * unit + 36, 106, unit - 12, 32), Filters[(int)category].Translate()))
             {
-                category = (category + 1) % 3;
+                var choices = new List<FloatMenuOption>();
+                foreach (var filter in Enum.GetValues<MissileFilter>())
+                {
+                    int total = pairs.Count(p => p.Value.Any(h => OrbitalCatalog.Matches(filter, p.Key, h)));
+                    choices.Add(new FloatMenuOption($"{Filters[(int)filter].Translate()}  ·  {total}",
+                        () => { category = filter; Refilter(); }));
+                }
+                Find.WindowStack.Add(new FloatMenu(choices));
+            }
+            if (Widgets.ButtonText(new Rect(3 * unit + 34, 106, unit * .67f, 32),
+                (sortRange ? "GD_SortRange" : "GD_SortName").Translate()))
+            {
+                sortRange = !sortRange;
                 Refilter();
             }
             bool before = stocked;
-            Widgets.CheckboxLabeled(new Rect(3 * unit + 42, 109, unit, 26), "GD_Affordable".Translate(), ref stocked);
+            Widgets.CheckboxLabeled(new Rect(3.67f * unit + 44, 109, 1.33f * unit - 76, 26),
+                "GD_Affordable".Translate(), ref stocked);
             if (before != stocked) Refilter();
+            if (Widgets.ButtonText(new Rect(w - 62, 106, 62, 32), "GD_ClearFilters".Translate()))
+            {
+                query = "";
+                source = null;
+                category = MissileFilter.All;
+                sortRange = stocked = false;
+                Refilter();
+            }
         }
 
         public override void DoWindowContents(Rect rect)
@@ -232,8 +266,12 @@ public sealed partial class CombatGroup
             if (tex != null) Widgets.DrawTextureFitted(new Rect(x, y, 52, 52), tex, 1f);
         }
 
-        private static string Kind(MissileWarheadDef h) =>
-            (IsStrategic(h) ? "GD_Strategic" : "GD_Tactical").Translate();
+        private static string Kind(MissileWarheadDef h)
+        {
+            string key = OrbitalSupply.AirPayload(h) ? "GD_KindAA" :
+                h.payloadComps.Any(p => p is WorldObjectCompProperties_StrategicPayload) ? "GD_Strategic" : "GD_Tactical";
+            return NuclearPayload.IsNuclear(h) ? "GD_FilterNuclear".Translate() + " · " + key.Translate() : key.Translate();
+        }
         private static string Range(MissileBodyDef b) => "GD_MissileRange".Translate(b.minRange, b.maxRange);
 
         private void DrawAssembly(float w, float h)

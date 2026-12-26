@@ -3,7 +3,7 @@
   <WorldObjectDef>
     <defName>GD_CombatGroup_Object</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Six-satellite synchronous strike group with 95% surface coverage and one group transfer per day. Switch between kinetic interceptors and high-energy lasers; automatic defense requires radar or warning-satellite detection and prioritizes known nuclear warheads, while anti-satellite fire is manual only. Kinetic and orbital beam ground strikes spend one shared round and share a one-day cooldown. Each surviving satellite provides one launch tube for beacon-supplied IRBM missiles; hits on full tubes can destroy stored rounds. Damaged groups can be repaired from View status.</description>
+    <description>Six-satellite synchronous strike group with 95% surface coverage and one group transfer per day. Switch between kinetic interceptors and high-energy lasers; self-defense against incoming non-player interceptors stays active in all modes. Normal defense requires detection and prioritizes known nuclear warheads, while anti-satellite fire is manual only. Kinetic and orbital beam ground strikes spend one shared round and share a one-day cooldown. Each surviving satellite provides one launch tube for beacon-supplied IRBM missiles; hits on full tubes can destroy stored rounds. Damaged groups can be repaired from View status.</description>
     <worldObjectClass>GoldenDome.CombatGroup</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -16,7 +16,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_CombatGroup</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Six-satellite synchronous constellation combining missile defense, anti-satellite fire, and orbital strike. Holds station over the launch site and transfers as a group once per day. Each surviving satellite supplies one firing channel and one missile tube—supporting distributed or salvo auto-interception (prioritizing known nuclear warheads), manual anti-satellite fire, kinetic or orbital beam ground strikes, and orbital IRBM assembly via trade beacons. Repairable in orbit through View status.</description>
+    <description>Six-satellite synchronous constellation combining missile defense, anti-satellite fire, and orbital strike. Holds station over the launch site and transfers as a group once per day. Each surviving satellite supplies one firing channel and one missile tube—supporting automatic self-defense in all modes, distributed or salvo auto-interception (prioritizing known nuclear warheads), manual anti-satellite fire, kinetic or orbital beam ground strikes, and orbital IRBM assembly via trade beacons. Repairable in orbit through View status.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -39,7 +39,7 @@
   <WorldObjectDef>
     <defName>GD_Shiyan33_Object</defName>
     <label>Shiyan-33</label>
-    <description>Single low-orbit experimental interceptor, officially catalogued for space-environment testing. Manually engage missiles or supported aircraft of any faction with kinetic interceptors (35% surface coverage, 12h cooldown), or strike satellites directly (60% coverage, 90% success, 3-day cooldown). Independent cooldowns; no ground strikes.</description>
+    <description>Single low-orbit experimental interceptor, officially catalogued for space-environment testing. Manually engage missiles or supported aircraft of any faction with kinetic interceptors (35% surface coverage, 1h cooldown), or strike satellites directly (60% coverage, 90% success, 3-day cooldown). Independent cooldowns; no ground strikes.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -52,7 +52,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_Shiyan33</defName>
     <label>Shiyan-33</label>
-    <description>Officially logged as a low-orbit space-environment test craft, this compact platform carries gimballed thrusters and star trackers for orbital interception trials. Once deployed, manually launch kinetic interceptors against missiles or supported aircraft of any faction (35% coverage, 12h cooldown), or engage satellites directly (60% coverage, 90% hit rate, 3-day cooldown). Separate cooldowns; no ground strike.</description>
+    <description>Officially logged as a low-orbit space-environment test craft, this compact platform carries gimballed thrusters and star trackers for orbital interception trials. Once deployed, manually launch kinetic interceptors against missiles or supported aircraft of any faction (35% coverage, 1h cooldown), or engage satellites directly (60% coverage, 90% hit rate, 3-day cooldown). Separate cooldowns; no ground strike.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -105,7 +105,7 @@
   <WorldObjectDef>
     <defName>GD_SyncShiyan33_Object</defName>
     <label>Shiyan-33 (synchronous)</label>
-    <description>Synchronous-orbit Shiyan-33 holding station over a designated tile, with one orbital transfer per day. Manually intercept missiles or supported aircraft of any faction (35% coverage, 12h cooldown) and satellites (60% coverage, 90% success, 3-day cooldown). Transfer and weapon cooldowns are independent; no ground strikes.</description>
+    <description>Synchronous-orbit Shiyan-33 holding station over a designated tile, with one orbital transfer per day. Manually intercept missiles or supported aircraft of any faction (35% coverage, 1h cooldown) and satellites (60% coverage, 90% success, 3-day cooldown). Transfer and weapon cooldowns are independent; no ground strikes.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -118,7 +118,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_SyncShiyan33</defName>
     <label>Shiyan-33 (synchronous)</label>
-    <description>High-orbit station-keeping variant of Shiyan-33. Holds fixed position over the launch site for continuous coverage and can transfer to another tile once per day. Retains manual kinetic interception against missiles or supported aircraft of any faction (35% coverage, 12h cooldown) and anti-satellite strikes (60% coverage, 90% success, 3-day cooldown), all on separate cooldowns.</description>
+    <description>High-orbit station-keeping variant of Shiyan-33. Holds fixed position over the launch site for continuous coverage and can transfer to another tile once per day. Retains manual kinetic interception against missiles or supported aircraft of any faction (35% coverage, 1h cooldown) and anti-satellite strikes (60% coverage, 90% success, 3-day cooldown), all on separate cooldowns.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>

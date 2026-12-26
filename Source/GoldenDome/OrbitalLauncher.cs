@@ -33,12 +33,23 @@ public sealed partial class CombatGroup
         launchSession.Begin();
     }
 
-    // A transient adapter for IRBM's own strategic and tactical targeting. No hidden building.
+    internal static bool BindInterceptor(WorldObject_Missile flight, WorldObject target)
+    {
+        if (target is not (WorldObject_Missile or WorldObject_Satellite) && !AirContacts.CanGuide(target)) return false;
+        flight.isAntiAir = true;
+        flight.targetMissile = target as WorldObject_Missile;
+        flight.targetSatellite = target as WorldObject_Satellite;
+        return true;
+    }
+
+    // Air targets retain object identity through confirmation, even while moving.
     private sealed class LaunchSession : IIRBMLauncher
     {
         private readonly CombatGroup group;
         private readonly LoadedMissile missile;
         private readonly LaunchSequenceEntry entry;
+        private WorldObject airTarget;
+        private bool AntiAir => OrbitalSupply.AirPayload(entry.warheadDef);
         internal LaunchSession(CombatGroup group, LoadedMissile missile)
         {
             this.group = group;
@@ -62,7 +73,23 @@ public sealed partial class CombatGroup
         internal void Begin()
         {
             IsTargeting = true;
-            if (entry.IsStrategic) IRBM_TargetingUtility.StartStrategicTargeting(this);
+            if (AntiAir)
+            {
+                CameraJumper.TryShowWorld();
+                IRBM_TargetingUtility.activeLauncher = this;
+                Find.WorldTargeter.BeginTargeting(info =>
+                {
+                    var obj = info.WorldObject;
+                    if (!ValidAir(obj)) { Reject(); return false; }
+                    airTarget = obj;
+                    QueuedTargets.Add(new LaunchTarget { tile = obj.Tile, cell = IntVec3.Invalid, targetVec = obj.DrawPos });
+                    FinishTargeting();
+                    return true;
+                }, canTargetTiles: false, extraLabelGetter: info =>
+                    ValidAir(info.WorldObject) ? "GD_AATarget".Translate(info.WorldObject.Label) :
+                        "GD_AAPick".Translate(), showCancelButton: true);
+            }
+            else if (entry.IsStrategic) IRBM_TargetingUtility.StartStrategicTargeting(this);
             else IRBM_TargetingUtility.StartTacticalWorldTargeting(this);
         }
 
@@ -86,17 +113,23 @@ public sealed partial class CombatGroup
                 Reject();
                 return;
             }
-            string location = entry.IsStrategic ? target.tile.tileId.ToString()
+            string location = AntiAir ? $"{airTarget.Label} #{airTarget.ID}" : entry.IsStrategic ? target.tile.tileId.ToString()
                 : $"{target.targetMapParent.Label} ({target.cell.x}, {target.cell.z})";
             Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
                 "GD_LaunchConfirm".Translate(group.Label, entry.Label, location), () => Launch(target), destructive: true));
         }
 
+        private bool ValidAir(WorldObject obj) =>
+            obj is { Spawned: true, Destroyed: false } && obj != group && obj.Tile.Valid && group.Tile.Valid &&
+            obj.Tile.Layer == group.Tile.Layer &&
+            (obj is WorldObject_Missile or WorldObject_Satellite || AirContacts.CanGuide(obj));
+
         private bool Valid(LaunchTarget target)
         {
             if (!group.Owned || !group.Tile.Valid || !group.magazine.InTube(missile) ||
-                !target.IsValid || target.tile.Layer != group.Tile.Layer || !OrbitalSupply.GroundPayload(entry.warheadDef))
+                !target.IsValid || target.tile.Layer != group.Tile.Layer || !OrbitalSupply.CanFly(entry.bodyDef, entry.warheadDef))
                 return false;
+            if (AntiAir) return ValidAir(airTarget);
             if (entry.IsStrategic)
                 return IRBM_TargetingUtility.IsTargetInRange(this, new GlobalTargetInfo(target.tile), entry);
             var parent = target.targetMapParent;
@@ -119,16 +152,30 @@ public sealed partial class CombatGroup
                 flight.Tile = group.Tile;
                 flight.sourceTileID = Tile;
                 flight.cachedStartVec = DrawPos;
-                flight.destinationTile = target.tile;
+                flight.destinationTile = AntiAir ? airTarget.Tile : target.tile;
                 flight.targetCell = target.cell;
                 flight.targetMapParent = target.targetMapParent;
                 flight.targetPawn = target.targetPawn;
-                flight.targetVec = target.targetVec;
+                flight.targetVec = AntiAir ? airTarget.DrawPos : target.targetVec;
+                if (AntiAir && !BindInterceptor(flight, airTarget)) { Reject(); return; }
                 flight.SetFaction(group.Faction);
                 flight.customLabel = $"{entry.bodyDef.label} ({entry.warheadDef.label})";
                 flight.MissileComp.bodyDef = entry.bodyDef;
                 flight.MissileComp.warheadDef = entry.warheadDef;
                 Find.WorldObjects.Add(flight);
+                if (AntiAir)
+                {
+                    if (!flight.MissileComp.isAntiAirMode || !flight.Spawned || flight.Destroyed)
+                        throw new InvalidOperationException("IRBM interceptor did not initialize");
+                    if (flight.GetComponent<WorldObjectComp_AntiAirPayload>() is { } payload)
+                    {
+                        payload.targetMissile = flight.targetMissile;
+                        payload.targetSatellite = flight.targetSatellite;
+                    }
+                    if (flight.targetMissile == null && flight.targetSatellite == null &&
+                        !AirContacts.Guide(flight, airTarget))
+                        throw new InvalidOperationException("Aircraft registry rejected target");
+                }
             }
             catch (Exception ex)
             {
@@ -180,6 +227,11 @@ public sealed partial class InterceptorIndex
         {
             origin.Missile.cachedStartVec = origin.Position;
             origin.Missile.cachedSphericalDistance = -1f;
+            if (origin.Aircraft is { Destroyed: false, Spawned: true } target && origin.Missile.isAntiAir &&
+                origin.Missile.targetSatellite == null && origin.Missile.targetMissile == null &&
+                AirContacts.StillTracking(origin.Missile, target))
+                AirContacts.Guide(origin.Missile, target);
+            origin.Aircraft = null;
         }
     }
 }
@@ -188,10 +240,14 @@ internal sealed class OrbitalOrigin : IExposable
 {
     public OrbitalOrigin() { }
     internal WorldObject_Missile Missile;
+    internal WorldObject Aircraft;
     internal Vector3 Position;
     public void ExposeData()
     {
         Scribe_References.Look(ref Missile, "missile");
         Scribe_Values.Look(ref Position, "position");
+        if (Scribe.mode == LoadSaveMode.Saving) Aircraft = Missile == null ? null : AirContacts.SavedAircraft(Missile);
+        Scribe_References.Look(ref Aircraft, "gdOrbitalAirTarget");
+        if (Scribe.mode == LoadSaveMode.Saving) Aircraft = null;
     }
 }

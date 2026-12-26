@@ -58,6 +58,22 @@ static class WarningChecks
         var probe = Add(single, player, "GD_SyncProbe_Object");
         var foreign = Add(single, other, "GD_WarningSat_Object");
         var group = Add(mod.GetType("GoldenDome.CombatGroup", true), player, "GD_CombatGroup_Object");
+        var control = Activator.CreateInstance(mod.GetType("GoldenDome.FireControl", true), true);
+        Set(group, "Control", control);
+        object Threat(object flight) => AccessTools.Method(mod.GetType("GoldenDome.InterceptorIndex"), "DirectThreat")
+            .Invoke(null, new[] { flight, player });
+        bool Bind(object flight, object target) => (bool)AccessTools.Method(group.GetType(), "BindInterceptor")
+            .Invoke(null, new[] { flight, target });
+        var interceptor = Empty(missile);
+        Set(interceptor, "factionInt", other);
+        Require(Bind(interceptor, group) && Threat(interceptor) == control, "foreign anti-satellite flight");
+        Set(interceptor, "factionInt", player);
+        Require(Threat(interceptor) == null, "player fire exempt");
+        Set(interceptor, "factionInt", other);
+        Require(Bind(interceptor, sync) && Threat(interceptor) == null, "different satellite");
+        Require(Bind(interceptor, foe) && Field(interceptor, "targetMissile").GetValue(interceptor) == foe &&
+            Field(interceptor, "targetSatellite").GetValue(interceptor) == null && Threat(interceptor) == null,
+            "missile tracking without stale satellite");
         void Check(object target, int before, int after)
         {
             object[] args = { target, player, before, before > 0 };

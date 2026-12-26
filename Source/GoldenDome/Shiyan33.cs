@@ -18,8 +18,11 @@ public sealed partial class OrbitalSatellite
     internal void BeginCooldown(bool satellite, int now)
     {
         if (satellite) satelliteReadyAt = now + 3 * GenDate.TicksPerDay;
-        else missileReadyAt = now + 12 * GenDate.TicksPerHour;
+        else missileReadyAt = now + GenDate.TicksPerHour;
     }
+
+    internal static int LimitMissileDeadline(int deadline, int now) =>
+        Math.Min(deadline, now + GenDate.TicksPerHour);
 
     private string WeaponState(bool satellite)
     {

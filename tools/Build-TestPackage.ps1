@@ -27,6 +27,10 @@ try {
 
     $en = ([xml](Get-Content '1.7/Languages/English/Keyed/GoldenDome.xml' -Raw)).LanguageData
     $zh = ([xml](Get-Content '1.7/Languages/ChineseSimplified/Keyed/GoldenDome.xml' -Raw)).LanguageData
+    foreach ($language in @($en, $zh)) {
+        $duplicate = $language.ChildNodes.LocalName | Group-Object | Where-Object Count -gt 1
+        if ($duplicate) { throw "Duplicate translation keys $($duplicate.Name -join ', ')" }
+    }
     if (Compare-Object $en.ChildNodes.LocalName $zh.ChildNodes.LocalName) { throw 'Mismatched translations' }
     foreach ($key in $en.ChildNodes.LocalName) {
         if (([regex]::Matches($en.$key,'\{\d+\}').ForEach({ $_.Value }) -join ',') -ne

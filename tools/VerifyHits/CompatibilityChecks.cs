@@ -23,18 +23,41 @@ internal static class CompatibilityChecks
             !(bool)AccessTools.Property(mod.GetType("GoldenDome.CarrierBridge", true), "Ready").GetValue(null),
             "no Terra combat or hangar without air DLL");
         var catalog = mod.GetType("GoldenDome.OrbitalCatalog", true);
-        bool Allowed(string which, string name) =>
-            (bool)AccessTools.Method(catalog, "Allowed" + which).Invoke(null, new object[] { name });
-        foreach (var id in new[] { "IRBM_HADES", "LDR_purse_laser_body", "LDR_PZL60A_smartshell" })
-            Require(!Allowed("Body", id), id);
-        foreach (var id in new[] { "IRBM_Warhead_HADES", "LDR_purse_laser", "LDR_kinetic_single" })
-            Require(!Allowed("Head", id), id);
-        Require(Allowed("Body", "IRBM_RS_28") && Allowed("Head", "LDR_HE_100kg"), "normal recipes");
-        Console.WriteLine("PASS base only, HADES and CIWS exclusions");
+        var dependencies = XDocument.Load("About/About.xml").Root.Element("modDependencies")
+            .Elements("li").Select(li => li.Element("packageId").Value).ToHashSet();
+        Require(dependencies.SetEquals(new[] { "brrainz.harmony", "kazepsi.irbm" }) &&
+            !mod.GetReferencedAssemblies().Any(a => a.Name.StartsWith("LDR")), "optional Terra");
+        Console.WriteLine("PASS base only, no Terra dependency");
+        var core = Path.Combine(mods, "3854506822/1.7/Defs/MissileDefs/MissileBody.xml");
+        var standard = XDocument.Load(core).Root.Elements("IRBM.MissileBodyDef")
+            .Single(e => (string)e.Element("defName") == "IRBM_SM_6");
+        var options = standard.Element("compatibleWarheads").Elements("li").Select(e => e.Value).ToHashSet();
+        Require(standard.Element("stages").HasElements && standard.Element("aaStages").HasElements &&
+            options.Contains("IRBM_Warhead_Tactical_HE") && options.Contains("IRBM_Warhead_AntiAir_Kinetic"),
+            "SM-6 dual role");
+        var hades = Path.Combine(mods, "3748354722/Defs");
+        if (Directory.Exists(hades))
+        {
+            var defs = Directory.EnumerateFiles(hades, "*.xml", SearchOption.AllDirectories)
+                .SelectMany(p => XDocument.Load(p).Root.Elements()).ToList();
+            var chassis = defs.Single(d => (string)d.Element("defName") == "IRBM_HADES");
+            var payload = defs.Single(d => (string)d.Element("defName") == "IRBM_Warhead_HADES");
+            Require(chassis.Element("stages").HasElements && (int)chassis.Element("maxRange") > 0 &&
+                chassis.Element("compatibleWarheads").Elements("li").Any(e => e.Value == "IRBM_Warhead_HADES") &&
+                chassis.Element("researchPrerequisites").HasElements && payload.Element("researchPrerequisites").HasElements &&
+                payload.Element("payloadComps").Elements("li").Any(e =>
+                    (string)e.Attribute("Class") == "IRBM.WorldObjectCompProperties_StrategicPayload") &&
+                payload.Descendants("YQY_CollapseFluid").Any(), "HADES live strategic recipe");
+            Console.WriteLine("PASS SM-6 dual role and optional HADES XML");
+        }
         var dir = Path.Combine(mods, "3843324941/1.7/Defs/MissileDefs");
         if (!Directory.Exists(dir)) { Console.WriteLine("SKIP Terra not installed"); return; }
         var elements = Directory.EnumerateFiles(dir, "*.xml")
             .SelectMany(p => XDocument.Load(p).Root.Elements("IRBM.MissileBodyDef")).ToList();
+        var s500 = elements.Single(e => (string)e.Element("defName") == "LDR_S500_40N6M");
+        Require(s500.Element("aaStages").HasElements && s500.Element("researchPrerequisites").HasElements &&
+            elements.Any(e => (string)e.Attribute("Name") == (string)s500.Attribute("ParentName") &&
+                e.Element("compatibleWarheads").HasElements), "S-500 inherited air payloads");
         var ids = (string[])AccessTools.Field(catalog, "Carriers").GetValue(null);
         Require(ids.Distinct().Count() == 10 && !ids.Contains("IRBM_HADES"), "carrier allowlist");
         var body = irbm.GetType("IRBM.MissileBodyDef", true);
@@ -129,19 +152,20 @@ internal static class CompatibilityChecks
             "manual Terra and YQY targets and shot-down registry");
         Console.WriteLine("PASS manual bomber and squadron targets, decoy excluded");
         object Target(object m) => AccessTools.Method(air, "CurrentAircraft").Invoke(null, new[] { m });
-        loaded[1].GetType("LDR_Air_IRBM.SwarmAntiAirRegistry", true).GetMethod("Bind")
-            .Invoke(null, new[] { incoming, swarm });
-        loaded[2].GetType("YQYIRBMpack.BomberAntiAirRegistry", true).GetMethod("Bind")
-            .Invoke(null, new[] { second, bomber });
+        bool Guide(object m, object target) => (bool)AccessTools.Method(air, "Guide").Invoke(null, new[] { m, target });
+        Require(Guide(incoming, swarm) && Guide(second, bomber), "orbital air guidance");
         Require(Target(incoming) == swarm && Target(second) == bomber, "both target registries");
         var state = loaded[3].GetType("IRBM_AA_LostLock.LostLockStates", true)
             .GetMethod("Get").Invoke(null, new[] { incoming });
         var lost = state.GetType().GetField("lost");
         var external = state.GetType().GetField("externalTarget");
+        bool Tracking(object obj) => (bool)AccessTools.Method(air, "StillTracking").Invoke(null, new[] { incoming, obj });
         lost.SetValue(state, true);
+        Require(!Tracking(swarm), "direct threat lost");
         Require(Target(incoming) == null, "lost lock suppresses stale registry");
         lost.SetValue(state, false);
         external.SetValue(state, bomber);
+        Require(!Tracking(swarm) && Tracking(bomber), "direct threat redirected");
         Require(Target(incoming) == bomber, "new target takes precedence");
         external.SetValue(state, decoy);
         Require(Target(incoming) == null, "no escort on decoy");

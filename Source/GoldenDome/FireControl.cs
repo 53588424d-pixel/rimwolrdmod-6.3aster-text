@@ -14,7 +14,8 @@ internal sealed class Track(int id, int layer, bool hostile, bool incoming, bool
     internal readonly int Id = id, Layer = layer;
     internal readonly bool Hostile = hostile, Incoming = incoming, Own = own;
     internal readonly float Progress = progress;
-    internal bool ThreatensAircraft, Nuclear, Aircraft;
+    internal bool ThreatensAircraft, Nuclear, Aircraft, SensorHidden;
+    internal FireControl Defends;
     internal int Committed, Attempts, Lasers;
 
     internal static int Priority(Track a, Track b)
@@ -96,7 +97,7 @@ internal sealed class FireControl
             if (slot.Target < 0 || slot.FireAt <= 0) slot.Release();
             slot.Rounds = slot.ReloadAt > 0 ? 0 : Math.Clamp(slot.Rounds, 1, PackSize);
         }
-        Trim(Mode == FireMode.Standby ? 0 : Math.Clamp(count, 1, Slots.Length));
+        Trim(Math.Clamp(count, 1, Slots.Length));
     }
 
     internal void Sync(bool balanced, int now)
@@ -195,16 +196,20 @@ internal sealed class FireControl
 
     internal bool NeedsScan(int count, int now)
     {
-        if (Mode == FireMode.Standby) return false;
         for (int i = 0; i < count; i++)
             if (Slots[i].Target >= 0 || (Slots[i].Until <= now + AimTicks && (!Balanced || Stock(count, now) > 0))) return true;
         return false;
     }
 
-    private bool Accept(Track t, int layer) => !t.Own && t.Layer == layer &&
-        (t.Aircraft ? EngageAircraft && t.Hostile :
-         Scope == DefenseScope.All || Scope == DefenseScope.Hostile && t.Hostile ||
-         Scope == DefenseScope.Sites && t.Incoming || Escort && t.ThreatensAircraft);
+    private bool Accept(Track t, int layer)
+    {
+        if (t.Own || t.Layer != layer) return false;
+        if (t.Defends == this) return true;
+        if (Mode == FireMode.Standby || t.SensorHidden) return false;
+        return t.Aircraft ? EngageAircraft && t.Hostile :
+            Scope == DefenseScope.All || Scope == DefenseScope.Hostile && t.Hostile ||
+            Scope == DefenseScope.Sites && t.Incoming || Escort && t.ThreatensAircraft;
+    }
 
     // Validate existing locks first. All groups finish this phase before any new assignment.
     internal void Refresh(Dictionary<int, Track> detected, int layer, int count, int now,
@@ -215,7 +220,7 @@ internal sealed class FireControl
         {
             var slot = Slots[i];
             if (slot.Target < 0) continue;
-            if (Mode == FireMode.Standby || !detected.TryGetValue(slot.Target, out var t) || !Accept(t, layer) ||
+            if (!detected.TryGetValue(slot.Target, out var t) || !Accept(t, layer) ||
                 (covered != null && !covered(t)) || (Balanced && Stock(count, now) == 0))
             {
                 slot.Release();
@@ -228,16 +233,21 @@ internal sealed class FireControl
 
     // All groups have reserved their existing locks and in-flight shots.
     // Replace only unlaunched lower-priority orders, never refund a shot.
-    internal void PrioritizeNuclear(IReadOnlyList<Track> sorted, Dictionary<int, Track> detected,
+    internal void Prioritize(IReadOnlyList<Track> sorted, Dictionary<int, Track> detected,
         int layer, int count, int now, Func<Track, bool> covered = null)
     {
-        if (Mode == FireMode.Standby || sorted.Count == 0 || !sorted[0].Nuclear) return;
+        if (sorted.Count == 0) return;
         int limit = Mode == FireMode.Salvo ? 2 : 1;
         int free = Balanced ? Stock(count, now) : count;
         for (int i = 0; i < count; i++) if (Slots[i].Target >= 0) free--;
+        // Only the group under attack may bypass scope, standby and detection.
+        for (int pass = 0; pass < 2; pass++)
         foreach (var t in sorted)
         {
-            if (!t.Nuclear) break;
+            bool direct = t.Defends == this;
+            if (pass == 0 && !direct) continue;
+            if (pass == 1 && !t.Nuclear) break;
+            if (pass == 1 && direct) continue;
             if (t.Committed >= limit || !Accept(t, layer) || (covered != null && !covered(t))) continue;
             while (t.Committed < limit)
             {
@@ -252,7 +262,7 @@ internal sealed class FireControl
                         continue;
                     }
                     var old = detected[slot.Target];
-                    if (!old.Nuclear && (chosen == null || Track.Priority(old, detected[chosen.Target]) > 0))
+                    if (old.Defends != this && (direct || !old.Nuclear) && (chosen == null || Track.Priority(old, detected[chosen.Target]) > 0))
                         chosen = slot;
                 }
                 if (chosen == null) return;
@@ -281,7 +291,6 @@ internal sealed class FireControl
     internal void Assign(IReadOnlyList<Track> sorted, int layer, int count, int now,
         Func<Track, bool> covered = null)
     {
-        if (Mode == FireMode.Standby) return;
         int limit = Mode == FireMode.Salvo ? 2 : 1;
         int free = Balanced ? Stock(count, now) : count;
         for (int i = 0; i < count; i++) if (Slots[i].Target >= 0) free--;

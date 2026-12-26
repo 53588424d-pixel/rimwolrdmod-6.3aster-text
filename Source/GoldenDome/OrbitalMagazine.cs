@@ -95,16 +95,25 @@ internal static class OrbitalSupply
         tech is { Count: > 0 } && tech.All(r => r != null && r.IsFinished);
 
     internal static bool BodySupported(MissileBodyDef body) =>
-        body?.worldObjectDef?.worldObjectClass != null && OrbitalCatalog.AllowedBody(body.defName) &&
+        body?.worldObjectDef?.worldObjectClass != null &&
         typeof(WorldObject_Missile).IsAssignableFrom(body.worldObjectDef.worldObjectClass) &&
-        body.stages is { Count: > 0 } && body.maxRange > 0 && Researched(body.researchPrerequisites);
+        (body.aaStages is { Count: > 0 } || body.stages is { Count: > 0 } && body.maxRange > 0) &&
+        Researched(body.researchPrerequisites);
+
+    internal static bool AirPayload(MissileWarheadDef head) =>
+        head?.payloadComps is { Count: > 0 } &&
+        head.payloadComps.All(p => p is WorldObjectCompProperties_AntiAirPayload);
+
+    internal static bool CanFly(MissileBodyDef body, MissileWarheadDef head) =>
+        body != null && (AirPayload(head) ? body.aaStages is { Count: > 0 } :
+            GroundPayload(head) && body.stages is { Count: > 0 } && body.maxRange > 0);
 
     internal static bool GroundPayload(MissileWarheadDef head) =>
         head?.payloadComps is { Count: > 0 } &&
         head.payloadComps.All(p => p is WorldObjectCompProperties_TacticalPayload or WorldObjectCompProperties_StrategicPayload);
 
     internal static bool Compatible(MissileBodyDef body, MissileWarheadDef head) =>
-        body != null && OrbitalCatalog.AllowedBody(body.defName) && GroundPayload(head) && OrbitalCatalog.AllowedHead(head.defName) && Researched(head.researchPrerequisites) &&
+        CanFly(body, head) && Researched(head.researchPrerequisites) &&
         (body.compatibleWarheads.NullOrEmpty() || body.compatibleWarheads.Contains(head));
 
     internal static Dictionary<ThingDef, int> Bill(MissileBodyDef body, MissileWarheadDef head, int count)

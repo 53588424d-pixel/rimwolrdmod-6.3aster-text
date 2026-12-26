@@ -3,6 +3,12 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.19 · GD-X09 轨道导弹库与编组自卫
+
+2026-12-26，基线 1.7.5041 rev1065，ilspycmd 核对 IRBM.dll 与可选扩展，检查本地 XML。地面 Dialog_AssembleMissile 要求弹体、弹头研究非空且已完成，并按 compatibleWarheads 匹配。弹体有 stages 和 aaStages 两套独立飞行阶段，地球科技 S-500 的 40N6M 直接定义 aaStages，兼容弹头和 stages 来自父模板。冥王 IRBM_HADES 与 IRBM_Warhead_HADES 为普通战略流程，专用弹头造价包括 YQY_CollapseFluid。
+
+Building_MissileSilo.RealLaunch 在加入世界前设置 isAntiAir 与 targetMissile 或 targetSatellite，PostAdd 调用 InitializeFlight，根据 AntiAirPayload 属性派生类型初始化弹道。原版 IsTargetInRange 对防空目标直接放行，由飞行过程判定能否追上。末日天穹的核防空载荷继承该属性。地球科技与末日天穹分别提供 SwarmAntiAirRegistry.Bind 和 BomberAntiAirRegistry.Bind，无需绑定地面建筑。外部丢锁与诱饵状态要在自卫复核时排除。
+
 ## V0.0.17 · GD-X07 造价与在轨维修
 
 2026-12-26，本机 1.7.5041 rev1065。核对 Core Def、简中语言包与 IRBM.CompMissileAssembler。玻璃钢、铀、高级零部件、零部件对应 Plasteel、Uranium、ComponentSpacer、ComponentIndustrial。人格核心和轨道能量束靶向器分别为 AIPersonaCore、OrbitalTargeterPowerBeam。IRBM 装配合计弹体与载荷 costList，维修仅取载荷部分并剔除两件特殊物品。沿用 OrbitalSupply.Pay 的单基地信标扣料和失败回滚。

@@ -12,6 +12,7 @@ internal static class DefenseChecks
 
     internal static void Run()
     {
+        CheckSelfDefense();
         CheckPriorities();
         CheckEscort();
         var traces = new List<Track>();
@@ -97,13 +98,13 @@ internal static class DefenseChecks
         regular.Committed = 0;
         c.Refresh(targets, 1, 1, 30, deferFire: true);
         c.Scope = DefenseScope.Hostile;
-        c.PrioritizeNuclear(all, targets, 1, 1, 30, t => false);
+        c.Prioritize(all, targets, 1, 1, 30, t => false);
         Check(c.Locks(803) == 1, "range gate");
         nuclear.Committed = 1;
-        c.PrioritizeNuclear(all, targets, 1, 1, 30);
+        c.Prioritize(all, targets, 1, 1, 30);
         Check(c.Locks(803) == 1, "reserve existing shots");
         nuclear.Committed = 0;
-        c.PrioritizeNuclear(all, targets, 1, 1, 30);
+        c.Prioritize(all, targets, 1, 1, 30);
         c.FireLocked(targets, 1, 30, null);
         Check(c.Locks(804) == 1 && regular.Committed == 0 && regular.Attempts == 0 && c.Stock(1, 30) == 6,
             "preempt before firing without debit");
@@ -229,6 +230,44 @@ internal static class DefenseChecks
         c.Assign(new[] { own, otherLayer }, 1, 1, 160);
         Check(c.Locks(902) + c.Locks(903) == 0, "escort isolation");
         Console.WriteLine("PASS escort default, standby, acquire, loss, shared ammo, layer, faction");
+    }
+
+    private static void CheckSelfDefense()
+    {
+        foreach (var mode in Enum.GetValues<FireMode>())
+        foreach (var scope in Enum.GetValues<DefenseScope>())
+        {
+            var c = new FireControl { Mode = mode, Scope = scope };
+            c.Sync(true, 10);
+            var direct = new Track(920, 1, false, false, false, 0) { Defends = c, SensorHidden = true };
+            var other = new Track(921, 1, true, true, false, 0) { Defends = new FireControl(), SensorHidden = true };
+            var own = new Track(922, 1, true, true, true, 0) { Defends = c };
+            var foreign = new Track(923, 2, true, true, false, 0) { Defends = c };
+            var list = new[] { other, own, foreign, direct };
+            var targets = list.ToDictionary(t => t.Id);
+            int shots = mode == FireMode.Salvo ? 2 : 1;
+            Check(c.NeedsScan(2, 10), "self scan");
+            c.Assign(list, 1, 2, 10);
+            Check(c.Locks(920) == shots && list.Take(3).All(t => t.Committed == 0), "direct only");
+            direct.Committed = 0;
+            c.Refresh(targets, 1, 2, 40);
+            Check(direct.Attempts == shots && c.Stock(2, 40) == 12 - shots, "normal self-defense debit");
+        }
+        var system = new FireControl { Mode = FireMode.Spread, Scope = DefenseScope.Hostile };
+        system.Sync(true, 0);
+        var nuke = new Track(930, 1, true, true, false, 0) { Nuclear = true };
+        var threat = new Track(931, 1, false, false, false, 0) { Defends = system, SensorHidden = true };
+        var ordered = new[] { nuke, threat };
+        var byId = ordered.ToDictionary(t => t.Id);
+        system.Assign(ordered, 1, 1, 0);
+        nuke.Committed = 0;
+        system.Refresh(byId, 1, 1, 30, deferFire: true);
+        system.Prioritize(ordered, byId, 1, 1, 30);
+        Check(system.Locks(931) == 1 && nuke.Committed == 0, "self before nuclear");
+        threat.Defends = null;
+        system.Refresh(byId, 1, 1, 60);
+        Check(system.Locks(931) == 0 && system.Stock(1, 60) == 6, "retarget releases lock without debit");
+        Console.WriteLine("PASS direct self-defense in all modes and scopes, priority, retarget and shared ammo");
     }
 
     private static void CheckGroundAmmo()

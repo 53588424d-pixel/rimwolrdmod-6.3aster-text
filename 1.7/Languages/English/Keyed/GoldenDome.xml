@@ -9,7 +9,7 @@
   <GD_Retire>Retire group</GD_Retire>
   <GD_RetireDesc>Permanently remove this entire satellite group.</GD_RetireDesc>
   <GD_Confirm>Retire {0}? All {1} remaining satellites will be lost. All missiles and pending orders will also be lost.</GD_Confirm>
-  <GD_Details>Operator · {0}\n95% coverage. Automatic missile defense requires detection. Satellites are manual only.\nBoth weapons share ammunition. Manual interception interval 30 ticks.</GD_Details>
+  <GD_Details>Operator · {0}\n95% coverage. Normal defense requires detection. Self-defense stays active. Satellites are manual only.\nBoth weapons share ammunition. Manual interval 30 ticks.</GD_Details>
   <GD_Hit>{0} lost one satellite. {1}/{2} remain in orbit.</GD_Hit>
   <GD_TestHit>DEV: Simulate hit</GD_TestHit>
   <GD_TestHint>Remove one satellite. The final hit destroys the group. This tests the counter only.</GD_TestHint>
@@ -31,7 +31,7 @@
   <GD_TrackLost>Target lost or early warning offline.</GD_TrackLost>
   <GD_InterceptMissile>Intercept missile</GD_InterceptMissile>
   <GD_InterceptSatellite>Intercept satellite</GD_InterceptSatellite>
-  <GD_InterceptMissileDesc>{0} · Select any missile or supported aircraft, including friendly targets. Kinetic contact destroys a missile or downs one aircraft.\n35% surface coverage · Independent 12-hour cooldown</GD_InterceptMissileDesc>
+  <GD_InterceptMissileDesc>{0} · Select any missile or supported aircraft, including friendly targets. Kinetic contact destroys a missile or downs one aircraft.\n35% surface coverage · Independent 1-hour cooldown</GD_InterceptMissileDesc>
   <GD_InterceptSatelliteDesc>{0} · Select a satellite of any faction. Instant strike with a 90% success chance. A miss also consumes the charge.\n60% surface coverage · Independent 3-day cooldown</GD_InterceptSatelliteDesc>
   <GD_WeaponStatus>Missile defense · {0}\nAnti-satellite · {1}</GD_WeaponStatus>
   <GD_Ready>Ready</GD_Ready>
@@ -55,9 +55,9 @@
   <GD_ScopeAll>Non-player</GD_ScopeAll>
   <GD_ModeButton>Fire · {0}</GD_ModeButton>
   <GD_ScopeButton>Policy · {0}</GD_ScopeButton>
-  <GD_ModeDesc>{0} · Scan every 10 ticks, aim for 30 ticks. Automatic fire has a 60-tick interval per member.\nChanging mode releases locks without refunding shots. Standby enables manual missile defense. Known nuclear warheads take priority among eligible targets.</GD_ModeDesc>
-  <GD_ScopeDesc>{0} · Auto-fire only on detected missiles in range.\nChoose Hostile to defend allies. Non-player includes friendly and neutral interceptors.</GD_ScopeDesc>
-  <GD_ModeStandbyOption>Standby · Stop automatic fire and release locks</GD_ModeStandbyOption>
+  <GD_ModeDesc>{0} · Scan every 10 ticks, aim for 30 ticks. Each channel fires every 60 ticks.\nSelf-defense takes priority in all modes and spends shared ammunition. Normal defense prioritizes nuclear missiles. Standby allows manual interception. Changing modes releases locks without refunds.</GD_ModeDesc>
+  <GD_ScopeDesc>{0} · Normal defense requires detection. Choose Hostile to protect allies.\nInterceptors from any non-player faction targeting this group trigger self-defense regardless of radar or scope.</GD_ScopeDesc>
+  <GD_ModeStandbyOption>Standby · Automatic self-defense only</GD_ModeStandbyOption>
   <GD_ModeSpreadOption>Distributed fire · One channel per target</GD_ModeSpreadOption>
   <GD_ModeSalvoOption>Salvo fire · Up to two channels per target</GD_ModeSalvoOption>
   <GD_ScopeSitesOption>Protect our sites · Threats to our bases, settlements or satellites</GD_ScopeSitesOption>
@@ -109,9 +109,9 @@
   <GD_MissileReady>{0} completed assembly. {1} missiles ready.</GD_MissileReady>
   <GD_OrbitalAssemble>Assemble</GD_OrbitalAssemble>
   <GD_OrbitalLaunch>Launch</GD_OrbitalLaunch>
-  <GD_OrbitalLaunchDesc>Select a missile. Strategic targets use the globe. Tactical targets require a loaded non-pocket map. Missiles can be intercepted and use their own inventory.</GD_OrbitalLaunchDesc>
+  <GD_OrbitalLaunchDesc>Strategic missiles target world tiles, tactical missiles target loaded maps. Interceptors pursue missiles, satellites or supported aircraft as flight performance permits. Each launch spends one stored missile, separate from automatic defense.</GD_OrbitalLaunchDesc>
   <GD_OrbitalAssembleDesc>Choose a base, body and warhead. Powered orbital trade beacons supply materials. Each satellite provides one missile tube and assembles one per hour.</GD_OrbitalAssembleDesc>
-  <GD_LaunchConfirm>Launch from {0}?\n\n{1}\nTarget tile or map · {2}\n\nThis spends one missile. A launch cannot be recalled and may cause friendly fire.</GD_LaunchConfirm>
+  <GD_LaunchConfirm>Launch from {0}?\n\n{1}\nTarget · {2}\n\nThis spends one missile. A launch cannot be recalled and may cause friendly fire.</GD_LaunchConfirm>
   <GD_LaunchInvalid>Group, missile or target unavailable or out of range. No missile spent.</GD_LaunchInvalid>
   <GD_OrbitalMissileLaunched>{0} launched {1}.</GD_OrbitalMissileLaunched>
   <GD_NoStock>No missiles ready. Open Assemble to check progress or place an order.</GD_NoStock>
@@ -122,7 +122,7 @@
   <GD_AssemblyBusy>Assembling {0} ({1})\n{2} remaining, one per game hour. Materials paid. Close this window to continue assembly.</GD_AssemblyBusy>
   <GD_AssemblyFull>Storage full. Launch a missile to free a slot.</GD_AssemblyFull>
   <GD_NoHome>No loaded player base available.</GD_NoHome>
-  <GD_NoRecipe>No compatible pair available. Research an IRBM missile body and a compatible tactical or strategic warhead.</GD_NoRecipe>
+  <GD_NoRecipe>No available combination. Research a missile body and a compatible warhead.</GD_NoRecipe>
   <GD_SupplyBase>Supply · {0}</GD_SupplyBase>
   <GD_BeaconHint>Uses allowed items within powered orbital trade beacons.</GD_BeaconHint>
   <GD_Body>Missile body</GD_Body>
@@ -145,7 +145,7 @@
   <GD_AirNeutral>Other</GD_AirNeutral>
   <GD_Search>Search</GD_Search>
   <GD_AllSources>All sources</GD_AllSources>
-  <GD_SourceHelp>Matches either the body or the warhead. Search by name or DefName.</GD_SourceHelp>
+  <GD_SourceHelp>Filter by body or warhead source. Search names, mods or DefNames. Separate terms with spaces. Hyphens are ignored. Category counts show all unlocked bodies.</GD_SourceHelp>
   <GD_AllKinds>All types</GD_AllKinds>
   <GD_FilterTactical>Tactical</GD_FilterTactical>
   <GD_FilterStrategic>Strategic</GD_FilterStrategic>
@@ -217,4 +217,15 @@
   <GD_RepairConfirm>Repair {0}?\nIntegrity   {1} → {2}\nSupply base   {3}\n\n{4}\n\nConfirm to spend these materials and repair immediately.</GD_RepairConfirm>
   <GD_Repaired>{0} repaired. Integrity {1} / {2}.</GD_Repaired>
   <GD_RepairFailed>Platform or supply conditions changed. No materials spent.</GD_RepairFailed>
+  <GD_FilterAA>Air defense / ASAT</GD_FilterAA>
+  <GD_FilterNuclear>Nuclear</GD_FilterNuclear>
+  <GD_FilterHades>HADES</GD_FilterHades>
+  <GD_FilterSpecial>Special ammunition</GD_FilterSpecial>
+  <GD_KindAA>Interceptor · Tracking</GD_KindAA>
+  <GD_SortRange>Range ↓</GD_SortRange>
+  <GD_SortName>Name A–Z</GD_SortName>
+  <GD_ClearFilters>Reset</GD_ClearFilters>
+  <GD_SearchHint>Body, warhead or mod</GD_SearchHint>
+  <GD_AAPick>Select a missile, another satellite or supported aircraft</GD_AAPick>
+  <GD_AATarget>Interceptor target · {0}</GD_AATarget>
 </LanguageData>

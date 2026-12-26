@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using IRBM;
+using System.Linq;
 using Verse;
 
 namespace GoldenDome;
+
+internal enum MissileFilter { All, AntiAir, Tactical, Strategic, Nuclear, Hades, Special }
 
 internal static class OrbitalCatalog
 {
@@ -13,11 +16,24 @@ internal static class OrbitalCatalog
         "GD_Warhead_AirCarrier"
     };
 
-    internal static bool AllowedBody(string id) =>
-        id is not ("IRBM_HADES" or "LDR_purse_laser_body" or "LDR_PZL60A_smartshell");
+    internal static bool Matches(MissileFilter filter, MissileBodyDef body, MissileWarheadDef head) => filter switch
+    {
+        MissileFilter.All => true,
+        MissileFilter.AntiAir => OrbitalSupply.AirPayload(head),
+        MissileFilter.Strategic => head.payloadComps.Any(p => p is WorldObjectCompProperties_StrategicPayload),
+        MissileFilter.Tactical => head.payloadComps.Any(p => p is WorldObjectCompProperties_TacticalPayload),
+        MissileFilter.Nuclear => NuclearPayload.IsNuclear(head),
+        MissileFilter.Hades => body.defName == "IRBM_HADES" || head.defName == "IRBM_Warhead_HADES",
+        MissileFilter.Special => body.defName is "LDR_purse_laser_body" or "LDR_PZL60A_smartshell" ||
+            head.defName is "LDR_purse_laser" or "LDR_kinetic_single",
+        _ => false
+    };
 
-    internal static bool AllowedHead(string id) =>
-        id is not ("IRBM_Warhead_HADES" or "LDR_purse_laser" or "LDR_kinetic_single");
+    internal static string SearchKey(string value) =>
+        new string(value.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
+
+    internal static bool Search(string bodyKey, string headKey, string[] words) =>
+        words.All(word => bodyKey.Contains(word) || headKey.Contains(word));
 
     internal static readonly string[] Carriers =
     {

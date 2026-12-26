@@ -9,7 +9,7 @@
   <GD_Retire>主动退役</GD_Retire>
   <GD_RetireDesc>永久移除该编组的所有在轨卫星。</GD_RetireDesc>
   <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。成品导弹和未完成订单也将丢失。</GD_Confirm>
-  <GD_Details>所属派系　{0}\n覆盖 95% · 自动反导需探测。卫星仅手动拦截。\n激光与动能共用弹药。手动拦截间隔 30 Tick。</GD_Details>
+  <GD_Details>所属派系　{0}\n覆盖 95% · 常规反导需要探测，直接自卫始终开启。卫星仅手动拦截。\n激光与动能共用弹药。手动拦截间隔 30 Tick。</GD_Details>
   <GD_Hit>{0} 损失一颗卫星，剩余 {1} / {2} 颗。</GD_Hit>
   <GD_TestHit>开发：模拟受击</GD_TestHit>
   <GD_TestHint>扣除一颗在轨卫星，最后一次会摧毁整群。仅测试计数，不模拟攻击来源。</GD_TestHint>
@@ -31,7 +31,7 @@
   <GD_TrackLost>目标已消失或预警信号已中断。</GD_TrackLost>
   <GD_InterceptMissile>拦截导弹</GD_InterceptMissile>
   <GD_InterceptSatellite>拦截卫星</GD_InterceptSatellite>
-  <GD_InterceptMissileDesc>{0}　手动指定任意派系的在途导弹或兼容飞机。动能弹接触时摧毁导弹或击落一架飞机。\n覆盖星球面积 35% · 独立冷却 12 小时</GD_InterceptMissileDesc>
+  <GD_InterceptMissileDesc>{0}　手动指定任意派系的在途导弹或兼容飞机。动能弹接触时摧毁导弹或击落一架飞机。\n覆盖星球面积 35% · 独立冷却 1 小时</GD_InterceptMissileDesc>
   <GD_InterceptSatelliteDesc>{0}　手动指定任意派系的卫星，立即判定一次，成功率 90%。落空也进入冷却。\n覆盖星球面积 60% · 独立冷却 3 天</GD_InterceptSatelliteDesc>
   <GD_WeaponStatus>反导　{0}\n反卫星　{1}</GD_WeaponStatus>
   <GD_Ready>就绪</GD_Ready>
@@ -55,9 +55,9 @@
   <GD_ScopeAll>非玩家导弹</GD_ScopeAll>
   <GD_ModeButton>拦截 · {0}</GD_ModeButton>
   <GD_ScopeButton>保护 · {0}</GD_ScopeButton>
-  <GD_ModeDesc>{0}　每 10 Tick 扫描，瞄准 30 Tick。自动发射每个单元至少间隔 60 Tick。\n切换模式解除锁定，不返还弹药。待命时可手动反导。 符合当前规则的目标中，已识别的核弹头优先。</GD_ModeDesc>
-  <GD_ScopeDesc>{0}　仅对覆盖范围内已探测的导弹自动开火。\n保护盟友选「敌方导弹」。「非玩家导弹」也拦截盟友和中立派系的防空弹。</GD_ScopeDesc>
-  <GD_ModeStandbyOption>待命　停止自动拦截，解除锁定</GD_ModeStandbyOption>
+  <GD_ModeDesc>{0}　每 10 Tick 扫描，瞄准 30 Tick，自动发射每单元间隔 60 Tick。\n任何模式均优先自卫，消耗共享弹药。常规防御优先拦截核弹。待命可手动反导。切换模式解除锁定，不返还弹药。</GD_ModeDesc>
+  <GD_ScopeDesc>{0}　常规防御仅拦截已探测目标。保护盟友选「敌方导弹」。\n自卫不受此筛选和雷达限制。任何非玩家派系直接瞄准本群的防空弹都会触发自卫。</GD_ScopeDesc>
+  <GD_ModeStandbyOption>待命　仅自动拦截直接攻击本群的导弹</GD_ModeStandbyOption>
   <GD_ModeSpreadOption>分散拦截　每个目标分配一个通道</GD_ModeSpreadOption>
   <GD_ModeSalvoOption>饱和拦截　优先为同一目标分配两个通道</GD_ModeSalvoOption>
   <GD_ScopeSitesOption>保护我方设施　拦截威胁我方基地、据点或卫星的导弹</GD_ScopeSitesOption>
@@ -109,9 +109,9 @@
   <GD_MissileReady>{0} 已有新导弹入库，现有 {1} 枚。</GD_MissileReady>
   <GD_OrbitalAssemble>装配导弹</GD_OrbitalAssemble>
   <GD_OrbitalLaunch>发射导弹</GD_OrbitalLaunch>
-  <GD_OrbitalLaunchDesc>选择一枚成品导弹。战略弹头在世界地图选点，战术弹头需已加载的普通地图。导弹可能被拦截，独立于对地打击冷却和拦截弹药。</GD_OrbitalLaunchDesc>
+  <GD_OrbitalLaunchDesc>战略弹头在星球上选点，战术弹头需已加载的普通地图。防空弹点选导弹、卫星或兼容飞机，由弹体性能决定能否追上。每次发射消耗一枚库存，与自动自卫额度独立。</GD_OrbitalLaunchDesc>
   <GD_OrbitalAssembleDesc>选择供料基地、弹体和弹头。使用通电轨道交易信标覆盖内的物资，每颗存活卫星提供一根发射管，每枚装配 1 小时。</GD_OrbitalAssembleDesc>
-  <GD_LaunchConfirm>确认从「{0}」发射导弹？\n\n{1}\n目标地块或地图　{2}\n\n将消耗 1 枚成品导弹。发射后无法撤回，可能伤及友军。</GD_LaunchConfirm>
+  <GD_LaunchConfirm>确认从「{0}」发射导弹？\n\n{1}\n目标　{2}\n\n将消耗 1 枚成品导弹。发射后无法撤回，可能伤及友军。</GD_LaunchConfirm>
   <GD_LaunchInvalid>编组或导弹不可用，目标地图无效或已超出射程。未扣除库存。</GD_LaunchInvalid>
   <GD_OrbitalMissileLaunched>{0} 已发射 {1}。</GD_OrbitalMissileLaunched>
   <GD_NoStock>暂无成品导弹。可在「装配导弹」中查看进度或创建订单。</GD_NoStock>
@@ -122,7 +122,7 @@
   <GD_AssemblyBusy>装配中　{0}（{1}）\n本批剩余 {2} 枚，每游戏小时完成一枚。已扣除本批物资。可关闭窗口，装配将自动继续。</GD_AssemblyBusy>
   <GD_AssemblyFull>库存已满。请先发射一枚导弹。</GD_AssemblyFull>
   <GD_NoHome>没有可供料的已加载玩家基地。</GD_NoHome>
-  <GD_NoRecipe>暂无可装配的组合。请先完成 IRBM 的弹体和兼容战术或战略弹头研究。</GD_NoRecipe>
+  <GD_NoRecipe>暂无可装配组合。请完成弹体及其兼容弹头的研究。</GD_NoRecipe>
   <GD_SupplyBase>供料 · {0}</GD_SupplyBase>
   <GD_BeaconHint>仅使用通电轨道交易信标内允许取用的物资。</GD_BeaconHint>
   <GD_Body>选择弹体</GD_Body>
@@ -145,7 +145,7 @@
   <GD_AirNeutral>其他</GD_AirNeutral>
   <GD_Search>搜索</GD_Search>
   <GD_AllSources>全部来源</GD_AllSources>
-  <GD_SourceHelp>弹体或弹头来自所选 Mod 的组合。可用名称或 DefName 搜索。</GD_SourceHelp>
+  <GD_SourceHelp>按弹体或弹头来源筛选。搜索名称、模组或 DefName，空格分隔多个关键词，忽略连字符。分类数字为该类已解锁弹体总数。</GD_SourceHelp>
   <GD_AllKinds>全部类型</GD_AllKinds>
   <GD_FilterTactical>战术弹头</GD_FilterTactical>
   <GD_FilterStrategic>战略弹头</GD_FilterStrategic>
@@ -217,4 +217,15 @@
   <GD_RepairConfirm>确认修理「{0}」？\n耐久　{1} → {2}\n供料基地　{3}\n\n{4}\n\n确认后立即扣料并修复。</GD_RepairConfirm>
   <GD_Repaired>{0} 修理完成，当前耐久 {1} / {2}。</GD_Repaired>
   <GD_RepairFailed>平台状态或供料条件已改变，未扣料。</GD_RepairFailed>
+  <GD_FilterAA>防空 / 反卫星</GD_FilterAA>
+  <GD_FilterNuclear>核弹头</GD_FilterNuclear>
+  <GD_FilterHades>冥王</GD_FilterHades>
+  <GD_FilterSpecial>特种弹药</GD_FilterSpecial>
+  <GD_KindAA>防空 · 追踪目标</GD_KindAA>
+  <GD_SortRange>射程降序</GD_SortRange>
+  <GD_SortName>名称排序</GD_SortName>
+  <GD_ClearFilters>重置</GD_ClearFilters>
+  <GD_SearchHint>搜索弹体、弹头或模组</GD_SearchHint>
+  <GD_AAPick>选择在途导弹、其他卫星或兼容飞机</GD_AAPick>
+  <GD_AATarget>防空锁定　{0}</GD_AATarget>
 </LanguageData>

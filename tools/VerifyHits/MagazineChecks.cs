@@ -52,12 +52,44 @@ internal static class MagazineChecks
         Set(missile, "warheadDef", head);
         var payloads = (IList)Activator.CreateInstance(AccessTools.Field(head.GetType(), "payloadComps").FieldType);
         Set(head, "payloadComps", payloads);
+        var catalog = mod.GetType("GoldenDome.OrbitalCatalog", true);
+        bool Matches(string kind) => (bool)AccessTools.Method(catalog, "Matches").Invoke(null, new[] {
+            Enum.Parse(mod.GetType("GoldenDome.MissileFilter", true), kind), body, head });
+        IList Stages(string name)
+        {
+            var stages = (IList)Activator.CreateInstance(AccessTools.Field(body.GetType(), name).FieldType);
+            stages.Add(null);
+            Set(body, name, stages);
+            return stages;
+        }
+        var aa = Stages("aaStages");
+        var ground = Stages("stages");
+        Set(body, "maxRange", Convert.ChangeType(100, AccessTools.Field(body.GetType(), "maxRange").FieldType));
         foreach (var kind in new[] { "Tactical", "Strategic", "AntiAir", "Satellite" })
         {
             payloads.Clear();
             payloads.Add(Blank(irbm, "IRBM.WorldObjectCompProperties_" + kind + "Payload"));
             Check((bool)RunSupply("GroundPayload", head) == (kind is "Tactical" or "Strategic"), kind);
+            Check((bool)RunSupply("AirPayload", head) == (kind == "AntiAir"), "air " + kind);
+            Check((bool)RunSupply("CanFly", body, head) == (kind != "Satellite"), "dual body " + kind);
+            if (kind == "Satellite") continue;
+            Check(Matches(kind) && Matches("AntiAir") == (kind == "AntiAir"), "filter " + kind);
+            var stages = kind == "AntiAir" ? aa : ground;
+            stages.Clear();
+            Check(!(bool)RunSupply("CanFly", body, head), "missing stages " + kind);
+            stages.Add(null);
+            if (kind == "Strategic")
+            {
+                Set(body, "defName", "IRBM_HADES");
+                Check(Matches("Hades") && Matches("Strategic"), "HADES overlap");
+                Set(body, "defName", "test");
+            }
         }
+        var key = AccessTools.Method(catalog, "SearchKey").CreateDelegate<Func<string, string>>();
+        var search = AccessTools.Method(catalog, "Search").CreateDelegate<Func<string, string, string[], bool>>();
+        Check(search(key("SM-6 标准-6"), key("YQY_Warhead_NuclearAntiAir"), new[] { key("sm6"), key("标准6"), key("nuclear") })
+            && !search(key("SM-6"), key("AA"), new[] { key("DF5") }), "cross-field search");
+        Console.WriteLine("PASS orbital missile pair filters, HADES, stage checks and search");
 
         var costType = game.GetType("Verse.ThingDefCountClass", true);
         object Cost(object def, int amount)

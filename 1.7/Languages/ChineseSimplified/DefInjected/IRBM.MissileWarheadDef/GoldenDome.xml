@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <GD_Warhead_CombatGroup.label>穹顶卫星打击群</GD_Warhead_CombatGroup.label>
-  <GD_Warhead_CombatGroup.description>由六颗高轨同步作战星组成的拦截与打击编组，入轨后悬停于发射地上空，每日可整体变轨转移一次。每颗存活卫星提供一个独立火力通道与一根轨道发射管，支持分散/饱和自动反导（优先拦截已识别核弹头）、手动反卫星、对地动能/轨道激光打击，以及借助交易信标在轨装配并发射 IRBM 导弹。受损后可在「查看状态」中供料修理。</GD_Warhead_CombatGroup.description>
+  <GD_Warhead_CombatGroup.description>由六颗高轨同步作战星组成的拦截与打击编组，入轨后悬停于发射地上空，每日可整体变轨转移一次。每颗存活卫星提供一个独立火力通道与一根轨道发射管，支持各模式自动自卫、分散/饱和自动反导（优先拦截已识别核弹头）、手动反卫星、对地动能/轨道激光打击，以及借助交易信标在轨装配并发射 IRBM 导弹。受损后可在「查看状态」中供料修理。</GD_Warhead_CombatGroup.description>
   <GD_Warhead_Shiyan33.label>试验-33号</GD_Warhead_Shiyan33.label>
-  <GD_Warhead_Shiyan33.description>对外登记为“空间环境探测”的近地轨道试验星，装有大推力姿轨控发动机和星敏感器，实为单星轨道拦截验证平台。入轨后可手动发射动能拦截弹追击任意派系的在途导弹或兼容飞机（覆盖 35%，冷却 12 小时），或直接攻击在轨卫星（覆盖 60%，成功率 90%，冷却 3 天）。两套武器独立冷却，不具备对地打击能力。</GD_Warhead_Shiyan33.description>
+  <GD_Warhead_Shiyan33.description>对外登记为“空间环境探测”的近地轨道试验星，装有大推力姿轨控发动机和星敏感器，实为单星轨道拦截验证平台。入轨后可手动发射动能拦截弹追击任意派系的在途导弹或兼容飞机（覆盖 35%，冷却 1 小时），或直接攻击在轨卫星（覆盖 60%，成功率 90%，冷却 3 天）。两套武器独立冷却，不具备对地打击能力。</GD_Warhead_Shiyan33.description>
   <GD_Warhead_WarningSat.label>预警卫星</GD_Warhead_WarningSat.label>
   <GD_Warhead_WarningSat.description>搭载凝视型红外载荷的天基预警卫星，用于在助推段和中段捕获弹道导弹热信号。单星入轨即可脱离地面雷达提供全星二级目标识别，并在星球视图标示剩余弹道；通过「全域目标」可定位各派系导弹、卫星及兼容的空中编队与弹药。多星部署互为备份，避免单点致盲。</GD_Warhead_WarningSat.description>
   <GD_Warhead_SyncProbe.label>高轨同步验证星</GD_Warhead_SyncProbe.label>
   <GD_Warhead_SyncProbe.description>早期用于验证高轨同步定点与变轨转移技术的无武装试验星。入轨后悬停于发射地上空，点击「转移」可机动至指定地块上空，自出发起冷却 1 天。不携带预警传感器与武器，仅保留用于兼容旧存档。</GD_Warhead_SyncProbe.description>
   <GD_Warhead_SyncShiyan33.label>试验-33号（高轨同步型）</GD_Warhead_SyncShiyan33.label>
-  <GD_Warhead_SyncShiyan33.description>试验-33号的高轨定型改进批次，换装同步轨位推进段后在发射地上空固定悬停，无需等待低轨过顶即可持续值守。每天可机动转移至另一地块上空一次；反导/反机（覆盖 35%，冷却 12 小时）与反卫星（覆盖 60%，成功率 90%，冷却 3 天）沿用原型参数，与转移冷却相互独立。</GD_Warhead_SyncShiyan33.description>
+  <GD_Warhead_SyncShiyan33.description>试验-33号的高轨定型改进批次，换装同步轨位推进段后在发射地上空固定悬停，无需等待低轨过顶即可持续值守。每天可机动转移至另一地块上空一次；反导/反机（覆盖 35%，冷却 1 小时）与反卫星（覆盖 60%，成功率 90%，冷却 3 天）沿用原型参数，与转移冷却相互独立。</GD_Warhead_SyncShiyan33.description>
   <GD_Warhead_AirCarrier.label>空天航母空间站</GD_Warhead_AirCarrier.label>
   <GD_Warhead_AirCarrier.description>高轨同步空天母站，采用分段加固结构，需累计三次有效命中才会彻底解体。站内配有一座独立机库，入轨后可通过地面通电交易信标调运物资，按地面机巢目录在轨装配战斗机或轰炸机编队。放飞后直接按机群指令作战，返航回收幸存机体；整站每日可转移一次（转移前须收回机群），受损后可在「查看状态」中修理。</GD_Warhead_AirCarrier.description>
 </LanguageData>
