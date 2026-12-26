@@ -1,8 +1,20 @@
 # 接手边缘穹顶计划
 
-**交接点 V0.0.17 · GD-X07 / M4-27 至 M4-28 · 2026-12-26**
+**交接点 V0.0.18 · 文案改版与重复键修复（承接 GD-X07 / V0.0.17）· 2026-12-26**
 
-主线 `main`。先读 [V0.0.17 价格表与操作](docs/V0.0.17.md)。玩家反馈 V0.0.16 测试正常，未逐项列出。V0.0.17 尚待游戏内验证。
+主线 `main`。先读 [V0.0.18 变更与交接明细](docs/V0.0.18.md) 与 [V0.0.17 价格表与操作](docs/V0.0.17.md)。玩家反馈 V0.0.16 测试正常，未逐项列出。V0.0.17（T65–T69）与 V0.0.18 文案/发射通知实机显示均尚待游戏内验证。
+
+### V0.0.18 本次修改记录（Antigravity · 2026-12-26）
+- **重复语言键修复**：拆分中英文 `Keyed/GoldenDome.xml` 中重复定义的 `GD_Launched`——原键保留给动能拦截弹发射（`Shiyan33.cs`、`DomeWeapons.cs`），新增 `GD_OrbitalMissileLaunched` 供 `Source/GoldenDome/OrbitalLauncher.cs` 发射轨道库导弹使用；另修正中文 `GD_Confirm` 多余空格，并将 `GD_PickMissile`/`GD_PickSatellite` 同步为「任意派系」。
+- **介绍文案军事写实风改版**：基于现实参考（试验-33号轨道试验、天基红外预警、高轨同步定点转移、多层反导与 KKV）及 V0.0.16/V0.0.17 实装机制，同步重写中英文介绍：`About/About.xml`（升至 `0.0.18`）、`1.7/Defs/RimDomeResearch.xml`、`1.7/Defs/GoldenDome.xml`、`1.7/Defs/KineticInterceptor.xml` 及对应中文 `DefInjected` 文件。
+- **明确保留项**：按用户要求，未改动任何按钮中文标签与按钮描述（`GD_ModeButton`、`GD_WeaponButton`、`GD_ModeDesc`、`GD_BuildWingDesc` 等保持原样），未改动 `packageId`、`defName`、中文 `.label` 或任何存档键。
+- **本次验证**：`dotnet build Source/GoldenDome -c Release --no-incremental`（0 警告 0 错误）、`dotnet build tools/VerifyHits -c Release`（0 警告 0 错误）、`VerifyHits.dll` 与 `VerifyHits.dll --air` 全部通过；XML 校验通过，中英文 `Keyed` 为 217 对唯一键、0 重复、占位符一致。未运行 `Check-Baseline.ps1` / `Build-TestPackage.ps1`（本机未装 `pwsh`，已用等价 Windows PowerShell + `dotnet` 跑完全部编译、测试与校验）。
+- **未测项与风险**：尚未进 RimWorld 实机检查新介绍文本排版、轨道导弹与动能拦截弹两条通知区分，以及 V0.0.17 的 T65–T69；部署实机测试包时须使用新编译的 `GoldenDome.dll` 配套本版语言文件。
+- **下一步与建议接手人**：实机执行 V0.0.17 T65–T69 并顺带抽查 V0.0.18 介绍排版与通知文案；若继续功能开发，可直接基于 `main` 最新提交推进。
+
+---
+
+### V0.0.17 架构与代码速览（延续有效）
 
 1.7/Defs/GoldenDome.xml 维护五种载荷造价。RepairableSatellite.cs 是 CombatGroup 与 AirCarrier 的共用基类，负责状态面板、按载荷计价和确认。确认复用 OrbitalSupply.Pay。CombatGroup.RestoreIntegrity 调用 magazine.Resize 恢复管位，AirCarrier 仅改 hull。没有新增存档键。RepairChecks.cs 从 XML 读取配方，覆盖维修用量和修复后的状态。
 

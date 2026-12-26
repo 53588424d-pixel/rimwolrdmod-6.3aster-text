@@ -3,7 +3,7 @@
   <WorldObjectDef>
     <defName>GD_KineticInterceptor</defName>
     <label>Orbital kinetic interceptor</label>
-    <description>In flight to intercept a designated missile or satellite. Cannot strike the ground.</description>
+    <description>High-velocity kinetic kill vehicle released from an orbital platform for hit-to-kill interception. Actively pursuing a designated missile, supported aircraft, or satellite; self-terminates if contact is lost and cannot strike the ground.</description>
     <worldObjectClass>GoldenDome.KineticInterceptor</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>

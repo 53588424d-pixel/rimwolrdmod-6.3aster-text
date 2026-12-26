@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <GD_OrbitalInterceptionPrep.label>轨道拦截技术准备</GD_OrbitalInterceptionPrep.label>
-  <GD_OrbitalInterceptionPrep.description>解锁普通轨道的「试验-33号」和「预警卫星」。预警卫星可全域识别导弹，试验-33号可手动拦截敌方导弹和卫星。无需先发射即可研究高轨同步轨道卫星系统。</GD_OrbitalInterceptionPrep.description>
+  <GD_OrbitalInterceptionPrep.description>在建立高轨星座前，先用低轨单星把天基预警和轨道拦截两条链路跑通。完成后解锁「预警卫星」和「试验-33号」载荷：前者负责全星红外监测与目标指示，后者用于手动测试天基反导与反卫星。无需先发射单星，即可直接推进后续高轨研究。</GD_OrbitalInterceptionPrep.description>
   <GD_SynchronousOrbit.label>高轨同步轨道卫星系统</GD_SynchronousOrbit.label>
-  <GD_SynchronousOrbit.description>解锁「试验-33号（高轨同步型）」。卫星入轨后悬停在发射地上空，每天可向其他地块转移一次。转移和两种武器分别冷却。</GD_SynchronousOrbit.description>
+  <GD_SynchronousOrbit.description>将轨道平台推入高轨同步轨位，使其相对地表固定悬停，不再受低轨过顶窗口制约。需要调整战区覆盖时，可通过变轨机动转移至其他地块上空（每日一次）。完成后解锁「试验-33号（高轨同步型）」，其转移与两套武器各自独立冷却。</GD_SynchronousOrbit.description>
   <GD_RimDomeProject.label>边缘穹顶计划</GD_RimDomeProject.label>
-  <GD_RimDomeProject.description>解锁「穹顶卫星打击群」，一次部署六颗高轨同步卫星。整个编组每天可转移一次。载具仍需完成各自的研究。</GD_RimDomeProject.description>
+  <GD_RimDomeProject.description>参照多层天基反导架构，将反导拦截、天基激光与轨道打击整合进高轨六星编组。完成后解锁「穹顶卫星打击群」载荷，整群悬停在同步轨位并可每日整体转移一次。各型运载火箭仍需完成各自的前置研究。</GD_RimDomeProject.description>
 </LanguageData>

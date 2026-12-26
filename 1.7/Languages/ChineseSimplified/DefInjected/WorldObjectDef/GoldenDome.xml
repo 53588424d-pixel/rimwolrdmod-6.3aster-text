@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <GD_CombatGroup_Object.label>穹顶卫星打击群</GD_CombatGroup_Object.label>
-  <GD_CombatGroup_Object.description>六星编组在发射地上空同步定点，每天可整体转移一次。可切换激光与动能，覆盖星球面积 95%。待命时可手动反导，所有模式均可手动反卫星。自动反导依赖雷达或预警卫星。对地打击与拦截共用弹药，每次消耗 1 发。对地可选动能打击或轨道激光，两者共用独立的 1 天冷却。另有 6 个导弹库存位，可从通电轨道交易信标取料装配。</GD_CombatGroup_Object.description>
+  <GD_CombatGroup_Object.description>六星高轨同步作战编组，每日可整体转移一次，防空反导覆盖星球面积 95%。可在动能拦截与高能激光间切换，自动反导依赖地面雷达或预警星探测（优先锁定已识别核弹头），反卫星仅限手动。对地动能与轨道激光共用 1 天冷却并消耗 1 发共享弹药。每颗存活卫星对应 1 根发射管，可经通电交易信标在轨装配并发射 IRBM 导弹；满管受损时可能损失成品，受损编组可在「查看状态」中按点修理。</GD_CombatGroup_Object.description>
   <GD_Shiyan33_Object.label>试验-33号</GD_Shiyan33_Object.label>
-  <GD_Shiyan33_Object.description>中国试验卫星，单星入轨。手动拦截敌方导弹（覆盖全球面积 35%，冷却 12 小时）或卫星（覆盖 60%，成功率 90%，冷却 3 天）。两种武器独立冷却，无对地打击能力。</GD_Shiyan33_Object.description>
+  <GD_Shiyan33_Object.description>运行在近地轨道的单星拦截试验平台，原名义用途为空间环境探测。可由操作员手动指定任意派系的在途导弹或兼容飞机发射动能拦截弹（覆盖星球面积 35%，冷却 12 小时），或对在轨卫星实施直接打击（覆盖 60%，成功率 90%，冷却 3 天）。两套武器独立冷却，无对地能力。</GD_Shiyan33_Object.description>
   <GD_WarningSat_Object.label>预警卫星</GD_WarningSat_Object.label>
-  <GD_WarningSat_Object.description>独立部署的预警卫星。入轨后无需地面雷达即可全域识别导弹。选择「全域目标」可定位在途导弹、在轨卫星及兼容的机群和空中弹药。多星可互为备份。</GD_WarningSat_Object.description>
+  <GD_WarningSat_Object.description>在轨运行的红外导弹预警平台，脱离地面雷达即可提供全星二级导弹识别，并可开启青色剩余弹道显示。打开「全域目标」可快速定位各派系在途导弹、在轨卫星及兼容的机群、轰炸机和空中弹药。多颗在轨可提供冗余备份。</GD_WarningSat_Object.description>
   <GD_KineticInterceptor.label>轨道动能拦截弹</GD_KineticInterceptor.label>
-  <GD_KineticInterceptor.description>正在追击指定的导弹或卫星。接触即命中，失去目标后自行消失，无法打击地面。</GD_KineticInterceptor.description>
+  <GD_KineticInterceptor.description>从轨道平台释放的高速动能杀伤器（KKV），依靠直接碰撞摧毁目标。正在追击指定的在途导弹、兼容飞机或卫星；接触即命中，失去目标或超时后自行解体，无法对地打击。</GD_KineticInterceptor.description>
   <GD_SyncProbe_Object.label>高轨同步验证星</GD_SyncProbe_Object.label>
-  <GD_SyncProbe_Object.description>入轨后悬停在发射地上空。点击「转移」可飞往指定地块上空，从出发起冷却 1 天。仅用于验证高轨同步技术，无预警或武器功能。</GD_SyncProbe_Object.description>
+  <GD_SyncProbe_Object.description>早期用于验证高轨同步定点与变轨转移技术的无武装试验星。入轨后悬停于发射地上空，点击「转移」可机动至指定地块上空，自出发起冷却 1 天。不携带预警传感器与武器，仅保留用于兼容旧存档。</GD_SyncProbe_Object.description>
   <GD_SyncShiyan33_Object.label>试验-33号（高轨同步型）</GD_SyncShiyan33_Object.label>
-  <GD_SyncShiyan33_Object.description>在发射地上空同步定点，每天可转移一次。手动拦截敌方导弹（覆盖全球面积 35%，冷却 12 小时）或卫星（覆盖 60%，成功率 90%，冷却 3 天）。转移和两种武器分别冷却，无对地打击能力。</GD_SyncShiyan33_Object.description>
+  <GD_SyncShiyan33_Object.description>高轨同步值守型试验-33号，悬停于指定地块上空，每日可执行一次变轨转移。可手动拦截任意派系的在途导弹或兼容飞机（覆盖 35%，冷却 12 小时）与在轨卫星（覆盖 60%，成功率 90%，冷却 3 天）。转移与两套武器各自独立冷却，无对地打击能力。</GD_SyncShiyan33_Object.description>
   <GD_AirCarrier_Object.label>空天航母空间站</GD_AirCarrier_Object.label>
-  <GD_AirCarrier_Object.description>高轨同步空间站，第三次命中时摧毁。机库可从地面机巢的全部机型中选择一种，使用通电轨道交易信标范围内的物资装配。放飞后直接指挥机群，返航时回收幸存飞机。转移前须收回机群。</GD_AirCarrier_Object.description>
+  <GD_AirCarrier_Object.description>悬停于高轨同步轨位的空天航母空间站，第三次有效命中时摧毁。机库可调取地面机巢全部机型目录，使用通电交易信标物资装配或补员一支编队，放飞后在星球地图指挥作战并回收幸存飞机。转移轨位前须先召回机群；机体受损可在「查看状态」中通过信标供料修复。</GD_AirCarrier_Object.description>
 </LanguageData>

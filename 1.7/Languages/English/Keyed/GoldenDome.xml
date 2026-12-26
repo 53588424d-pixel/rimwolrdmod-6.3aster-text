@@ -113,7 +113,7 @@
   <GD_OrbitalAssembleDesc>Choose a base, body and warhead. Powered orbital trade beacons supply materials. Each satellite provides one missile tube and assembles one per hour.</GD_OrbitalAssembleDesc>
   <GD_LaunchConfirm>Launch from {0}?\n\n{1}\nTarget tile or map · {2}\n\nThis spends one missile. A launch cannot be recalled and may cause friendly fire.</GD_LaunchConfirm>
   <GD_LaunchInvalid>Group, missile or target unavailable or out of range. No missile spent.</GD_LaunchInvalid>
-  <GD_Launched>{0} launched {1}.</GD_Launched>
+  <GD_OrbitalMissileLaunched>{0} launched {1}.</GD_OrbitalMissileLaunched>
   <GD_NoStock>No missiles ready. Open Assemble to check progress or place an order.</GD_NoStock>
   <GD_AimMissile>Select target</GD_AimMissile>
   <GD_Strategic>Strategic · World</GD_Strategic>

@@ -3,7 +3,7 @@
   <name>边缘穹顶计划 | Rim Dome Project</name>
   <author>53588424d-pixel</author>
   <packageId>bailong.irbm.goldendome</packageId>
-  <modVersion>0.0.17</modVersion>
+  <modVersion>0.0.18</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li>
@@ -27,6 +27,15 @@
     <li>local.irbm.aaoverhaul</li>
     <li>local.irbm.ciwsunlock</li>
   </loadAfter>
-  <description>完成「轨道打击」后研究「轨道拦截技术准备」，分别发射试验-33号和预警卫星。研究「高轨同步轨道卫星系统」解锁试验-33号（高轨同步型），再研究「边缘穹顶计划」解锁穹顶卫星打击群。高轨卫星每天可转移一次。穹顶优先拦截已识别的核弹头。搭配《地球科技 2》可拦截敌机、部署空天航母空间站。可选兼容《地球科技 2》和《末日天穹》，支持机群预警与护航。预警卫星在轨时提供全域导弹识别和卫星定位。试验-33号可手动拦截敌方导弹和卫星。穹顶卫星打击群可切换激光与动能，反卫星仅限手动。可在已加载地图上发动动能打击或轨道激光打击。可使用轨道交易信标供料，在卫星群内装配并发射 IRBM 导弹。在 Mod 设置里选择正义模式或稍微平衡模式。
-V0.0.17 · Research Orbital Interception Preparations to deploy Shiyan-33 and the early warning satellite. Research High-orbit synchronous satellite systems for the synchronous Shiyan-33, then the Rim Dome Project for the strike group. Both can transfer once per day. The Dome prioritizes known nuclear warheads. Tech From Terra 2 enables aircraft interception and orbital carrier stations. Optional air tracking and escort for Tech From Terra 2 and yqy0317.irbmhe. Player early warning satellites identify missiles worldwide and locate satellites. Shiyan-33 can manually intercept missiles, aircraft and satellites of any faction. Dome groups can switch between laser and kinetic interception. Satellite targets are always manual. Launch kinetic or orbital beam strikes on loaded maps. Supply orbital missile assembly through powered trade beacons and launch IRBM missiles. Choose a magazine rule in mod settings. Open View status to repair damaged strike groups and carriers using trade beacon supplies.</description>
+  <description>V0.0.18 · 本模组为 IRBM 1.7 扩展天基反导、红外预警与轨道打击体系。科技线承接「轨道打击」：先完成「轨道拦截技术准备」，部署低轨「预警卫星」与「试验-33号」验证监测和单星拦截；再推进「高轨同步轨道卫星系统」与「边缘穹顶计划」，部署可定点悬停、每日转移一次的「试验-33号（高轨同步型）」与六星「穹顶卫星打击群」。
+• 预警卫星：脱离地面雷达提供全星二级导弹识别、剩余弹道标示，并通过「全域目标」定位导弹、卫星及兼容空中目标。
+• 试验-33号（普通/高轨）：手动发射动能拦截弹追击任意派系的导弹或兼容飞机，或直接打击在轨卫星。
+• 穹顶卫星打击群：六星高轨编组，覆盖 95% 星球面积，可在动能与高能激光间切换，自动反导优先拦截已识别核弹头，反卫星限手动；支持对地动能/轨道激光打击，并可经通电轨道交易信标在轨装配并发射 IRBM 导弹。
+• 兼容与维护：可选适配《地球科技 2》与《末日天穹》，支持机群预警、护航、敌机拦截与「空天航母空间站」部署；受损的穹顶与航母均可在「查看状态」中通过交易信标供料修理；在 Mod 设置中可切换正义模式或稍微平衡模式。
+
+V0.0.18 · Expands IRBM 1.7 with space-based missile defense, infrared early warning, and orbital strike platforms. Following Orbital Strike, research Orbital Interception Preparations to deploy the low-orbit Early Warning Satellite and Shiyan-33, then advance through High-Orbit Synchronous Satellite Systems and the Rim Dome Project for synchronous station-keeping platforms that can transfer once per day.
+• Early Warning Satellite: Global Level-2 missile identification without ground radar, cyan trajectory overlays, and Global Tracks for missiles, satellites, and supported air contacts.
+• Shiyan-33 (LEO / Synchronous): Manual kinetic interception against missiles or supported aircraft of any faction, plus direct anti-satellite strikes.
+• Dome Satellite Strike Group: Six-satellite synchronous constellation with 95% coverage, switchable kinetic/laser defense (prioritizing known nuclear warheads), manual anti-satellite fire, kinetic or orbital beam ground strikes, and beacon-supplied orbital IRBM assembly and launch.
+• Compatibility &amp; Servicing: Optional integration with Tech From Terra 2 and yqy0317.irbmhe for air tracking, escort, aircraft interception, and the Orbital Carrier Station. Repair damaged strike groups and carriers via View status using trade beacon supplies, and choose Justice or Slightly Balanced ammunition rules in mod settings.</description>
 </ModMetaData>

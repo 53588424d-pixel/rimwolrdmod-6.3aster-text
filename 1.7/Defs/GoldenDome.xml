@@ -3,7 +3,7 @@
   <WorldObjectDef>
     <defName>GD_CombatGroup_Object</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Six satellites hold synchronous orbit over the launch site. Transfer the entire group once per day. Switch between laser and kinetic interception with 95% surface coverage. Manually engage missiles on standby or satellites in any mode. Ground strikes spend one round from the shared interceptor supply. Kinetic and orbital beam ground strikes share a separate one-day cooldown. Assemble and launch up to six stored IRBM missiles using materials near powered trade beacons.</description>
+    <description>Six-satellite synchronous strike group with 95% surface coverage and one group transfer per day. Switch between kinetic interceptors and high-energy lasers; automatic defense requires radar or warning-satellite detection and prioritizes known nuclear warheads, while anti-satellite fire is manual only. Kinetic and orbital beam ground strikes spend one shared round and share a one-day cooldown. Each surviving satellite provides one launch tube for beacon-supplied IRBM missiles; hits on full tubes can destroy stored rounds. Damaged groups can be repaired from View status.</description>
     <worldObjectClass>GoldenDome.CombatGroup</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -16,7 +16,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_CombatGroup</defName>
     <label>Dome Satellite Strike Group</label>
-    <description>Deploy six satellites as one synchronous group. Transfer once per day. Choose distributed or paired fire to defend your facilities, engage hostile factions' missiles or intercept all non-player missiles. Automatic interception requires radar or satellite detection. Can also strike loaded maps.</description>
+    <description>Six-satellite synchronous constellation combining missile defense, anti-satellite fire, and orbital strike. Holds station over the launch site and transfers as a group once per day. Each surviving satellite supplies one firing channel and one missile tube—supporting distributed or salvo auto-interception (prioritizing known nuclear warheads), manual anti-satellite fire, kinetic or orbital beam ground strikes, and orbital IRBM assembly via trade beacons. Repairable in orbit through View status.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -39,7 +39,7 @@
   <WorldObjectDef>
     <defName>GD_Shiyan33_Object</defName>
     <label>Shiyan-33</label>
-    <description>Manually engage enemy missiles with a kinetic interceptor (35% coverage, 12h cooldown) or attack enemy satellites directly (60% coverage, 90% success, 3-day cooldown). Separate cooldowns. No ground strikes.</description>
+    <description>Single low-orbit experimental interceptor, officially catalogued for space-environment testing. Manually engage missiles or supported aircraft of any faction with kinetic interceptors (35% surface coverage, 12h cooldown), or strike satellites directly (60% coverage, 90% success, 3-day cooldown). Independent cooldowns; no ground strikes.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -52,7 +52,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_Shiyan33</defName>
     <label>Shiyan-33</label>
-    <description>Manually engage enemy missiles with a kinetic interceptor (35% coverage, 12h cooldown) or attack enemy satellites directly (60% coverage, 90% success, 3-day cooldown). Separate cooldowns. No ground strikes.</description>
+    <description>Officially logged as a low-orbit space-environment test craft, this compact platform carries gimballed thrusters and star trackers for orbital interception trials. Once deployed, manually launch kinetic interceptors against missiles or supported aircraft of any faction (35% coverage, 12h cooldown), or engage satellites directly (60% coverage, 90% hit rate, 3-day cooldown). Separate cooldowns; no ground strike.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -72,7 +72,7 @@
   <WorldObjectDef>
     <defName>GD_WarningSat_Object</defName>
     <label>Early warning satellite</label>
-    <description>While in orbit, identifies missiles worldwide without ground radar. Select Global tracks to locate missiles, satellites and supported air contacts. Additional satellites provide redundancy.</description>
+    <description>Active infrared early-warning platform providing global Level-2 missile identification without ground radar, plus toggleable cyan trajectory overlays. Use Global Tracks to locate missiles, satellites, and supported aircraft, bombers, or air ordnance from all factions. Additional satellites add redundancy.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -85,7 +85,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_WarningSat</defName>
     <label>Early warning satellite</label>
-    <description>While in orbit, identifies missiles worldwide without ground radar. Select Global tracks to locate missiles, satellites and supported air contacts. Additional satellites provide redundancy.</description>
+    <description>Overhead infrared surveillance satellite built to pick up launch plumes and track ballistic trajectories across the planet. A single craft provides global Level-2 missile identification without ground radar, optional cyan flight-path plotting, and Global Tracks listing for missiles, satellites, and supported air contacts. Deploy extras for redundancy.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -105,7 +105,7 @@
   <WorldObjectDef>
     <defName>GD_SyncShiyan33_Object</defName>
     <label>Shiyan-33 (synchronous)</label>
-    <description>Holds position over the launch site. Can transfer once per day. Manually intercept missiles (35% coverage, 12-hour cooldown) and satellites (60% coverage, 90% success, 3-day cooldown). All cooldowns are independent. No ground strikes.</description>
+    <description>Synchronous-orbit Shiyan-33 holding station over a designated tile, with one orbital transfer per day. Manually intercept missiles or supported aircraft of any faction (35% coverage, 12h cooldown) and satellites (60% coverage, 90% success, 3-day cooldown). Transfer and weapon cooldowns are independent; no ground strikes.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -118,7 +118,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_SyncShiyan33</defName>
     <label>Shiyan-33 (synchronous)</label>
-    <description>Deploy a Shiyan-33 in synchronous orbit above the launch site. Transfer once per day. The two interception weapons retain their original capabilities and separate cooldowns.</description>
+    <description>High-orbit station-keeping variant of Shiyan-33. Holds fixed position over the launch site for continuous coverage and can transfer to another tile once per day. Retains manual kinetic interception against missiles or supported aircraft of any faction (35% coverage, 12h cooldown) and anti-satellite strikes (60% coverage, 90% success, 3-day cooldown), all on separate cooldowns.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -139,7 +139,7 @@
   <WorldObjectDef>
     <defName>GD_SyncProbe_Object</defName>
     <label>High-orbit synchronous test satellite</label>
-    <description>Hovers over its launch site. Select Transfer to fly to a new surface tile. The one-day cooldown starts at departure. Unarmed and provides no early warning.</description>
+    <description>Unarmed technology demonstrator built to validate synchronous station-keeping and orbital transfer. Hovers over its launch site and can transfer to another surface tile with a one-day cooldown starting at departure. Carries no sensors or weapons; retained for legacy save compatibility.</description>
     <worldObjectClass>GoldenDome.OrbitalSatellite</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -152,7 +152,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_SyncProbe</defName>
     <label>High-orbit synchronous test satellite</label>
-    <description>Hovers over its launch site. Select Transfer to fly to a new surface tile. The one-day cooldown starts at departure. Unarmed and provides no early warning.</description>
+    <description>Unarmed technology demonstrator built to validate synchronous station-keeping and orbital transfer. Hovers over its launch site and can transfer to another surface tile with a one-day cooldown starting at departure. Carries no sensors or weapons; retained for legacy save compatibility.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
@@ -171,7 +171,7 @@
   <WorldObjectDef>
     <defName>GD_AirCarrier_Object</defName>
     <label>Orbital carrier station</label>
-    <description>A synchronous three-hit station with one hangar. Assemble a wing from the ground nest catalog using powered trade beacons. Launch and command the wing on the world map, then recover survivors. Recall the wing before transferring the station.</description>
+    <description>Synchronous orbital carrier station, destroyed on the third effective hit. Its hangar assembles or reinforces a squadron from the full ground nest catalog using powered trade beacons, launches it onto the world map, and recovers survivors. Recall the deployed wing before transferring orbit; repair hull damage from View status.</description>
     <worldObjectClass>GoldenDome.AirCarrier</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -184,7 +184,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_AirCarrier</defName>
     <label>Orbital carrier station</label>
-    <description>Deploy a synchronous three-hit station with one empty hangar. Assemble a wing from the aircraft nest catalog using resources covered by powered trade beacons.</description>
+    <description>Reinforced synchronous orbital carrier station capable of absorbing two hits before destruction on the third. Houses a single hangar that draws supplies from powered trade beacons to assemble a fighter or bomber squadron from the ground nest catalog. Deployed wings operate under standard air commands with surviving craft recovered on return. Recall the wing before orbital transfers; repair hull damage via View status.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>

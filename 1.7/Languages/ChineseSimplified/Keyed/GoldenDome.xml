@@ -8,7 +8,7 @@
   <GD_ViewDesc>查看在轨状态，使用通电轨道交易信标范围内的物资修理。</GD_ViewDesc>
   <GD_Retire>主动退役</GD_Retire>
   <GD_RetireDesc>永久移除该编组的所有在轨卫星。</GD_RetireDesc>
-  <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。 成品导弹和未完成订单也将丢失。</GD_Confirm>
+  <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。成品导弹和未完成订单也将丢失。</GD_Confirm>
   <GD_Details>所属派系　{0}\n覆盖 95% · 自动反导需探测。卫星仅手动拦截。\n激光与动能共用弹药。手动拦截间隔 30 Tick。</GD_Details>
   <GD_Hit>{0} 损失一颗卫星，剩余 {1} / {2} 颗。</GD_Hit>
   <GD_TestHit>开发：模拟受击</GD_TestHit>
@@ -36,8 +36,8 @@
   <GD_WeaponStatus>反导　{0}\n反卫星　{1}</GD_WeaponStatus>
   <GD_Ready>就绪</GD_Ready>
   <GD_Reloading>冷却剩余 {0}</GD_Reloading>
-  <GD_PickMissile>请选择在途导弹</GD_PickMissile>
-  <GD_PickSatellite>请选择在轨卫星</GD_PickSatellite>
+  <GD_PickMissile>请选择任意派系的在途导弹</GD_PickMissile>
+  <GD_PickSatellite>请选择任意派系的在轨卫星</GD_PickSatellite>
   <GD_Unavailable>试验-33号已离线或武器正在冷却。</GD_Unavailable>
   <GD_OutOfRange>超出当前拦截范围</GD_OutOfRange>
   <GD_InRange>范围内 · 点击拦截 {0}</GD_InRange>
@@ -113,7 +113,7 @@
   <GD_OrbitalAssembleDesc>选择供料基地、弹体和弹头。使用通电轨道交易信标覆盖内的物资，每颗存活卫星提供一根发射管，每枚装配 1 小时。</GD_OrbitalAssembleDesc>
   <GD_LaunchConfirm>确认从「{0}」发射导弹？\n\n{1}\n目标地块或地图　{2}\n\n将消耗 1 枚成品导弹。发射后无法撤回，可能伤及友军。</GD_LaunchConfirm>
   <GD_LaunchInvalid>编组或导弹不可用，目标地图无效或已超出射程。未扣除库存。</GD_LaunchInvalid>
-  <GD_Launched>{0} 已发射 {1}。</GD_Launched>
+  <GD_OrbitalMissileLaunched>{0} 已发射 {1}。</GD_OrbitalMissileLaunched>
   <GD_NoStock>暂无成品导弹。可在「装配导弹」中查看进度或创建订单。</GD_NoStock>
   <GD_AimMissile>选择目标</GD_AimMissile>
   <GD_Strategic>战略 · 世界地图</GD_Strategic>

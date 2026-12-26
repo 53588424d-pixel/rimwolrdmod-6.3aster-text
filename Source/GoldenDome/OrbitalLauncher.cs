@@ -139,7 +139,7 @@ public sealed partial class CombatGroup
             }
             group.magazine.Ready.Remove(missile);
             Find.World.GetComponent<InterceptorIndex>().RememberOrigin(flight);
-            Messages.Message("GD_Launched".Translate(group.Label, flight.customLabel), flight, MessageTypeDefOf.NeutralEvent);
+            Messages.Message("GD_OrbitalMissileLaunched".Translate(group.Label, flight.customLabel), flight, MessageTypeDefOf.NeutralEvent);
         }
     }
 }

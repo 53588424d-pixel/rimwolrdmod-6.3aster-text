@@ -3,7 +3,7 @@
   <ResearchProjectDef>
     <defName>GD_OrbitalInterceptionPrep</defName>
     <label>Orbital interception preparations</label>
-    <description>Unlock separate Shiyan-33 and early warning satellite payloads. Launching either satellite is optional. The early warning satellite provides global missile identification. Shiyan-33 manually engages hostile missiles and satellites.</description>
+    <description>Validate space-based warning and orbital interception on single low-orbit platforms before committing to a synchronous constellation. Unlocks the Early Warning Satellite for global tracking and Shiyan-33 for manual anti-missile and anti-satellite engagement. Launching either satellite is optional before researching synchronous systems.</description>
     <baseCost>3000</baseCost>
     <techLevel>Archotech</techLevel>
     <prerequisites><li>IRBM_OrbitalStrike</li></prerequisites>
@@ -16,7 +16,7 @@
   <ResearchProjectDef>
     <defName>GD_SynchronousOrbit</defName>
     <label>High-orbit synchronous satellite systems</label>
-    <description>Unlock the synchronous Shiyan-33. It holds position above the launch site and can transfer to another surface tile once per day. Its weapons have separate cooldowns.</description>
+    <description>Place platforms into synchronous orbit to hold station over a fixed ground point without low-orbit pass gaps. When coverage needs to shift, orbital transfer maneuvers reposition the satellite over another tile once per day. Unlocks Shiyan-33 (synchronous), with independent cooldowns for transfer and both weapons.</description>
     <baseCost>4000</baseCost>
     <techLevel>Archotech</techLevel>
     <prerequisites><li>GD_OrbitalInterceptionPrep</li></prerequisites>
@@ -29,7 +29,7 @@
   <ResearchProjectDef>
     <defName>GD_RimDomeProject</defName>
     <label>Rim Dome Project</label>
-    <description>Unlock the six-member Dome Satellite Strike Group in synchronous orbit. The group can transfer once per day. Each launch vehicle still requires its own research.</description>
+    <description>Integrate space-based interception, directed-energy defense, and orbital strike into a six-satellite synchronous constellation. Unlocks the Dome Satellite Strike Group payload, holding synchronous station with one group transfer per day. Launch vehicles still require their own research.</description>
     <baseCost>5000</baseCost>
     <techLevel>Archotech</techLevel>
     <prerequisites>
