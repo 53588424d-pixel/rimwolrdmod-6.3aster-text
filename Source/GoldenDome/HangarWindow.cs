@@ -46,6 +46,7 @@ public sealed partial class AirCarrier
     {
         private readonly AirCarrier station;
         private readonly List<Def> models = CarrierBridge.Models().ToList();
+        private readonly Dictionary<Def, Texture2D> icons = new();
         private readonly Dictionary<ThingDef, int> available = new();
         private List<Def> shown;
         private Def selected;
@@ -61,7 +62,13 @@ public sealed partial class AirCarrier
             this.station = station;
             forcePause = doCloseX = absorbInputAroundWindow = closeOnClickedOutside = true;
             shown = models;
-            Select(models.Find(m => m.defName == station.modelId) ?? models.FirstOrDefault());
+            foreach (var model in models)
+            {
+                string path = CarrierBridge.TexturePath(model);
+                if (!string.IsNullOrEmpty(path)) icons[model] = ContentFinder<Texture2D>.Get(path, false);
+            }
+            Select(models.Find(station.Deployed) ?? models.Find(m => station.Slot(m.defName) is { Aboard: > 0 })
+                ?? models.FirstOrDefault());
             Supply(Find.Maps.FirstOrDefault(m => OrbitalSupply.Home(m) && Building_OrbitalTradeBeacon.AllPowered(m).Any())
                 ?? Find.Maps.FirstOrDefault(OrbitalSupply.Home));
         }
@@ -77,15 +84,21 @@ public sealed partial class AirCarrier
         private void Select(Def model)
         {
             selected = model;
-            count = model == null ? 0 : CarrierBridge.Capacity(model) -
-                (station.modelId == model.defName ? station.aboard : 0);
+            count = model == null ? 0 : station.Missing(model);
             bill = count <= 0 ? new() : CarrierBridge.Bill(model, count);
             costScroll = Vector2.zero;
+        }
+
+        private void DrawAircraft(Rect area, Def model)
+        {
+            if (icons.TryGetValue(model, out var image) && image != null)
+                Widgets.DrawTextureFitted(area, image, 1f);
         }
 
         public override void DoWindowContents(Rect rect)
         {
             if (!station.Owned) { Close(); return; }
+            if (selected != null && count != station.Missing(selected)) Select(selected);
             float w = rect.width, h = rect.height, left = (w - 24) * 0.46f, x = left + 24, right = w - x;
             Widgets.DrawTextureFitted(new Rect(0, 0, 62, 62), ContentFinder<Texture2D>.Get(station.def.texture), 1f);
             Text.Font = GameFont.Medium;
@@ -114,8 +127,18 @@ public sealed partial class AirCarrier
                 var row = new Rect(0, i * 65, inner.width, 62);
                 if (selected == model) Widgets.DrawHighlightSelected(row);
                 Widgets.DrawHighlightIfMouseover(row);
-                SupplyPanel.Line(new Rect(12, row.y + 5, row.width - 24, 26), $"{model.LabelCap}   ×{CarrierBridge.Capacity(model)}");
-                SupplyPanel.Line(new Rect(12, row.y + 31, row.width - 24, 26),
+                DrawAircraft(new Rect(5, row.y + 3, 56, 56), model);
+                var slot = station.Slot(model.defName);
+                bool deployed = station.Deployed(model);
+                bool busy = deployed || slot is { Building: > 0 };
+                string state = deployed ? "GD_OnMission".Translate().ToString()
+                    : slot is { Building: > 0 } ? "GD_Assembling".Translate().ToString()
+                    : $"{slot?.Aboard ?? 0} / {CarrierBridge.Capacity(model)}";
+                float width = Text.CalcSize(state).x + 10;
+                SupplyPanel.Line(new Rect(68, row.y + 5, row.width - width - 80, 26), model.LabelCap);
+                SupplyPanel.Line(new Rect(row.width - width - 4, row.y + 5, width, 26),
+                    busy ? state.Colorize(ColorLibrary.Yellow) : state);
+                SupplyPanel.Line(new Rect(68, row.y + 31, row.width - 78, 26),
                     $"{CarrierBridge.Family(model)}   ·   {CarrierBridge.Role(model)}");
                 if (Widgets.ButtonInvisible(row)) Select(model);
             }
@@ -131,32 +154,49 @@ public sealed partial class AirCarrier
                 if (station.battleGroup == null && Widgets.ButtonText(action, "GD_RecallWing".Translate()))
                 { Close(); CarrierBridge.Recall(station.wing); }
             }
-            else if (station.aboard > 0 && station.building == 0)
+            else if (selected != null && station.Slot(selected.defName) is { Aboard: > 0, Building: 0 } stored)
             {
+                int scrapCount = stored.Aboard;
                 if (Widgets.ButtonText(action, "GD_ScrapWing".Translate()))
-                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("GD_ScrapConfirm".Translate(station.aboard),
+                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("GD_ScrapConfirm".Translate(selected.LabelCap, scrapCount),
                         () =>
                         {
-                            if (!station.Owned || station.Away || station.building != 0) return;
-                            station.aboard = 0;
-                            station.modelId = null;
+                            if (!station.Owned || station.Away || stored.Building != 0 || stored.Aboard != scrapCount) return;
+                            stored.Aboard = 0;
                             Select(selected);
                         }, destructive: true));
                 action.x += action.width + 10;
                 if (station.Moving || !station.HasSyncOrbit) Widgets.Label(action, "GD_NeedAnchor".Translate());
-                else if (Widgets.ButtonText(action, "GD_LaunchWing".Translate())) { Close(); station.Launch(); }
+                else if (Widgets.ButtonText(action, "GD_LaunchWing".Translate())) { Close(); station.Launch(selected); }
             }
         }
 
         private void DrawModel(float x, float w, float h)
         {
             Text.Font = GameFont.Medium;
-            SupplyPanel.Line(new Rect(x, 90, w, 36), selected.LabelCap);
+            if (count > 0) DrawAircraft(new Rect(x, 91, 98, 98), selected);
+            float offset = count > 0 ? 110 : 0;
+            float info = x + offset, width = w - offset;
+            SupplyPanel.Line(new Rect(info, 90, width, 36), selected.LabelCap);
             Text.Font = GameFont.Small;
-            SupplyPanel.Line(new Rect(x, 134, w, 27), $"{CarrierBridge.Role(selected)}   ·   {CarrierBridge.Ability(selected)}");
-            if (count > 0)
-                SupplyPanel.Line(new Rect(x, 166, w, 27),
-                    "GD_WingPlan".Translate(count, CarrierBridge.Ticks(selected).ToStringTicksToPeriod()));
+            SupplyPanel.Line(new Rect(info, 134, width, 27), $"{CarrierBridge.Role(selected)}   ·   {CarrierBridge.Ability(selected)}");
+            var slot = station.Slot(selected.defName);
+            string detail = station.Deployed(selected) ? "GD_OnMission".Translate().ToString()
+                : slot is { Building: > 0 } ? "GD_AirBuilding".Translate(selected.LabelCap, slot.Building,
+                    Math.Max(0, slot.Due - Find.TickManager.TicksGame).ToStringTicksToPeriod()).ToString()
+                : count > 0 ? "GD_WingPlan".Translate(count, CarrierBridge.Ticks(selected).ToStringTicksToPeriod()).ToString()
+                : $"{slot?.Aboard ?? 0} / {CarrierBridge.Capacity(selected)}";
+            SupplyPanel.Line(new Rect(info, 166, width, 27), detail);
+            if (count == 0)
+            {
+                var preview = new Rect(x, 207, w, h - 319);
+                Widgets.DrawMenuSection(preview);
+                DrawAircraft(preview.ContractedBy(16), selected);
+                string status = station.Deployed(selected) ? "GD_OnMission" :
+                    slot is { Building: > 0 } ? "GD_Assembling" : "GD_WingFull";
+                Widgets.Label(new Rect(x, h - 97, w, 39), status.Translate());
+                return;
+            }
             if (home != null && Widgets.ButtonText(new Rect(x, 207, w, 35),
                 "GD_SupplyBase".Translate(home.Parent.Label).ToString().Truncate(w - 20)))
                 Find.WindowStack.Add(new FloatMenu(Find.Maps.Where(OrbitalSupply.Home)
@@ -165,18 +205,15 @@ public sealed partial class AirCarrier
             Widgets.Label(new Rect(x, 258, w, 28), "GD_MaterialTotals".Translate());
             SupplyPanel.Draw(new Rect(x, 291, w, h - 404), bill, available, ref costScroll);
             var button = new Rect(x, h - 97, w, 39);
-            string reason = station.Away || station.building != 0 ? "GD_HangarBusy" :
-                station.aboard > 0 && station.modelId != selected.defName ? "GD_SameWing" :
-                count <= 0 ? "GD_WingFull" :
-                bill.Count == 0 || home == null || bill.Any(p => available.GetValueOrDefault(p.Key) < p.Value) ? "GD_Shortage" : null;
-            if (reason != null) Widgets.Label(button, reason.Translate());
+            if (bill.Count == 0 || home == null || bill.Any(p => available.GetValueOrDefault(p.Key) < p.Value))
+                Widgets.Label(button, "GD_Shortage".Translate());
             else if (Widgets.ButtonText(button, "GD_BuildWing".Translate()))
             {
                 string summary = $"{home.Parent.Label} · {selected.LabelCap} ×{count}\n" +
                     string.Join(", ", bill.Select(p => $"{p.Key.LabelCap} ×{p.Value}"));
                 Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
                     "GD_ConfirmWing".Translate(summary, CarrierBridge.Ticks(selected).ToStringTicksToPeriod()),
-                    () => { station.Build(home, selected, count); Close(); }));
+                    () => { station.Build(home, selected, count); Supply(home); Select(selected); }));
             }
         }
     }

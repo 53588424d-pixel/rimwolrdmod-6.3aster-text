@@ -84,22 +84,6 @@ public sealed partial class CombatGroup : RepairableSatellite
                     if (!Destroyed && Spawned && Faction == Faction.OfPlayer) Destroy();
                 }, destructive: true))
         };
-        if (Prefs.DevMode && DamagePatches.Ready)
-            yield return new Command_Action
-            {
-                defaultLabel = "GD_TestHit".Translate(),
-                defaultDesc = "GD_TestHint".Translate(),
-                icon = ContentFinder<Texture2D>.Get("UI/Icons/GD_CombatGroup"),
-                action = () =>
-                {
-                    if (Destroyed || !Spawned || !Prefs.DevMode) return;
-                    if (!AbsorbHit())
-                    {
-                        Messages.Message("GD_TestLost".Translate(Label), MessageTypeDefOf.NegativeEvent);
-                        Destroy();
-                    }
-                }
-            };
     }
 
     // True skips the upstream loss notice and target destruction only.

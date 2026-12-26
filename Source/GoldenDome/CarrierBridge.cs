@@ -95,6 +95,7 @@ internal static class CarrierBridge
     internal static string Ability(Def model) => ability?.GetValue(model) as string ?? "";
     internal static string Family(Def model) => family == null ? "" :
         familyLabel?.Invoke(null, new[] { family.GetValue(model) })?.ToString() ?? "";
+    internal static string TexturePath(Def model) => (worldDef?.GetValue(model) as WorldObjectDef)?.texture;
     internal static int Capacity(Def model) => (int)size.GetValue(model);
     internal static int Ticks(Def model) => (int)duration.GetValue(model);
     internal static Dictionary<ThingDef, int> Bill(Def model, int count)

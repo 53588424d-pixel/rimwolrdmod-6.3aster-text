@@ -129,6 +129,10 @@ internal static class CarrierChecks
         var defType = Game("RimWorld.WorldObjectDef");
         Mock(AccessTools.Method(Game("RimWorld.Planet.WorldObjectMaker"), "MakeWorldObject", new[] { defType }), nameof(Make));
         var kinds = XDocument.Load(Path.Combine(mods, "3843324941/1.7/Defs/Carrier/Carrier_Kinds_Factions.xml")).Root;
+        var textures = XDocument.Load(Path.Combine(mods, "3843324941/1.7/Defs/Carrier/Carrier_Swarms_Factions.xml"))
+            .Root.Elements("WorldObjectDef").ToDictionary(x => (string)x.Element("defName"), x => (string)x.Element("texture"));
+        NewField(station, "hangar");
+        object Hangar(string method, params object[] args) => AccessTools.Method(station.GetType(), method).Invoke(station, args);
         var catalog = AccessTools.Field(ldr.GetType("LDR_Air.CompAircraftNest", true), "allKinds");
         var list = (IList)Activator.CreateInstance(catalog.FieldType);
         catalog.SetValue(null, list);
@@ -158,6 +162,10 @@ internal static class CarrierChecks
             Set(def, "worldObjectClass", made.GetType());
             Set(def, "canHaveFaction", true);
             Set(model, "swarmWorldObjectDef", def);
+            string texture = textures[(string)xml.Element("swarmWorldObjectDef")];
+            Set(def, "texture", texture);
+            Require((string)Call("TexturePath", model) == texture &&
+                File.Exists(Path.Combine(mods, "3843324941/1.7/Textures", texture + ".png")), "nest preview " + id);
             Set(made, "def", def);
             ((IList)NewField(made, "comps")).Add(Air("WorldObjectComp_AircraftSwarm"));
             var flight = Call("Create", model, size, station);
@@ -165,6 +173,9 @@ internal static class CarrierChecks
                 && Get(flight, "homeTile").Equals(Get(station, "tile")), "native flight initialization");
             Add(flight);
             Set(station, "wing", flight);
+            Set(station, "modelId", id);
+            Require((int)Hangar("Missing", model) == 0 && !(bool)Hangar("StartOrder", model, size, 100),
+                "deployed model cannot be duplicated");
             Require(Call("Owner", flight) == station, "find mother station");
             var battle = Air("WorldObject_AirBattle");
             var component = Air("WorldObjectComp_AirBattle");
@@ -188,9 +199,27 @@ internal static class CarrierChecks
             Require(Call("Owner", survivor) == station, "rebind after air battle");
             int Recover() => (int)AccessTools.Method(station.GetType(), "Recover").Invoke(station, new[] { survivor });
             Require(Recover() == size - 1 && Recover() == -1 && !all.Contains(survivor)
-                && (int)Get(station, "aboard") == size - 1, "single survivor recovery");
+                && (int)Get(Hangar("Slot", id), "Aboard") == size - 1, "single survivor recovery");
+            Require((int)Hangar("Missing", model) == 1 && (bool)Hangar("StartOrder", model, 1, list.Count * 100)
+                && !(bool)Hangar("StartOrder", model, 1, 0), "only one replenishment per type");
         }
         Require(list.Count >= 22 && ((IEnumerable)Call("Models")).Cast<object>().SequenceEqual(list.Cast<object>()), "full nest catalog");
+        Require(((IList)Get(station, "hangar")).Count == list.Count, "all aircraft types coexist");
+        Remove(station); // completion without in-game notifications
+        int first = (int)Get(station, "nextCompletion");
+        Hangar("CompleteOrders", first);
+        foreach (var model in list)
+        {
+            var slot = Hangar("Slot", Get(model, "defName"));
+            int due = (int)Get(slot, "Due");
+            Require((int)Get(slot, "Aboard") + (int)Get(slot, "Building") == (int)Get(model, "swarmSize") &&
+                (due == 0 || due > first), "independent order deadlines");
+        }
+        Hangar("CompleteOrders", int.MaxValue);
+        foreach (var model in list)
+            Require((int)Get(Hangar("Slot", Get(model, "defName")), "Aboard") == (int)Get(model, "swarmSize"),
+                "full simultaneous stock");
+        Console.WriteLine($"PASS {list.Count} Terra textures, independent stock, parallel reinforcement and deployment guard");
         Console.WriteLine($"PASS {list.Count} Terra wing bills, launch, air battle identity, survivor recovery and duplicate prevention");
     }
 }

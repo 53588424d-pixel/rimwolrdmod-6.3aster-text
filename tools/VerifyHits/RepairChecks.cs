@@ -100,14 +100,16 @@ internal static class RepairChecks
         var carrier = Empty(Mod("AirCarrier"));
         Require(!Fix(carrier, 0, 1), "no resurrection");
         Set(carrier, "hull", 1);
-        Set(carrier, "aboard", 4);
+        Set(carrier, "hangar", Activator.CreateInstance(AccessTools.Field(carrier.GetType(), "hangar").FieldType));
+        var stored = AccessTools.Method(carrier.GetType(), "EnsureSlot").Invoke(carrier, new object[] { "stored" });
+        Set(stored, "Aboard", 4);
         Set(carrier, "modelId", "test");
-        Require(Fix(carrier, 1, 1) && (int)Read(carrier, "aboard") == 4 && (string)Read(carrier, "modelId") == "test",
+        Require(Fix(carrier, 1, 1) && (int)Read(stored, "Aboard") == 4 && (string)Read(carrier, "modelId") == "test",
             "stored aircraft preserved");
         var flight = Empty(Mod("OrbitalSatellite"));
-        Set(carrier, "aboard", 0);
         Set(carrier, "wing", flight);
-        Require(Fix(carrier, 2, 1) && !Fix(carrier, 3, 1) && Read(carrier, "wing") == flight, "wing reference preserved");
+        Require(Fix(carrier, 2, 1) && !Fix(carrier, 3, 1) && Read(carrier, "wing") == flight &&
+            (int)Read(stored, "Aboard") == 4, "wing reference preserved");
         Console.WriteLine("PASS integrity guards, tube recovery, pending order, timers, stock, hangar and deployed wing");
     }
 }

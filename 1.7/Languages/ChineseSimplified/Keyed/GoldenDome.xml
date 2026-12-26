@@ -11,9 +11,6 @@
   <GD_Confirm>确认退役「{0}」？剩余 {1} 颗卫星将全部移除。成品导弹和未完成订单也将丢失。</GD_Confirm>
   <GD_Details>所属派系　{0}\n覆盖 95% · 常规反导需要探测，直接自卫始终开启。卫星仅手动拦截。\n激光与动能共用弹药。手动拦截间隔 30 Tick。</GD_Details>
   <GD_Hit>{0} 损失一颗卫星，剩余 {1} / {2} 颗。</GD_Hit>
-  <GD_TestHit>开发：模拟受击</GD_TestHit>
-  <GD_TestHint>扣除一颗在轨卫星，最后一次会摧毁整群。仅测试计数，不模拟攻击来源。</GD_TestHint>
-  <GD_TestLost>模拟受击已摧毁 {0}。</GD_TestLost>
   <GD_Incompatible>耐久补丁未生效，一次命中可能摧毁整群。</GD_Incompatible>
   <GD_SingleStatus>在轨运行 · 单星</GD_SingleStatus>
   <GD_SingleViewDesc>查看该卫星的在轨状态与功能。</GD_SingleViewDesc>
@@ -170,20 +167,20 @@
   <GD_ManualAirDesc>{0} · {1}\n待命时指定任意派系的导弹、机群或战略轰炸机，覆盖 95%。每次发射消耗 1 发，命中机群扣 1 架。</GD_ManualAirDesc>
   <GD_PickAir>请选择任意派系的导弹、机群或战略轰炸机</GD_PickAir>
   <GD_RecallFirst>机群仍在外执行任务，请先召回。</GD_RecallFirst>
-  <GD_AirBuilt>{0} 已完成装配，机库现有 {1} 架。</GD_AirBuilt>
+  <GD_AirBuilt>{0} 已完成装配，{1} 现有 {2} 架。</GD_AirBuilt>
   <GD_NoAirMod>机库不可用，请检查《地球科技 2》的加载和版本。</GD_NoAirMod>
   <GD_Away>在外执行任务 · {0} ×{1}</GD_Away>
   <GD_AirBuilding>装配中 · {0} ×{1} · 剩余 {2}</GD_AirBuilding>
-  <GD_Aboard>机库 · {0} ×{1}</GD_Aboard>
-  <GD_HangarEmpty>空机库 · 可装配一支机群</GD_HangarEmpty>
+  <GD_Aboard>机库 · {0} 种机型，共 {1} 架 · 装配中 {2} 批</GD_Aboard>
+  <GD_HangarEmpty>机库空闲 · 可同时存放不同机型</GD_HangarEmpty>
   <GD_FocusWing>定位机群</GD_FocusWing>
   <GD_FocusWingDesc>在星球上选中这座空间站放飞的机群。</GD_FocusWingDesc>
   <GD_RecallWing>召回机群</GD_RecallWing>
   <GD_RecallWingDesc>命令机群返回母站，只回收幸存飞机。</GD_RecallWingDesc>
   <GD_BuildWing>装配或补充</GD_BuildWing>
-  <GD_BuildWingDesc>从一座基地的通电交易信标范围内扣除物资。空机库可选战斗机或轰炸机，已有机群只补充损失。</GD_BuildWingDesc>
+  <GD_BuildWingDesc>使用通电交易信标范围内的物资。每种机型可独立装配、补充损失。</GD_BuildWingDesc>
   <GD_LaunchWing>放飞机群</GD_LaunchWing>
-  <GD_LaunchWingDesc>在空间站下方空域放飞并选中机群。用机群自带指令移动和打击，返航时回收幸存飞机。</GD_LaunchWingDesc>
+  <GD_LaunchWingDesc>选择一支在库机群，在空间站下方空域放飞。返航时幸存飞机回到对应机型的库存。</GD_LaunchWingDesc>
   <GD_NeedAnchor>须等空间站完成同步定点。</GD_NeedAnchor>
   <GD_RetireStation>退役空间站</GD_RetireStation>
   <GD_RetireStationDesc>永久移除空间站、机库和未完成的订单。</GD_RetireStationDesc>
@@ -201,12 +198,12 @@
   <GD_Paths>预警弹道</GD_Paths>
   <GD_PathsDesc>预警星在线时，在星球上用青色标示在途导弹的剩余弹道。排除防空弹。所有预警星共享此设置。</GD_PathsDesc>
   <GD_Hangar>飞机管理</GD_Hangar>
-  <GD_HangarDesc>查看机库、地面机巢机型、编队配方与状态，装配或补充一支机群。</GD_HangarDesc>
-  <GD_ScrapWing>拆解在库机群</GD_ScrapWing>
-  <GD_ScrapConfirm>永久拆解机库内的 {0} 架飞机以腾出机库？不会返还物资。</GD_ScrapConfirm>
+  <GD_HangarDesc>查看各机型的库存、配方和进度。不同机型可同时装配，每次可放飞一支机群。</GD_HangarDesc>
+  <GD_ScrapWing>拆解所选机群</GD_ScrapWing>
+  <GD_ScrapConfirm>永久拆解 {0} 的全部 {1} 架在库飞机？不会返还物资，其他机型不受影响。</GD_ScrapConfirm>
   <GD_WingPlan>待装配 {0} 架   ·   整批耗时 {1}</GD_WingPlan>
-  <GD_HangarBusy>机群在外或装配中，机库暂不可用。</GD_HangarBusy>
-  <GD_SameWing>已有其他机型。换装前请先拆解在库机群。</GD_SameWing>
+  <GD_Assembling>装配中</GD_Assembling>
+  <GD_OnMission>已出击</GD_OnMission>
   <GD_WingFull>在库机群已满编。</GD_WingFull>
   <GD_Reserve>旧档备弹 {0} 枚</GD_Reserve>
   <GD_RepairHeader>在轨修理　耐久 {0} / {1}</GD_RepairHeader>

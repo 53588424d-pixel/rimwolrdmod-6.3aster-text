@@ -27,9 +27,21 @@ internal static class SaveChecks
             return group;
         }
         object Slot(object group, int i) => ((Array)Get(Get(group, "Control"), "Slots")).GetValue(i);
-        object dome = Group(), shiyan = New("OrbitalSatellite");
+        object dome = Group(), shiyan = New("OrbitalSatellite"), carrier = New("AirCarrier");
+        var saveHangar = AccessTools.Method(carrier.GetType(), "SaveHangar");
+        object Bay(string id) => AccessTools.Method(carrier.GetType(), "Slot").Invoke(carrier, new object[] { id });
+        Set(carrier, "hangar", Activator.CreateInstance(AccessTools.Field(carrier.GetType(), "hangar").FieldType));
+        foreach (var id in new[] { "A", "B" })
+        {
+            var slot = AccessTools.Method(carrier.GetType(), "EnsureSlot").Invoke(carrier, new object[] { id });
+            Set(slot, "Aboard", id == "A" ? 4 : 2);
+        }
+        Set(Bay("B"), "Building", 3);
+        Set(Bay("B"), "Due", 70000);
+        Set(carrier, "modelId", "C");
         void Fields()
         {
+            saveHangar.Invoke(carrier, null);
             AccessTools.Method(dome.GetType(), "SaveDefense").Invoke(dome, null);
             AccessTools.Method(shiyan.GetType(), "SaveWeapons").Invoke(shiyan, null);
         }
@@ -49,6 +61,7 @@ internal static class SaveChecks
             saver.GetType().GetMethod("InitSaving").Invoke(saver, new object[] { path, "ammo" });
             Fields();
             saver.GetType().GetMethod("FinalizeSaving").Invoke(saver, null);
+            carrier = New("AirCarrier");
             dome = Group();
             shiyan = New("OrbitalSatellite");
             loader.GetType().GetMethod("InitLoading").Invoke(loader, new object[] { path });
@@ -73,6 +86,22 @@ internal static class SaveChecks
             Expect(shiyan, "missileSpent", 5);
             Expect(shiyan, "missileReadyAt", 61234);
             Expect(shiyan, "satelliteReadyAt", 199000);
+            Expect(Bay("A"), "Aboard", 4);
+            Expect(Bay("B"), "Aboard", 2);
+            Expect(Bay("B"), "Building", 3);
+            Expect(carrier, "nextCompletion", 70000);
+            if ((string)Get(carrier, "modelId") != "C") throw new Exception("Deployed model changed");
+            scribe.GetMethod("ForceStop").Invoke(null, null);
+            File.WriteAllText(path, "<ammo><gdAirModel>Legacy</gdAirModel><gdAboard>2</gdAboard>" +
+                "<gdAirBuilding>4</gdAirBuilding><gdAirDue>72000</gdAirDue></ammo>");
+            carrier = New("AirCarrier");
+            Set(carrier, "hangar", Activator.CreateInstance(AccessTools.Field(carrier.GetType(), "hangar").FieldType));
+            loader.GetType().GetMethod("InitLoading").Invoke(loader, new object[] { path });
+            saveHangar.Invoke(carrier, null);
+            Expect(Bay("Legacy"), "Aboard", 2);
+            Expect(Bay("Legacy"), "Building", 4);
+            Expect(carrier, "nextCompletion", 72000);
+            Console.WriteLine("PASS multi-model hangar Scribe round trip and legacy paid order migration");
             Console.WriteLine("PASS Scribe XML round trip for Dome and Shiyan ammo, old partial and expired timers");
         }
         finally

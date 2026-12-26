@@ -3,6 +3,10 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.25 · GD-X15 机库分型与机型预览
+
+本机《地球科技 2》1.7 的 LDR_Air.dll 经定向核对，地面 CompAircraftNest.AllKinds 收集 AircraftKindDef，按各机型 swarmSize 补充库存。MaxSquadrons = 10 限制独立编队数，不是机库允许存放的机型数。Dialog_AircraftNest 经 UiIcons.ForKind(AircraftKindDef) 取 swarmWorldObjectDef.texture 并等比绘制。航母继续按地面目录过滤有效机群，按 defName 区分库存，直接读取已加载模组对应贴图，不分发第三方图片。沿用单支在外机群和原返航关联。
+
 ## V0.0.24 · GD-X14 工坊上传边界
 
 本机 RimWorld 1.7.5041 rev1065 定向检查 `Verse.Steam.Workshop`、`Verse.ModMetaData`、`Verse.ModLoadFolders` 和 `RimWorld.Page_ModsConfig`。开发者模式下，Steam 已初始化时可在本地 Mod 的「更多操作」中上传。创建时写入 `About/PublishedFileId.txt`，存在有效编号时按该编号更新。游戏会检查 LoadFolders 引用的目录是否存在，包括条件目录。

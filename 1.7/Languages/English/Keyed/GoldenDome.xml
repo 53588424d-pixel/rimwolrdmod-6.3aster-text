@@ -11,9 +11,6 @@
   <GD_Confirm>Retire {0}? All {1} remaining satellites will be lost. All missiles and pending orders will also be lost.</GD_Confirm>
   <GD_Details>Operator · {0}\n95% coverage. Normal defense requires detection. Self-defense stays active. Satellites are manual only.\nBoth weapons share ammunition. Manual interval 30 ticks.</GD_Details>
   <GD_Hit>{0} lost one satellite. {1}/{2} remain in orbit.</GD_Hit>
-  <GD_TestHit>DEV: Simulate hit</GD_TestHit>
-  <GD_TestHint>Remove one satellite. The final hit destroys the group. This tests the counter only.</GD_TestHint>
-  <GD_TestLost>Test hit destroyed {0}.</GD_TestLost>
   <GD_Incompatible>Protection unavailable. One hit may destroy this group.</GD_Incompatible>
   <GD_SingleStatus>In orbit · Single satellite</GD_SingleStatus>
   <GD_SingleViewDesc>View this satellite’s orbital status and role.</GD_SingleViewDesc>
@@ -170,20 +167,20 @@
   <GD_ManualAirDesc>{0} · {1}\nOn standby, target any missile, squadron or strategic bomber, including friendly targets. 95% coverage. Each shot uses one round. A hit downs one aircraft.</GD_ManualAirDesc>
   <GD_PickAir>Select any missile, squadron or strategic bomber, including friendly targets</GD_PickAir>
   <GD_RecallFirst>Recall the deployed squadron first.</GD_RecallFirst>
-  <GD_AirBuilt>{0} has completed assembly. {1} aircraft aboard.</GD_AirBuilt>
+  <GD_AirBuilt>{0} completed assembly. {1} ×{2} now aboard.</GD_AirBuilt>
   <GD_NoAirMod>Hangar unavailable. Check the installation and version of Tech From Terra 2.</GD_NoAirMod>
   <GD_Away>Deployed · {0} ×{1}</GD_Away>
   <GD_AirBuilding>Assembling · {0} ×{1} · {2} remaining</GD_AirBuilding>
-  <GD_Aboard>Hangar · {0} ×{1}</GD_Aboard>
-  <GD_HangarEmpty>Empty hangar · Space for one squadron</GD_HangarEmpty>
+  <GD_Aboard>Hangar · {0} types · {1} aircraft · {2} orders in progress</GD_Aboard>
+  <GD_HangarEmpty>Empty hangar · Stores multiple aircraft types</GD_HangarEmpty>
   <GD_FocusWing>Locate squadron</GD_FocusWing>
   <GD_FocusWingDesc>Select this station’s deployed squadron on the world map.</GD_FocusWingDesc>
   <GD_RecallWing>Recall squadron</GD_RecallWing>
   <GD_RecallWingDesc>Order the squadron back to this station. Only survivors return.</GD_RecallWingDesc>
   <GD_BuildWing>Assemble or reinforce</GD_BuildWing>
-  <GD_BuildWingDesc>Use materials near powered trade beacons at one base. An empty hangar can build fighters or bombers. A partial squadron can replace its losses.</GD_BuildWingDesc>
+  <GD_BuildWingDesc>Use supplies near powered trade beacons to build or replenish each aircraft type independently.</GD_BuildWingDesc>
   <GD_LaunchWing>Launch squadron</GD_LaunchWing>
-  <GD_LaunchWingDesc>Launch and select the squadron at the station’s tile. Use its own movement and attack commands. Survivors return to this hangar.</GD_LaunchWingDesc>
+  <GD_LaunchWingDesc>Choose a stored squadron to launch at the station’s tile. Survivors return to their original hangar slot.</GD_LaunchWingDesc>
   <GD_NeedAnchor>Wait for the station to reach a fixed orbit.</GD_NeedAnchor>
   <GD_RetireStation>Retire station</GD_RetireStation>
   <GD_RetireStationDesc>Permanently remove the station, hangar and unfinished orders.</GD_RetireStationDesc>
@@ -201,12 +198,12 @@
   <GD_Paths>Flight paths</GD_Paths>
   <GD_PathsDesc>Show predicted missile paths in cyan while early warning is online. Excludes anti-air missiles. Shared across warning satellites.</GD_PathsDesc>
   <GD_Hangar>Manage aircraft</GD_Hangar>
-  <GD_HangarDesc>Browse ground nest aircraft, costs and wing status. Assemble or replenish a wing.</GD_HangarDesc>
-  <GD_ScrapWing>Scrap stored wing</GD_ScrapWing>
-  <GD_ScrapConfirm>Permanently scrap the {0} stored aircraft to free the hangar? No materials will be refunded.</GD_ScrapConfirm>
+  <GD_HangarDesc>View stocks, costs and progress by aircraft type. Assemble different types in parallel and deploy one squadron at a time.</GD_HangarDesc>
+  <GD_ScrapWing>Scrap selected wing</GD_ScrapWing>
+  <GD_ScrapConfirm>Scrap the entire {0} wing ({1} aircraft)? Other types are unaffected. No materials will be refunded.</GD_ScrapConfirm>
   <GD_WingPlan>To assemble ×{0}   ·   Batch time {1}</GD_WingPlan>
-  <GD_HangarBusy>Hangar occupied during assembly or deployment.</GD_HangarBusy>
-  <GD_SameWing>Scrap the stored wing to change aircraft type.</GD_SameWing>
+  <GD_Assembling>Assembling</GD_Assembling>
+  <GD_OnMission>Deployed</GD_OnMission>
   <GD_WingFull>Stored wing at full strength.</GD_WingFull>
   <GD_Reserve>Legacy reserve ×{0}</GD_Reserve>
   <GD_RepairHeader>Orbital repair   ·   Integrity {0} / {1}</GD_RepairHeader>

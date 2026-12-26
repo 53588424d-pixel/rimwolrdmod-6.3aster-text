@@ -3,7 +3,7 @@
   <WorldObjectDef>
     <defName>GD_AirCarrier_Object</defName>
     <label>Orbital carrier station</label>
-    <description>Synchronous orbital carrier station, destroyed on the third effective hit. Its hangar assembles or reinforces a squadron from the full ground nest catalog using powered trade beacons, launches it onto the world map, and recovers survivors. Recall the deployed wing before transferring orbit; repair hull damage from View status.</description>
+    <description>Synchronous orbital carrier station, destroyed on the third effective hit. Its hangar stores one wing of each ground nest aircraft type. Use powered trade beacons to assemble different types in parallel. Deploy one wing at a time and recover survivors. Recall the deployed wing before transferring orbit; repair hull damage from View status.</description>
     <worldObjectClass>GoldenDome.AirCarrier</worldObjectClass>
     <selectable>true</selectable>
     <useDynamicDrawer>true</useDynamicDrawer>
@@ -16,7 +16,7 @@
   <IRBM.MissileWarheadDef>
     <defName>GD_Warhead_AirCarrier</defName>
     <label>Orbital carrier station</label>
-    <description>Reinforced synchronous orbital carrier station capable of absorbing two hits before destruction on the third. Houses a single hangar that draws supplies from powered trade beacons to assemble a fighter or bomber squadron from the ground nest catalog. Deployed wings operate under standard air commands with surviving craft recovered on return. Recall the wing before orbital transfers; repair hull damage via View status.</description>
+    <description>Reinforced synchronous orbital carrier station capable of absorbing two hits before destruction on the third. Its hangar uses powered trade beacons to assemble and store one squadron of each ground nest aircraft type. One squadron can deploy at a time. Deployed wings operate under standard air commands with surviving craft recovered on return. Recall the wing before orbital transfers; repair hull damage via View status.</description>
     <category>Satellite</category>
     <techLevel>Archotech</techLevel>
     <aiCanUse>false</aiCanUse>
