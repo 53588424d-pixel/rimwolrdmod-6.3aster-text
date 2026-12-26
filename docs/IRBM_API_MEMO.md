@@ -3,6 +3,12 @@
 > 基线环境：RimWorld `1.7.5041 rev1065`（CoreCLR/Waylith 架构，托管 DLL 直接位于游戏根目录，不再位于 `RimWorldWin64_Data\Managed`）。
 > 核对范围：IRBM 1.7 本体（工坊 `3854506822`）、CIWS 解限参考子 Mod（工坊 `3860963583`）、可选 XML 参考（工坊 `3843324941`；`3849014438` 本地未订阅已跳过）及 `Assembly-CSharp.dll` 定向基类抽查。
 
+## V0.0.23 · GD-X13 在途弹道与防空改锁
+
+- 本机 IRBM 1.7 的 `WorldObjectComp_Missile.PostExposeData` 在 PostLoadInit 调用私有无参 `void PrecomputeArcLength()`。未保存的 `cachedStartVec` 此时可能按地表恢复。还原轨道起点并使 `cachedSphericalDistance` 失效后，重新调用此方法会通过 `TotalSphericalDistance` 刷新高度差、弧长表及分段数据。仅处理本模组记录的非防空弹，保留射程比例、已飞距离和阶段，不重跑 InitializeFlight。
+- 本机可选大修的 `DecoyOverhaul.BindPostfix` 在 Bind 返回前检查诱饵，`TryAttractAtBind` 仅对战略轰炸机生效。真诱饵绑定仍算已发射，但不能算作飞机占用。
+- 大修的机群改锁写入 `externalTarget`，轰炸机绑定可仅写 YQY 注册表。其飞行更新在外部目标后依次查机群和轰炸机注册表，旧导弹或卫星字段可能仍在。护航、在途占用与旧目标保护应以当前锁定为准，失锁或诱饵优先排除。
+
 ## V0.0.22 · GD-X12 火控复核与存档自检
 
 2026-12-26，1.7.5041 rev1065。用工坊 IRBM_AA_LostLock.dll 的 LostLockStates.Get 和实际 WorldObject_Missile 复现 lost 为真时仍保留 targetSatellite 的情形。设施保护、编组自卫和友方在途占用须统一核对当前锁定。分散与饱和的目标占用上限在开火前复核。用 ilspycmd 核对 Verse.ScribeSaver.InitSaving、FinalizeSaving、ScribeLoader.InitLoading 及 Scribe_Values.Look，离线检测只对工作区临时 XML 操作。

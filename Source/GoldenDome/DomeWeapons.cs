@@ -54,7 +54,10 @@ public sealed partial class CombatGroup
             action = () => SelectTarget(satellite)
         };
         int ticks = Delay();
-        if (ticks > 0) cmd.Disable("GD_WaitTicks".Translate(ticks));
+        if (ticks > 0)
+            cmd.Disable(Control.Balanced && Control.Stock(remaining, Find.TickManager.TicksGame) == 0
+                ? "GD_PackReload".Translate(ticks.ToStringTicksToPeriod())
+                : "GD_WaitTicks".Translate(ticks));
         return cmd;
     }
 

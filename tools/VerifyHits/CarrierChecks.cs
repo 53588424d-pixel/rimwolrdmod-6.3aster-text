@@ -12,7 +12,8 @@ using HarmonyLib;
 // the installed swarm model, its real components and our carrier bridge.
 internal static class CarrierChecks
 {
-    static object holder, made;
+    static object holder, made, grid;
+    static bool Grid(ref object __result) { __result = grid; return false; }
     static object Get(object o, string key) => AccessTools.Field(o.GetType(), key).GetValue(o);
     static void Set(object o, string key, object value) => AccessTools.Field(o.GetType(), key).SetValue(o, value);
     static void Require(bool ok, string message) { if (!ok) throw new Exception("Carrier: " + message); }
@@ -91,9 +92,39 @@ internal static class CarrierChecks
         var guide = AccessTools.Method(mod.GetType("GoldenDome.AirContacts", true), "Guide");
         Require((bool)guide.Invoke(null, new[] { missile, aircraft }) && Tracked() == aircraft,
             "registered aircraft target reserves an interception");
+        grid = Blank(Game("RimWorld.Planet.WorldGrid"));
+        var surface = Blank(AccessTools.Field(grid.GetType(), "surface").FieldType);
+        Set(grid, "surface", surface);
+        ((IDictionary)NewField(grid, "planetLayers")).Add(0, surface);
+        Mock(AccessTools.PropertyGetter(Game("Verse.Find"), "WorldGrid"), nameof(Grid));
+        Set(missile, "tile", Get(station, "tile"));
+        Set(aircraft, "tile", Get(station, "tile"));
+        Set(aircraft, "factionInt", faction);
+        bool Escort() => (bool)AccessTools.Method(guide.DeclaringType, "ThreatensPlayer")
+            .Invoke(null, new[] { missile, faction });
+        Set(state, "externalTarget", aircraft);
+        Set(missile, "targetMissile", target);
+        Require(Tracked() == aircraft && Escort(), "aircraft supersedes old missile");
+        Set(missile, "targetMissile", null);
+        Set(missile, "targetSatellite", station);
+        Require(!Incoming() && Tracked() == aircraft && Escort(), "aircraft supersedes old satellite");
         Set(state, "lost", true);
+        Require(!Escort(), "lost flight must not trigger escort");
         Require(Tracked() == null, "lost flight must not reserve aircraft");
         Remove(aircraft);
+        var bomber = Blank(AccessTools.Field(guide.DeclaringType, "Bomber").GetValue(null) as Type);
+        Add(bomber);
+        Set(bomber, "tile", Get(station, "tile"));
+        Set(bomber, "factionInt", faction);
+        var newShot = Blank(missile.GetType());
+        Set(newShot, "isAntiAir", true);
+        Set(newShot, "tile", Get(station, "tile"));
+        Set(newShot, "targetMissile", target);
+        missile = newShot;
+        Require((bool)guide.Invoke(null, new[] { missile, bomber }) && Tracked() == bomber && Escort(),
+            "bomber registry alone supersedes old missile");
+        Remove(bomber);
+        Console.WriteLine("PASS aircraft escort and reservations with stale missile and satellite fields");
         Console.WriteLine("PASS satellite protection and in-flight reservations recheck lost and redirected targets");
         var defType = Game("RimWorld.WorldObjectDef");
         Mock(AccessTools.Method(Game("RimWorld.Planet.WorldObjectMaker"), "MakeWorldObject", new[] { defType }), nameof(Make));

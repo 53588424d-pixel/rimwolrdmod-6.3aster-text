@@ -144,6 +144,9 @@ internal static class MagazineChecks
         var chosen = ready[2];
         Check(Resize(4) == chosen && ready.Count == 4 && !ready.Contains(chosen), "one random ready round lost");
         ready.Clear();
+        Check(Resize(6) == null && Act("CanOrder", 6) && Resize(3) == null &&
+            Act("CanOrder", 3) && !Act("CanOrder", 4), "open order loses three free tubes");
+        Resize(4);
         Check(Act("Schedule", missile, 4, 20000) && Resize(3) == null && Act("Advance", 30000) &&
             ready.Count == 3 && (int)Get(magazine, "Pending") == 1 && !Act("Advance", 40000), "paid queue waits");
         ready.RemoveAt(0);

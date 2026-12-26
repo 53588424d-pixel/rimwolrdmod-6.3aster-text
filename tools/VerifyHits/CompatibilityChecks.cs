@@ -10,6 +10,11 @@ using HarmonyLib;
 
 internal static class CompatibilityChecks
 {
+    static object divertedTo;
+    static MethodInfo bindDecoy;
+    static void Divert(object __0) => bindDecoy.Invoke(null, new[] { __0, divertedTo });
+    static bool SkipDraw() => false;
+
     private static void Require(bool ok, string what)
     {
         if (!ok) throw new InvalidOperationException("Optional compatibility: " + what);
@@ -193,6 +198,28 @@ internal static class CompatibilityChecks
         external.SetValue(state, decoy);
         Require(Target(incoming) == null, "no escort on decoy");
         Console.WriteLine("PASS optional air types, registry delegates, lost lock, decoy, air battle and submerged exclusions");
+        // Drive the actual diversion binding inside Bind, without a running world or a random roll.
+        var patch = new Harmony("goldendome.offline.decoy");
+        var bind = loaded[2].GetType("YQYIRBMpack.BomberAntiAirRegistry", true).GetMethod("Bind");
+        var draw = AccessTools.PropertyGetter(Assembly.Load("Assembly-CSharp").GetType("RimWorld.Planet.WorldObject"), "DrawPos");
+        var overhaul = loaded[4].GetType("IRBM_AA_LostLock.DecoyOverhaul", true);
+        bindDecoy = AccessTools.Method(overhaul, "Bind");
+        divertedTo = decoy;
+        patch.Patch(draw, prefix: new HarmonyMethod(typeof(CompatibilityChecks), nameof(SkipDraw)));
+        patch.Patch(bind, postfix: new HarmonyMethod(typeof(CompatibilityChecks), nameof(Divert)));
+        try
+        {
+            var diverted = RuntimeHelpers.GetUninitializedObject(missileType);
+            Require(Guide(diverted, bomber) && Target(diverted) == null &&
+                (bool)AccessTools.Method(overhaul, "IsBoundToDecoy").Invoke(null, new[] { diverted }),
+                "at-bind diversion consumes the shot without reserving the bomber");
+            Console.WriteLine("PASS immediate bomber decoy binding accepted without aircraft reservation");
+        }
+        finally
+        {
+            patch.Unpatch(bind, AccessTools.Method(typeof(CompatibilityChecks), nameof(Divert)));
+            patch.Unpatch(draw, AccessTools.Method(typeof(CompatibilityChecks), nameof(SkipDraw)));
+        }
         CarrierChecks.Run(mods, mod, loaded[0]);
     }
 }

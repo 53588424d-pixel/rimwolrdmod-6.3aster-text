@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using IRBM;
 using RimWorld;
 using RimWorld.Planet;
@@ -220,6 +221,24 @@ public sealed partial class InterceptorIndex
         origins ??= new();
     }
 
+    private static readonly System.Reflection.MethodInfo PrecomputeArc =
+        AccessTools.DeclaredMethod(typeof(WorldObjectComp_Missile), "PrecomputeArcLength", Type.EmptyTypes);
+
+    private static void RestoreArc(WorldObjectComp_Missile flight)
+    {
+        // PostLoadInit may have built the table from the surface. Keep the saved stage and range ratio.
+        try
+        {
+            if (PrecomputeArc == null || PrecomputeArc.IsStatic || PrecomputeArc.ReturnType != typeof(void))
+                throw new MissingMethodException(nameof(WorldObjectComp_Missile), "PrecomputeArcLength");
+            PrecomputeArc.Invoke(flight, null);
+        }
+        catch (Exception ex)
+        {
+            Log.WarningOnce("[GoldenDome] Cannot rebuild orbital missile arc: " + ex.GetBaseException().Message, 7130100);
+        }
+    }
+
     private void RestoreOrigins()
     {
         PruneOrigins();
@@ -227,6 +246,8 @@ public sealed partial class InterceptorIndex
         {
             origin.Missile.cachedStartVec = origin.Position;
             origin.Missile.cachedSphericalDistance = -1f;
+            if (!origin.Missile.isAntiAir && origin.Missile.MissileComp is { isAntiAirMode: false } flight)
+                RestoreArc(flight);
             if (origin.Aircraft is { Destroyed: false, Spawned: true } target && origin.Missile.isAntiAir &&
                 origin.Missile.targetSatellite == null && origin.Missile.targetMissile == null &&
                 AirContacts.StillTracking(origin.Missile, target))

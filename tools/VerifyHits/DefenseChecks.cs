@@ -254,6 +254,15 @@ internal static class DefenseChecks
             Check(t.Attempts == needed && c.Stock(2, 30) == 12 - needed && c.Locks(t.Id) == 0,
                 $"late assignment during {mode} aim with {inFlight} in flight");
         }
+        var salvo = new FireControl { Mode = FireMode.Salvo, Scope = DefenseScope.All, Balanced = true };
+        var late = new Track(901, 1, true, true, false, 0);
+        salvo.Assign(new[] { late }, 1, 2, 0);
+        salvo.Slots[0].FireAt = 40;
+        salvo.Slots[1].FireAt = 30;
+        late.Committed = 1;
+        salvo.Refresh(new Dictionary<int, Track> { [late.Id] = late }, 1, 2, 30);
+        Check(late.Attempts == 1 && salvo.Locks(late.Id) == 0 && salvo.Slots[0].Rounds == 6 &&
+            salvo.Slots[1].Rounds == 5, "late shot keeps the earliest lock, regardless of slot");
         Console.WriteLine("PASS late manual and ground interceptors reduce pending automatic shots");
     }
 

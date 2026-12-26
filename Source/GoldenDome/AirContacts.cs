@@ -178,7 +178,8 @@ internal static class AirContacts
         try
         {
             (IsBomber(target) ? BindBomber : BindSwarm).Invoke(null, new object[] { missile, target });
-            return CurrentAircraft(missile) == target;
+            // A decoy can take over inside the registry's Bind postfix. The round has launched.
+            return Decoy?.Invoke(missile) == true || CurrentAircraft(missile) == target;
         }
         catch (Exception ex)
         {
@@ -189,7 +190,7 @@ internal static class AirContacts
 
     internal static WorldObject TrackedAircraft(WorldObject_Missile missile)
     {
-        if (!missile.isAntiAir || missile.targetMissile != null || missile.targetSatellite != null) return null;
+        if (!missile.isAntiAir) return null;
         try
         {
             var target = CurrentAircraft(missile);
@@ -206,11 +207,7 @@ internal static class AirContacts
     {
         try
         {
-            if (Decoy?.Invoke(missile) == true) return false;
-            var state = LockState?.Invoke(missile);
-            if (state == null) return true;
-            if (Lost?.GetValue(state) is true) return false;
-            return External?.GetValue(state) is not WorldObject redirected || redirected == expected;
+            return ActiveTarget(missile, expected) == expected;
         }
         catch (Exception ex)
         {
@@ -219,21 +216,27 @@ internal static class AirContacts
         }
     }
 
-    private static WorldObject CurrentAircraft(WorldObject_Missile missile)
+    // Overhaul can leave both native fields intact. Bombers may only be in the registry.
+    private static WorldObject ActiveTarget(WorldObject_Missile missile, WorldObject fallback)
     {
         if (Decoy?.Invoke(missile) == true) return null;
         var state = LockState?.Invoke(missile);
         if (state != null && Lost?.GetValue(state) is true) return null;
         var target = state == null ? null : External?.GetValue(state) as WorldObject;
         if (target == null && !(SwarmTarget != null && SwarmTarget(missile, out target)) &&
-            !(BomberTarget != null && BomberTarget(missile, out target))) return null;
+            !(BomberTarget != null && BomberTarget(missile, out target))) return fallback;
+        return target;
+    }
+
+    private static WorldObject CurrentAircraft(WorldObject_Missile missile)
+    {
+        var target = ActiveTarget(missile, null);
         return IsSwarm(target) || IsBomber(target) ? target : null;
     }
 
     internal static bool ThreatensPlayer(WorldObject_Missile missile, Faction player)
     {
-        if (!CanEscort || !missile.isAntiAir || missile.Faction == player ||
-            missile.targetMissile != null || missile.targetSatellite != null) return false;
+        if (!CanEscort || !missile.isAntiAir || missile.Faction == player) return false;
         try
         {
             var target = CurrentAircraft(missile);

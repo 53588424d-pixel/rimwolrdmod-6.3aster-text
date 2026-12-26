@@ -53,6 +53,8 @@ internal static class SyncOrbitChecks
         return false;
     }
 
+    static bool Spawned(ref bool __result) { __result = true; return false; }
+
     public static void Run(Assembly mod, Assembly irbm)
     {
         var game = Assembly.Load("Assembly-CSharp");
@@ -198,6 +200,61 @@ internal static class SyncOrbitChecks
             Require((bool)AccessTools.Method(orbit, "Predict").Invoke(null, new object[] { probe, 0f, Vector3.zero })
                 && (bool)AccessTools.Method(orbit, "Targetable").Invoke(null, new object[] { site, probe, false }),
                 "ordinary satellite pass-through");
+        }
+        CheckOrbitalArc();
+        void CheckOrbitalArc()
+        {
+            var missile = Empty(irbm.GetType("IRBM.WorldObject_Missile", true));
+            var flight = Empty(irbm.GetType("IRBM.WorldObjectComp_Missile", true));
+            var index = Empty(mod.GetType("GoldenDome.InterceptorIndex", true));
+            object Read(object obj, string name) => AccessTools.Field(obj.GetType(), name).GetValue(obj);
+            IList ListField(object obj, string name)
+            {
+                var list = (IList)Activator.CreateInstance(AccessTools.Field(obj.GetType(), name).FieldType);
+                Set(obj, name, list);
+                return list;
+            }
+            ListField(index, "origins");
+            ListField(missile, "comps").Add(flight);
+            Set(flight, "parent", missile);
+            Set(flight, "bodyDef", Empty(AccessTools.Field(flight.GetType(), "bodyDef").FieldType));
+            Set(flight, "rangeRatio", 0.42f);
+            Set(flight, "sphericalDistance", 0.1f);
+            Set(missile, "initialTile", Activator.CreateInstance(tile, 1));
+            Set(missile, "destinationTile", Activator.CreateInstance(tile, 2));
+            Set(missile, "cachedEndVec", new Vector3(119.4005f, 11.98f, 0f));
+            float Length() => (float)Read(flight, "totalArcLength");
+            float Compute(float radius)
+            {
+                Set(missile, "cachedStartVec", new Vector3(radius, 0, 0));
+                Set(missile, "cachedSphericalDistance", -1f);
+                AccessTools.Method(flight.GetType(), "PrecomputeArcLength").Invoke(flight, null);
+                return Length();
+            }
+            float orbital = Compute(220f);
+            AccessTools.Method(index.GetType(), "RememberOrigin").Invoke(index, new[] { missile });
+            float traveled = orbital * 0.65f;
+            Set(flight, "distanceTraveled", traveled);
+            Set(flight, "progress", 0.65f);
+            float surface = Compute(120f);
+            Require(surface > 0 && surface < traveled, "surface table would trigger early arrival");
+            var spawned = AccessTools.PropertyGetter(game.GetType("RimWorld.Planet.WorldObject", true), "Spawned");
+            mock.Patch(spawned, prefix: new HarmonyMethod(typeof(SyncOrbitChecks), nameof(Spawned)));
+            try
+            {
+                void Restore() => AccessTools.Method(index.GetType(), "RestoreOrigins").Invoke(index, null);
+                Restore();
+                Require(Math.Abs(Length() - orbital) < 0.00001f && Length() > traveled &&
+                    ((float[])Read(flight, "arcLengthTable"))[^1] == Length() &&
+                    (float)Read(flight, "distanceTraveled") == traveled && (float)Read(flight, "progress") == 0.65f &&
+                    (float)Read(flight, "rangeRatio") == 0.42f, "restore orbital arc without restarting flight");
+                Set(flight, "isAntiAirMode", true);
+                Compute(120f);
+                Restore();
+                Require(Length() == surface, "anti-air mode does not rebuild ballistic arc");
+                Console.WriteLine($"PASS orbital arc {surface:F4} -> {orbital:F4}, saved distance {traveled:F4}, AA bypass");
+            }
+            finally { mock.Unpatch(spawned, AccessTools.Method(typeof(SyncOrbitChecks), nameof(Spawned))); }
         }
         Console.WriteLine("PASS fixed height, arc, forecast, restored flight, arrival, 60000-tick cooldown, AI horizon, pass-through");
     }

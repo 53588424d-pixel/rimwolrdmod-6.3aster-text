@@ -143,8 +143,8 @@ public sealed partial class InterceptorIndex
     internal static WorldObject ReservedTarget(WorldObject_Missile interceptor)
     {
         if (!interceptor.isAntiAir) return null;
-        if (interceptor.targetMissile is { } target)
-            return !target.Destroyed && AirContacts.StillTracking(interceptor, target) ? target : null;
+        if (interceptor.targetMissile is { Destroyed: false } target && AirContacts.StillTracking(interceptor, target))
+            return target;
         return AirContacts.CanEscort ? AirContacts.TrackedAircraft(interceptor) : null;
     }
 

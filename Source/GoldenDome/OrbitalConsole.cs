@@ -284,6 +284,11 @@ public sealed partial class CombatGroup
                 Widgets.Label(new Rect(0, 110, w, 96), status);
                 return;
             }
+            if (count < 1 || count > stock.Free)
+            {
+                count = Math.Clamp(count, 1, stock.Free);
+                Refilter();
+            }
             if (home == null || pairs.Count == 0)
             {
                 Widgets.Label(new Rect(0, 110, w, 96), (home == null ? "GD_NoHome" : "GD_NoRecipe").Translate());

@@ -1,5 +1,13 @@
 # 接手边缘穹顶计划
 
+**交接点 V0.0.23 · GD-X13 · 2026-12-26**
+
+主线 `main` 基于 `f5c2496`。先读[六项修复与验证边界](docs/V0.0.23.md)和[T87–90](docs/TESTS.md#t87)。完整打包与四组离线测试已通过，未启动游戏、未更换玩家安装或读写玩家存档。
+
+- 优先实测 T87 和 T88。轨道起点恢复后调用本机 IRBM 的私有无参 PrecomputeArcLength，升级 IRBM 后先跑 VerifyHits。若看到 Cannot rebuild orbital missile arc，核对新签名。不要重新初始化整段飞行。
+- 大修改锁机群与轰炸机的登记路径不同。AirContacts.ActiveTarget 先处理诱饵与失锁，再看外部目标和飞机注册表。改动这一段时要同时跑 --air、--terra-only 和 --bomber-only。
+- 未改存档键、科技、数值或前置。安装保留 Terra 文件夹和 LoadFolders.xml。上轮未完成的实机项继续保留。
+
 **交接点 V0.0.22 · GD-X12 · 2026-12-26**
 
 主线 `main` 基于 `db197b1`。先读 [自检与修复](docs/V0.0.22.md) 和 [T83–86](docs/TESTS.md#t83)。本轮未启动游戏、未覆盖玩家安装或存档。检查时游戏目录和最近有内容的日志均为 V0.0.20。

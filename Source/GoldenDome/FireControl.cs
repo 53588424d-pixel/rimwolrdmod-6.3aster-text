@@ -241,10 +241,25 @@ internal sealed class FireControl
         Func<Track, bool> covered = null, Action<Track> fire = null, bool deferFire = false)
     {
         Trim(count);
+        // Keep the earliest locks when another launcher fills part of the salvo.
+        // Stable insertion order breaks ties by channel number without moving the channels.
+        Span<int> order = stackalloc int[GroupIntegrity.Capacity];
+        int locked = 0;
         for (int i = 0; i < count; i++)
         {
             var slot = Slots[i];
             if (slot.Target < 0) continue;
+            int j = locked++;
+            while (j > 0 && Slots[order[j - 1]].FireAt > slot.FireAt)
+            {
+                order[j] = order[j - 1];
+                j--;
+            }
+            order[j] = i;
+        }
+        for (int i = 0; i < locked; i++)
+        {
+            var slot = Slots[order[i]];
             // The new scan already includes shots launched elsewhere during our aim.
             if (!detected.TryGetValue(slot.Target, out var t) || t.Committed >= TargetLimit || !Accept(t, layer) ||
                 (covered != null && !covered(t)) || !HasRound(slot))
